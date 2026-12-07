@@ -28,12 +28,17 @@ describe('medicines database', () => {
       )
     ).rows;
 
+  // Starts from an empty list and leaves one: other files search the same database.
+  const empty = () => medicines.db.execute(sql`truncate medications, medication_imports`);
+
   beforeAll(async () => {
     app = await createApp();
     medicines = app.get(MedicinesDbService);
+    await empty();
   });
 
   afterAll(async () => {
+    await empty();
     await app.close();
   });
 

@@ -89,7 +89,7 @@ describe('clinic: patients', () => {
       .expect(400);
     await atlas()
       .post('/patients')
-      .send({ ...FATIMA, cin: null, source: 'radio' })
+      .send({ ...FATIMA, cin: null, source: 'x'.repeat(61) })
       .expect(400);
     const { body } = await atlas()
       .post('/patients')
