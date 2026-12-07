@@ -83,8 +83,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
+      # No pnpm cache: this job installs nothing (the audit reads the
+      # lockfile), so there's no store to save and setup-node would fail.
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: pnpm
       - run: pnpm audit --audit-level high
