@@ -82,7 +82,8 @@
     "upcoming": "À venir · {count}",
     "history": "Historique · {count}",
     "minutes": "{count} min",
-    "dossier": "Dossier médical"
+    "dossier": "Dossier médical",
+    "source": "Source"
   },
   "account": {
     "due": "Reste à payer :",
@@ -149,6 +150,9 @@
     "birthDate": "Date de naissance",
     "phone": "Téléphone",
     "cin": "CIN",
+    "source": "Source",
+    "sourcePlaceholder": "Comment nous a-t-il connus ?",
+    "sourceNone": "Non renseignée",
     "more": "Informations complémentaires",
     "addressTitle": "Adresse et e-mail",
     "address": "Adresse",

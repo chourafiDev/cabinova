@@ -106,6 +106,37 @@ describe('clinic: agenda', () => {
     );
   });
 
+  it('keeps the motif typed at booking, also when the appointment is moved', async () => {
+    const { body } = await book({
+      startsAt: at('11:00'),
+      endsAt: at('11:30'),
+      reason: 'Consultation',
+      motif: '  Toux depuis une semaine  ',
+    }).expect(201);
+    expect(body.motif).toBe('Toux depuis une semaine');
+    // Moved on the agenda (no motif sent): kept.
+    const move = { patientId, practitionerId: doctorId, reason: 'Consultation' };
+    const { body: moved } = await cab()
+      .put(`/appointments/${body.id}`)
+      .send({ ...move, startsAt: at('11:30'), endsAt: at('12:00') })
+      .expect(200);
+    expect(moved.motif).toBe('Toux depuis une semaine');
+    // Cleared from the form.
+    const { body: cleared } = await cab()
+      .put(`/appointments/${body.id}`)
+      .send({ ...move, startsAt: at('11:30'), endsAt: at('12:00'), motif: '' })
+      .expect(200);
+    expect(cleared.motif).toBeNull();
+    // The dossier reads it from the visit.
+    await cab()
+      .put(`/appointments/${body.id}`)
+      .send({ ...move, startsAt: at('11:30'), endsAt: at('12:00'), motif: 'Fièvre' })
+      .expect(200);
+    const { body: visit } = await cab().get(`/consultations/visit/${body.id}`).expect(200);
+    expect(visit.appointment.motif).toBe('Fièvre');
+    await cab().post(`/appointments/${body.id}/status`).send({ status: 'cancelled' }).expect(200);
+  });
+
   it('refuses a double booking unless the user accepts it', async () => {
     const { body } = await book({
       startsAt: at('10:15'),

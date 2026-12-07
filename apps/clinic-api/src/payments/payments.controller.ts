@@ -6,6 +6,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
   UseGuards,
 } from '@nestjs/common';
@@ -24,6 +25,7 @@ import {
   CancelPaymentDto,
   CashCloseDto,
   CheckoutDto,
+  MutuelleDto,
   PaymentsQuery,
   RefundDto,
 } from './dto.js';
@@ -59,6 +61,18 @@ export class PaymentsController {
     @Body() dto: CheckoutDto,
   ) {
     return this.payments.checkout(db, user, space.id, id, dto);
+  }
+
+  /** Mutuelle Oui / Non on a charged visit, even once paid (the feuille de soins comes later). */
+  @Activity('payment.mutuelle', 'appointment')
+  @Put('appointments/:id/mutuelle')
+  setMutuelle(
+    @Clinic() { db }: ClinicContext,
+    @CurrentSpace() space: Space,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: MutuelleDto,
+  ) {
+    return this.payments.setMutuelle(db, space.id, id, dto.mutuelle);
   }
 
   @Get('patients/:id/account')

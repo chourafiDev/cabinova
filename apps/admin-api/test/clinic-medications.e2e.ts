@@ -112,33 +112,38 @@ describe('clinic: medications', () => {
     expect((await search(owner, 'vioxx')).items).toEqual([]);
   });
 
-  it("applies the doctor's own wording, posology and favorite — theirs only", async () => {
+  it("applies the doctor's posology and favorite — theirs only — never a name of their own", async () => {
     await cab(owner)
       .put('/medications/ammps/910002/override')
-      .send({ customName: 'Doliprane Sanofi', customDosage: '1 g', defaultPosology: '1 cp x 3 / j', isFavorite: true })
+      .send({ defaultPosology: '1 cp x 3 / j', isFavorite: true })
       .expect(200);
 
     const [first] = (await search(owner, 'doli')).items;
     expect(first).toMatchObject({
       key: 'ammps:910002',
-      name: 'Doliprane Sanofi',
-      dosage: '1 g',
-      label: 'Doliprane Sanofi 1 g, comprime secable',
+      name: 'DOLIPRANE',
+      dosage: '1 G',
+      label: 'DOLIPRANE 1 G, comprime secable',
       defaultPosology: '1 cp x 3 / j',
       isFavorite: true,
     });
-    // Their wording is searched too.
-    expect(keys((await search(owner, 'sanofi')).items)).toContain('ammps:910002');
 
     // A field left out keeps its value.
     await cab(owner).put('/medications/ammps/910002/override').send({ isFavorite: false }).expect(200);
     expect((await search(owner, 'doli')).items.find((i) => i.key === 'ammps:910002')).toMatchObject({
-      name: 'Doliprane Sanofi',
+      defaultPosology: '1 cp x 3 / j',
       isFavorite: false,
     });
 
-    // The colleague sees the AMMPS values.
-    expect((await search(colleague, 'doli')).items[0]).toMatchObject({ key: 'ammps:910001', name: 'DOLIPRANE' });
+    // The AMMPS name and dosage can't be changed.
+    await cab(owner)
+      .put('/medications/ammps/910002/override')
+      .send({ customName: 'Doliprane Sanofi', customDosage: '1 g' })
+      .expect(400);
+    await cab(owner).post('/medications/ammps/910002/override/accept-ammps').expect(404);
+
+    // The colleague sees no posology.
+    expect((await search(colleague, 'doli')).items[0]).toMatchObject({ key: 'ammps:910001', defaultPosology: null });
   });
 
   it('hides what the doctor hid, and an unknown medicine is 404', async () => {
@@ -147,35 +152,10 @@ describe('clinic: medications', () => {
     await cab(owner).put('/medications/ammps/999999/override').send({ isFavorite: true }).expect(404);
   });
 
-  it('tells the doctor when the AMMPS changes what they renamed, and takes the new value on accept', async () => {
-    await medicines.query("update medications set dosage = '1000 MG' where ammps_id in (910001, 910002)");
-    const { body: overrides } = await cab(owner).get('/medications/overrides').expect(200);
-    const changed = overrides.find((o: { ammpsId: number }) => o.ammpsId === 910002);
-    expect(changed).toMatchObject({
-      customDosage: '1 g',
-      baseDosage: '1 G',
-      updatedByAmmps: true,
-      ammps: { dosage: '1000 MG' },
-    });
-
-    const { body: accepted } = await cab(owner)
-      .post('/medications/ammps/910002/override/accept-ammps')
-      .expect(200);
-    // Only the dosage changed: the doctor's name stays, their dosage gives way.
-    expect(accepted).toMatchObject({
-      customName: 'Doliprane Sanofi',
-      customDosage: null,
-      baseDosage: '1000 MG',
-      defaultPosology: '1 cp x 3 / j',
-      updatedByAmmps: false,
-    });
-    await cab(colleague).post('/medications/ammps/910002/override/accept-ammps').expect(404);
-  });
-
   it('goes back to the AMMPS values when the override is deleted', async () => {
     await cab(owner).delete('/medications/ammps/910003/override').expect(204);
-    // Back in the list; by name, "DOLIPRANE" comes before their "Doliprane Sanofi".
-    expect(keys((await search(owner, 'doli')).items)).toEqual(['ammps:910003', 'ammps:910002']);
+    // Back in the list.
+    expect(keys((await search(owner, 'doli')).items).sort()).toEqual(['ammps:910002', 'ammps:910003']);
   });
 
   it("keeps each doctor's own medicines", async () => {

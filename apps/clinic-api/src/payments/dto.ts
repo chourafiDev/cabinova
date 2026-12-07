@@ -156,6 +156,12 @@ export class CheckoutDto {
   mutuelle?: boolean;
 }
 
+/** The front desk's answer: the visit goes to the patient's mutuelle (or not). */
+export class MutuelleDto {
+  @IsBoolean()
+  mutuelle: boolean;
+}
+
 export class CancelPaymentDto {
   @trim()
   @IsString()

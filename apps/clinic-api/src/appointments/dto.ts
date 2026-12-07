@@ -62,6 +62,13 @@ export class AppointmentDto {
   @MaxLength(2000)
   notes?: string | null;
 
+  /** Why the patient comes (shown in the dossier's Motif). Left out: kept as is on an update. */
+  @clean()
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  motif?: string | null;
+
   /** "Réserver quand même": accept a double booking the user was warned about. */
   @IsOptional()
   @IsBoolean()
@@ -87,6 +94,13 @@ export class WalkInDto {
   @IsString()
   @MaxLength(2000)
   notes?: string | null;
+
+  /** Why the patient comes (shown in the dossier's Motif). Left out: kept as is on an update. */
+  @clean()
+  @IsOptional()
+  @IsString()
+  @MaxLength(1000)
+  motif?: string | null;
 }
 
 export class UpdateStatusDto {

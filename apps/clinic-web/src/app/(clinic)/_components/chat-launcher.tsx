@@ -9,13 +9,15 @@ import { IconChat, IconClose, IconExternal } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { api } from "@/lib/api-client";
+import { cn } from "@/lib/utils";
 import { type Conversation, CONVERSATIONS_KEY, LIST_POLL_MS, UNREAD_KEY, BADGE_POLL_MS } from "@/lib/chat";
 import { ConversationList } from "../messages/_components/conversation-list";
 import { NewConversationDialog } from "../messages/_components/new-conversation-dialog";
 import { Thread } from "../messages/_components/thread";
+import { DOCK_SOLID } from "./dock-style";
 
 /**
- * The chat from any page: a round button bottom-end, with the unread count,
+ * The chat from any page: the dock's button, with the unread count,
  * opening the conversations in a panel above it. Not on the Messages page.
  */
 export function ChatLauncher() {
@@ -41,7 +43,7 @@ export function ChatLauncher() {
 	const count = unread.data?.count ?? 0;
 	const panelButtons = (href: string) => (
 		<>
-			<Button asChild variant="outline" size="icon-sm" aria-label={t("openPage")} title={t("openPage")}>
+			<Button asChild variant="default" size="icon-sm" aria-label={t("openPage")} title={t("openPage")}>
 				<Link href={href} onClick={() => setOpen(false)}>
 					<IconExternal />
 				</Link>
@@ -59,13 +61,17 @@ export function ChatLauncher() {
 					<Button
 						size="icon"
 						aria-label={count ? `${t("title")} · ${t("unreadMessages", { count })}` : t("title")}
-						className="fixed end-5 bottom-5 z-40 size-12 rounded-full shadow-lg [&_svg:not([class*='size-'])]:size-6"
+						title={t("title")}
+						className={cn(
+							DOCK_SOLID,
+							"text-primary-foreground relative size-10 [&_svg:not([class*='size-'])]:size-5",
+						)}
 					>
 						<IconChat />
 						{count > 0 && (
 							<span
 								aria-hidden
-								className="bg-destructive ring-background absolute -end-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-semibold text-white tabular-nums ring-2"
+								className="bg-destructive ring-background absolute -end-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold text-white tabular-nums shadow-sm ring-2"
 							>
 								{count > 99 ? "99+" : count}
 							</span>
@@ -74,8 +80,8 @@ export function ChatLauncher() {
 				</PopoverTrigger>
 				<PopoverContent
 					side="top"
-					align="end"
-					sideOffset={12}
+					align="center"
+					sideOffset={14}
 					className="flex h-[min(600px,calc(100svh-7rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden p-0"
 				>
 					{current ? (

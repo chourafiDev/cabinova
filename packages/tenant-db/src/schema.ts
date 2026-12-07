@@ -256,6 +256,8 @@ export const patients = pgTable(
     coverageNumber: text('coverage_number'),
     /** Insurer name when coverage = private */
     insurer: text('insurer'),
+    /** How the patient came to the cabinet (word_of_mouth, doctor, internet…): see clinic-api PATIENT_SOURCES. */
+    source: text('source'),
     emergencyContactName: text('emergency_contact_name'),
     emergencyContactPhone: text('emergency_contact_phone'),
     /** Administrative note (never medical). */
@@ -393,6 +395,8 @@ export const appointments = pgTable(
     status: appointmentStatus('status').notNull().default('scheduled'),
     /** Motif (short, shown on the agenda). */
     reason: text('reason'),
+    /** Why the patient comes, in their words (taken at booking): shown in the dossier's Motif. */
+    motif: text('motif'),
     /** Front-desk note (never medical). */
     notes: text('notes'),
     /** Checked in at the front desk (waiting room order). */
@@ -495,9 +499,6 @@ export const medicationOverrides = pgTable(
       .notNull()
       .references(() => users.id, { onDelete: 'cascade' }),
     ammpsId: integer('ammps_id').notNull(),
-    /** "Doliprane" instead of "DOLIPRANE". */
-    customName: text('custom_name'),
-    customDosage: text('custom_dosage'),
     /** "1 cp matin et soir", filled in when the medicine is picked. */
     defaultPosology: text('default_posology'),
     /** "7 jours", "QSP 1 mois". */
@@ -764,6 +765,11 @@ export const labRequests = pgTable(
     practitionerId: uuid('practitioner_id').references(() => users.id, {
       onDelete: 'set null',
     }),
+    /**
+     * Written for someone with the patient (a spouse, a parent…) instead of
+     * the patient: their name, printed in place of the patient's.
+     */
+    companionName: text('companion_name'),
     body: text('body').notNull(),
     ...timestamps,
   },
@@ -1252,5 +1258,37 @@ export const chatMessages = pgTable(
   (t) => [
     check('chat_messages_body', sql`char_length(${t.body}) between 1 and 4000`),
     index('chat_messages_conversation_idx').on(t.conversationId, t.createdAt),
+  ],
+);
+
+/**
+ * A doctor's quick message to the front desk ("Faites entrer le patient
+ * suivant"): one row per secretary of the space, shown to them at once as
+ * a dialog with a sound, until they acknowledge it.
+ */
+export const staffAlerts = pgTable(
+  'staff_alerts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    spaceId: uuid('space_id')
+      .notNull()
+      .references(() => spaces.id, { onDelete: 'cascade' }),
+    senderId: uuid('sender_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    recipientId: uuid('recipient_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** One of clinic-api QUICK_MESSAGES (the text is the reader's language). */
+    kind: text('kind').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    seenAt: timestamp('seen_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('staff_alerts_pending_idx')
+      .on(t.recipientId, t.createdAt)
+      .where(sql`${t.seenAt} is null`),
   ],
 );

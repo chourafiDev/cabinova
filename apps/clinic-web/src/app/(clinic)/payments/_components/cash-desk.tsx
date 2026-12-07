@@ -34,6 +34,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { KpiCard } from "../../_components/kpi-card";
 import { VisitSheet } from "../../appointments/_components/visit-sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableColumns } from "@/components/table-columns";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
 import type { AppointmentStatus } from "@/lib/appointments";
@@ -134,7 +135,21 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 			)}
 
 			<section className="bg-card overflow-hidden rounded-xl border">
-				<h2 className="border-b px-4 py-3 text-sm font-semibold">{t("visits")}</h2>
+				<div className="flex items-center justify-between gap-3 border-b px-4 py-3">
+					<h2 className="text-sm font-semibold">{t("visits")}</h2>
+					{visits.length > 0 && (
+						<TableColumns
+							table="cash-desk"
+							columns={[
+								{ id: "time", label: t("time") },
+								{ id: "doctor", label: t("doctor") },
+								{ id: "appointment", label: t("appointment") },
+								{ id: "amount", label: t("amount") },
+								{ id: "settlement", label: t("settlement") },
+							]}
+						/>
+					)}
+				</div>
 				{visits.length === 0 ? (
 					<div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
 						<IconCalendarCheck className="text-muted-foreground size-6" />
@@ -142,15 +157,15 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 						<p className="text-muted-foreground text-sm">{t("noVisitsHint")}</p>
 					</div>
 				) : (
-					<Table>
+					<Table data-table="cash-desk">
 						<TableHeader>
 							<TableRow>
-								<TableHead className="w-16">{t("time")}</TableHead>
+								<TableHead data-col="time" className="w-16">{t("time")}</TableHead>
 								<TableHead>{t("patient")}</TableHead>
-								<TableHead className="hidden md:table-cell">{t("doctor")}</TableHead>
-								<TableHead className="hidden lg:table-cell">{t("appointment")}</TableHead>
-								<TableHead className="text-end">{t("amount")}</TableHead>
-								<TableHead>{t("settlement")}</TableHead>
+								<TableHead data-col="doctor" className="hidden md:table-cell">{t("doctor")}</TableHead>
+								<TableHead data-col="appointment" className="hidden lg:table-cell">{t("appointment")}</TableHead>
+								<TableHead data-col="amount" className="text-end">{t("amount")}</TableHead>
+								<TableHead data-col="settlement">{t("settlement")}</TableHead>
 								<TableHead className="w-28" />
 							</TableRow>
 						</TableHeader>
@@ -159,19 +174,19 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 								const owed = v.balance === null || v.balance > 0;
 								return (
 									<TableRow key={v.id}>
-										<TableCell className="tabular-nums">{time(v.startsAt)}</TableCell>
+										<TableCell data-col="time" className="tabular-nums">{time(v.startsAt)}</TableCell>
 										<TableCell>
 											<div className="font-medium">
 												{v.patient.firstName} {v.patient.lastName}
 											</div>
 											<div className="text-muted-foreground text-xs tabular-nums">{formatFileNumber(v.patient.fileNumber)}</div>
 										</TableCell>
-										<TableCell className="text-muted-foreground hidden md:table-cell">{v.practitioner}</TableCell>
-										<TableCell className="hidden lg:table-cell">
+										<TableCell data-col="doctor" className="text-muted-foreground hidden md:table-cell">{v.practitioner}</TableCell>
+										<TableCell data-col="appointment" className="hidden lg:table-cell">
 											<AppointmentStatusBadge status={v.status as AppointmentStatus} />
 										</TableCell>
-										<TableCell className="text-end tabular-nums">{v.total === null ? "—" : mad(v.total)}</TableCell>
-										<TableCell>
+										<TableCell data-col="amount" className="text-end tabular-nums">{v.total === null ? "—" : mad(v.total)}</TableCell>
+										<TableCell data-col="settlement">
 											<Settlement total={v.total} paid={v.paid} balance={v.balance} />
 										</TableCell>
 										<TableCell className="text-end">

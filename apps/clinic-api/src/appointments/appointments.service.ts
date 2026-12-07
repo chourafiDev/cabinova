@@ -31,12 +31,12 @@ const HISTORY_LIMIT = 200;
 /** An appointment as the API returns it. */
 const APPOINTMENT = `
   a.id, a.starts_at as "startsAt", a.ends_at as "endsAt", a.status,
-  a.reason, a.notes, a.arrived_at as "arrivedAt", a.walk_in as "walkIn",
+  a.reason, a.notes, a.motif, a.arrived_at as "arrivedAt", a.walk_in as "walkIn",
   (select ac.abbreviation from acts ac where lower(ac.name) = lower(a.reason)) as "reasonShort",
   (select ac.color from acts ac where lower(ac.name) = lower(a.reason)) as "reasonColor",
   a.left_at as "leftAt", a.consultation_started_at as "consultationStartedAt",
   a.completed_at as "completedAt",
-  (select json_build_object('total', c.total, 'paid', (
+  (select json_build_object('total', c.total, 'mutuelle', c.mutuelle, 'paid', (
       select coalesce(sum(case when py.kind = 'payment' then py.amount else -py.amount end)
                filter (where py.cancelled_at is null), 0)::int
         from payments py where py.charge_id = c.id))
@@ -156,8 +156,8 @@ export class AppointmentsService {
       const values = await this.validate(tx, spaceId, dto);
       const { rows } = await tx.query<{ id: string }>(
         `insert into appointments
-           (space_id, patient_id, practitioner_id, starts_at, ends_at, reason, notes, created_by)
-         values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+           (space_id, patient_id, practitioner_id, starts_at, ends_at, reason, notes, motif, created_by)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
         [
           spaceId,
           values.patientId,
@@ -166,6 +166,7 @@ export class AppointmentsService {
           values.endsAt,
           values.reason,
           values.notes,
+          values.motif,
           userId,
         ],
       );
@@ -202,11 +203,11 @@ export class AppointmentsService {
       }
       const { rows } = await tx.query<{ id: string }>(
         `insert into appointments
-           (space_id, patient_id, practitioner_id, starts_at, ends_at, reason, notes,
+           (space_id, patient_id, practitioner_id, starts_at, ends_at, reason, notes, motif,
             status, arrived_at, walk_in, created_by)
          select $1, $2, $3, t, t + make_interval(mins => coalesce(
                   (select default_appointment_minutes from clinic_settings where id = 1), 30)),
-                $4, $5, 'arrived', now(), true, $6
+                $4, $5, $6, 'arrived', now(), true, $7
            from date_trunc('minute', now()) t
          returning id`,
         [
@@ -215,6 +216,7 @@ export class AppointmentsService {
           dto.practitionerId,
           dto.reason,
           dto.notes ?? null,
+          dto.motif ?? null,
           userId,
         ],
       );
@@ -234,7 +236,7 @@ export class AppointmentsService {
       const values = await this.validate(tx, spaceId, dto, current);
       await tx.query(
         `update appointments set patient_id = $3, practitioner_id = $4,
-           starts_at = $5, ends_at = $6, reason = $7, notes = $8, updated_at = now()
+           starts_at = $5, ends_at = $6, reason = $7, notes = $8, motif = $9, updated_at = now()
          where id = $1 and space_id = $2`,
         [
           id,
@@ -245,6 +247,7 @@ export class AppointmentsService {
           values.endsAt,
           values.reason,
           values.notes,
+          values.motif,
         ],
       );
       return this.find(tx, spaceId, id);
@@ -396,6 +399,7 @@ export class AppointmentsService {
       startsAt: string;
       endsAt: string;
       leftAt: string | null;
+      motif: string | null;
       patient: { id: string };
       practitioner: { id: string; name: string };
     }>(
@@ -417,7 +421,7 @@ export class AppointmentsService {
     spaceId: string,
     dto: AppointmentDto,
     /** Updating: an appointment that keeps its time is left alone. */
-    current?: { id: string; startsAt: string; endsAt: string },
+    current?: { id: string; startsAt: string; endsAt: string; motif: string | null },
   ) {
     const startsAt = new Date(dto.startsAt);
     const endsAt = new Date(dto.endsAt);
@@ -452,6 +456,8 @@ export class AppointmentsService {
       endsAt,
       reason: dto.reason ?? null,
       notes: dto.notes ?? null,
+      // Not sent (a move on the agenda): the motif stays.
+      motif: dto.motif === undefined ? (current?.motif ?? null) : dto.motif,
     };
   }
 

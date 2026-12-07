@@ -68,5 +68,25 @@
     "error": "Conversation non créée."
   },
   "openPage": "Ouvrir la page Messages",
-  "close": "Fermer"
+  "close": "Fermer",
+  "quick": {
+    "title": "Message rapide à l’accueil",
+    "sent": "{count, plural, one {Envoyé à la secrétaire} other {Envoyé aux # secrétaires}}",
+    "error": "Message non envoyé",
+    "from": "Message de {name}",
+    "ok": "Compris",
+    "dismiss": "Fermer",
+    "more": "{count, plural, one {+ # autre message} other {+ # autres messages}}",
+    "messages": {
+      "next_patient": "Faites entrer le patient suivant",
+      "come": "Pouvez-vous venir au cabinet ?",
+      "wait": "Faites patienter, j’ai un peu de retard",
+      "file": "Apportez-moi le dossier du patient"
+    }
+  },
+  "dock": {
+    "label": "Outils",
+    "quick": "Accueil",
+    "quickHint": "Message rapide à l’accueil"
+  }
 }

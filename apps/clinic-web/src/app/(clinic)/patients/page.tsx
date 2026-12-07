@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { pageTitle } from "@/i18n/titles";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableColumns } from "@/components/table-columns";
 import { getFormat } from "@/lib/get-format";
 import {
 	ageOf,
@@ -99,9 +100,22 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 						</Link>
 					))}
 				</nav>
-				<Suspense>
-					<PatientsSearch />
-				</Suspense>
+				<div className="flex flex-wrap items-center gap-2">
+					<Suspense>
+						<PatientsSearch />
+					</Suspense>
+					<TableColumns
+						table="patients"
+						className="h-9 rounded-lg"
+						columns={[
+							{ id: "file", label: t("table.file") },
+							{ id: "phone", label: t("table.phone") },
+							{ id: "cin", label: t("table.cin") },
+							{ id: "coverage", label: t("table.coverage") },
+							{ id: "created", label: t("table.created") },
+						]}
+					/>
+				</div>
 			</div>
 
 			<div className="bg-card overflow-hidden rounded-xl border">
@@ -123,15 +137,15 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 						)}
 					</div>
 				) : (
-					<Table>
+					<Table data-table="patients">
 						<TableHeader>
 							<TableRow>
-								<TableHead className="w-28">{t("table.file")}</TableHead>
+								<TableHead data-col="file" className="w-28">{t("table.file")}</TableHead>
 								<TableHead>{t("table.patient")}</TableHead>
-								<TableHead className="hidden md:table-cell">{t("table.phone")}</TableHead>
-								<TableHead className="hidden lg:table-cell">{t("table.cin")}</TableHead>
-								<TableHead className="hidden lg:table-cell">{t("table.coverage")}</TableHead>
-								<TableHead className="hidden xl:table-cell">{t("table.created")}</TableHead>
+								<TableHead data-col="phone" className="hidden md:table-cell">{t("table.phone")}</TableHead>
+								<TableHead data-col="cin" className="hidden lg:table-cell">{t("table.cin")}</TableHead>
+								<TableHead data-col="coverage" className="hidden lg:table-cell">{t("table.coverage")}</TableHead>
+								<TableHead data-col="created" className="hidden xl:table-cell">{t("table.created")}</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>
@@ -139,7 +153,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 								const age = ageOf(p.birthDate);
 								return (
 									<TableRow key={p.id} className="relative">
-										<TableCell className="text-muted-foreground font-mono text-xs">
+										<TableCell data-col="file" className="text-muted-foreground font-mono text-xs">
 											{formatFileNumber(p.fileNumber)}
 										</TableCell>
 										<TableCell>
@@ -157,10 +171,10 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 												{[common(`sex.${p.sex}`), age !== null && common("age", { age }), p.city].filter(Boolean).join(" · ")}
 											</p>
 										</TableCell>
-										<TableCell className="hidden tabular-nums md:table-cell">{formatPhone(p.phone) || "—"}</TableCell>
-										<TableCell className="hidden font-mono text-xs lg:table-cell">{p.cin ?? "—"}</TableCell>
-										<TableCell className="hidden lg:table-cell">{common(`coverage.${p.coverage}`)}</TableCell>
-										<TableCell className="text-muted-foreground hidden xl:table-cell">
+										<TableCell data-col="phone" className="hidden tabular-nums md:table-cell">{formatPhone(p.phone) || "—"}</TableCell>
+										<TableCell data-col="cin" className="hidden font-mono text-xs lg:table-cell">{p.cin ?? "—"}</TableCell>
+										<TableCell data-col="coverage" className="hidden lg:table-cell">{common(`coverage.${p.coverage}`)}</TableCell>
+										<TableCell data-col="created" className="text-muted-foreground hidden xl:table-cell">
 											{format.date(p.createdAt, { month: "short" })}
 										</TableCell>
 									</TableRow>

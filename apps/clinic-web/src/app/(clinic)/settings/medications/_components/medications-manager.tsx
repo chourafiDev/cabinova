@@ -8,7 +8,6 @@ import {
 	IconEdit,
 	IconEyeOff,
 	IconPlus,
-	IconRefresh,
 	IconSearch,
 	IconSpinner,
 	IconStar,
@@ -98,73 +97,15 @@ export function MedicationsManager() {
 	const shownOverrides = (overrides.data ?? []).filter(
 		(o) =>
 			!q ||
-			fold([o.customName, o.customDosage, o.ammps?.name, o.ammps?.dosage, o.ammps?.substances].filter(Boolean).join(" ")).includes(q),
+			fold([o.ammps?.name ?? o.baseName, o.ammps?.dosage ?? o.baseDosage, o.ammps?.substances].filter(Boolean).join(" ")).includes(q),
 	);
 	const shownCustoms = (customs.data ?? []).filter(
 		(c) => !q || fold([c.name, c.dosage, c.substances, c.form].filter(Boolean).join(" ")).includes(q),
 	);
-	const updates = (overrides.data ?? []).filter((o) => o.updatedByAmmps);
 	const total = (overrides.data?.length ?? 0) + (customs.data?.length ?? 0);
 
 	return (
 		<>
-			{updates.length > 0 && (
-				<SettingsCard
-					title={t("updates.title", { count: updates.length })}
-					description={t("updates.description")}
-					className="border-sky-200 dark:border-sky-900"
-				>
-					<ul className="grid gap-2">
-						{updates.map((o) => (
-							<li key={o.ammpsId} className="bg-muted/40 grid gap-2 rounded-lg border p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-								<div className="grid gap-0.5 text-sm">
-									<p>
-										<span className="text-muted-foreground">{t("updates.yours")} </span>
-										<bdi className="font-medium">{nameOf(o.customName ?? o.baseName, o.customDosage ?? o.baseDosage)}</bdi>
-									</p>
-									<p>
-										<span className="text-muted-foreground">{t("updates.ammpsBefore")} </span>
-										<bdi className="line-through opacity-70">{nameOf(o.baseName, o.baseDosage)}</bdi>
-										<span className="text-muted-foreground"> → </span>
-										<bdi className="font-medium text-sky-700 dark:text-sky-400">{nameOf(o.ammps?.name, o.ammps?.dosage)}</bdi>
-									</p>
-								</div>
-								<div className="flex flex-wrap gap-2">
-									<Button
-										size="sm"
-										onClick={() =>
-											void run(
-												() => api(`/medications/ammps/${o.ammpsId}/override/accept-ammps`, { method: "POST" }),
-												t("updates.accepted"),
-											)
-										}
-									>
-										<IconRefresh /> {t("updates.accept")}
-									</Button>
-									<Button
-										size="sm"
-										variant="outline"
-										// Saving their wording again records the AMMPS values it now stands for.
-										onClick={() =>
-											void run(
-												() =>
-													api(`/medications/ammps/${o.ammpsId}/override`, {
-														method: "PUT",
-														body: JSON.stringify({ customName: o.customName, customDosage: o.customDosage }),
-													}),
-												t("updates.kept"),
-											)
-										}
-									>
-										{t("updates.keep")}
-									</Button>
-								</div>
-							</li>
-						))}
-					</ul>
-				</SettingsCard>
-			)}
-
 			{total > 6 && (
 				<div className="relative w-full sm:w-80">
 					<IconSearch className="text-muted-foreground absolute start-2.5 top-1/2 size-4 -translate-y-1/2" />
@@ -199,8 +140,7 @@ export function MedicationsManager() {
 				) : (
 					<ul className="divide-y rounded-lg border">
 						{shownOverrides.map((o) => {
-							const renamed = !!(o.customName || o.customDosage);
-							const shown = nameOf(o.customName ?? o.ammps?.name ?? o.baseName, o.customDosage ?? o.ammps?.dosage ?? o.baseDosage);
+							const shown = nameOf(o.ammps?.name ?? o.baseName, o.ammps?.dosage ?? o.baseDosage);
 							return (
 								<li key={o.ammpsId} className={cn("flex items-start gap-3 px-3 py-2.5", o.isHidden && "opacity-60")}>
 									<span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
@@ -213,13 +153,7 @@ export function MedicationsManager() {
 											{o.isHidden && <Tag>{t("hidden")}</Tag>}
 											{o.ammps && !o.ammps.isActive && <Tag tone="warning">{t("ammps.removed")}</Tag>}
 											{o.ammps?.availability === "withdrawn" && <Tag tone="warning">{t("ammps.withdrawn")}</Tag>}
-											{o.updatedByAmmps && <Tag tone="info">{t("ammps.updated")}</Tag>}
 										</p>
-										{renamed && o.ammps && (
-											<p className="text-muted-foreground text-xs">
-												{t("ammps.officialName", { name: "\u2068" + nameOf(o.ammps.name, o.ammps.dosage) + "\u2069" })}
-											</p>
-										)}
 										<p className="text-muted-foreground text-xs">
 											{[o.ammps?.form?.toLowerCase(), o.ammps?.substances.split(/\s*\/\/\s*/).join(" + ").toLowerCase()]
 												.filter(Boolean)
@@ -578,15 +512,13 @@ type OverrideTarget = {
 };
 
 type OverrideBody = {
-	customName: string | null;
-	customDosage: string | null;
 	defaultPosology: string | null;
 	defaultDuration: string | null;
 	isFavorite: boolean;
 	isHidden: boolean;
 };
 
-/** The doctor's take on one AMMPS medicine: empty fields mean "as the AMMPS says". */
+/** The doctor's take on one AMMPS medicine: usual posology and duration, favorite, hidden (the name and dosage stay the AMMPS's). */
 function OverrideDialog({
 	target,
 	onClose,
@@ -605,8 +537,6 @@ function OverrideDialog({
 		form: target.ammps?.form ?? target.suggestion?.form ?? null,
 	};
 	const [form, setForm] = useState({
-		customName: o?.customName ?? "",
-		customDosage: o?.customDosage ?? "",
 		defaultPosology: o?.defaultPosology ?? target.suggestion?.defaultPosology ?? "",
 		defaultDuration: o?.defaultDuration ?? target.suggestion?.defaultDuration ?? "",
 		isFavorite: o?.isFavorite ?? target.suggestion?.isFavorite ?? false,
@@ -619,8 +549,6 @@ function OverrideDialog({
 		e.preventDefault();
 		setSaving(true);
 		const ok = await onSave({
-			customName: form.customName.trim() || null,
-			customDosage: form.customDosage.trim() || null,
 			defaultPosology: form.defaultPosology.trim() || null,
 			defaultDuration: form.defaultDuration.trim() || null,
 			isFavorite: form.isFavorite,
@@ -641,26 +569,6 @@ function OverrideDialog({
 							{t("description")}
 						</DialogDescription>
 					</DialogHeader>
-					<div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_9rem]">
-						<Field id="ov-name" label={t("name")}>
-							<Input
-								id="ov-name"
-								value={form.customName}
-								onChange={(e) => set({ customName: e.target.value })}
-								placeholder={official.name}
-								maxLength={200}
-							/>
-						</Field>
-						<Field id="ov-dosage" label={t("dosage")}>
-							<Input
-								id="ov-dosage"
-								value={form.customDosage}
-								onChange={(e) => set({ customDosage: e.target.value })}
-								placeholder={official.dosage ?? ""}
-								maxLength={100}
-							/>
-						</Field>
-					</div>
 					<div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_9rem]">
 						<Field id="ov-posology" label={t("posology")}>
 							<Input

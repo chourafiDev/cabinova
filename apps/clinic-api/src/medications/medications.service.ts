@@ -14,7 +14,6 @@ import type {
 } from './dto.js';
 import {
   type CatalogRow,
-  changedByAmmps,
   type CustomRow,
   fold,
   fromCustom,
@@ -30,8 +29,7 @@ const CATALOG_ROWS = 80;
 
 const CATALOG = `ammps_id as "ammpsId", name, substances, dosage, form, presentation, lab,
   availability::text as availability, ppv::text as ppv, is_active as "isActive"`;
-const OVERRIDE = `ammps_id as "ammpsId", custom_name as "customName",
-  custom_dosage as "customDosage", default_posology as "defaultPosology",
+const OVERRIDE = `ammps_id as "ammpsId", default_posology as "defaultPosology",
   default_duration as "defaultDuration", is_favorite as "isFavorite",
   is_hidden as "isHidden", base_name as "baseName", base_dosage as "baseDosage"`;
 const CUSTOM = `id, name, substances, dosage, form, presentation,
@@ -112,38 +110,25 @@ export class MedicationsService {
     const q = fold(query);
     const words = q.split(/\s+/).filter(Boolean).slice(0, MAX_WORDS);
     const custom = wordsMatch(words, { text: ['name', 'substances', 'form'], compact: ['dosage'] }, 2);
-    const renamed = wordsMatch(words, { text: ['custom_name'], compact: ['custom_dosage'] }, 2);
-    const [customs, overrides] = await Promise.all([
-      db.query<CustomRow>(
-        `select ${CUSTOM} from custom_medications
-          where practitioner_id = $1 and ${custom.sql}
-          order by is_favorite desc, name limit ${LIMIT}`,
-        [userId, ...custom.params],
-      ),
-      // Their own wording is searched too ("Doliprane" for DOLIPRANE).
-      db.query<{ ammpsId: number }>(
-        `select ammps_id as "ammpsId" from medication_overrides
-          where practitioner_id = $1 and not is_hidden
-            and custom_name is not null and ${renamed.sql}
-          limit 30`,
-        [userId, ...renamed.params],
-      ),
-    ]);
+    const customs = await db.query<CustomRow>(
+      `select ${CUSTOM} from custom_medications
+        where practitioner_id = $1 and ${custom.sql}
+        order by is_favorite desc, name limit ${LIMIT}`,
+      [userId, ...custom.params],
+    );
     const suggestions: Suggestion[] = customs.rows.map(fromCustom);
 
     if (!this.medicines.pool) {
       return { items: rankSuggestions(suggestions, q, LIMIT), catalog: false };
     }
-    const found = wordsMatch(words, { text: ['name', 'substances', 'form'], compact: ['dosage'] }, 3);
+    const found = wordsMatch(words, { text: ['name', 'substances', 'form'], compact: ['dosage'] }, 2);
     const { rows } = await this.catalog.query<CatalogRow>(
       `select ${CATALOG} from medications
-        where is_active and availability <> 'withdrawn'
-          and ((${found.sql}) or ammps_id = any($1::int[]))
-        order by (ammps_id = any($1::int[])) desc,
-                 (name ilike $2) desc, (substances ilike $2) desc,
+        where is_active and availability <> 'withdrawn' and (${found.sql})
+        order by (name ilike $1) desc, (substances ilike $1) desc,
                  (availability = 'marketed') desc, name, dosage
         limit ${CATALOG_ROWS}`,
-      [overrides.rows.map((r) => r.ammpsId), `${like(words[0] ?? q)}%`, ...found.params],
+      [`${like(words[0] ?? q)}%`, ...found.params],
     );
     // Every box of the medicines found, so the group is complete.
     const groups = await this.withSiblings(rows);
@@ -199,8 +184,8 @@ export class MedicationsService {
   }
 
   /**
-   * Everything the doctor set on AMMPS medicines, with the AMMPS values
-   * next to theirs (and whether the AMMPS changed since), for "Mes médicaments".
+   * Everything the doctor set on AMMPS medicines, with the AMMPS values,
+   * for "Mes médicaments".
    */
   async overrides(db: Pool, userId: string) {
     const { rows } = await db.query<OverrideRow & { updatedAt: string }>(
@@ -213,7 +198,7 @@ export class MedicationsService {
       : new Map<number, CatalogRow>();
     return rows.map((o) => {
       const ammps = catalog.get(o.ammpsId) ?? null;
-      return { ...o, ammps, updatedByAmmps: ammps ? changedByAmmps(o, ammps) : false };
+      return { ...o, ammps };
     });
   }
 
@@ -228,64 +213,39 @@ export class MedicationsService {
 
   /**
    * Saves the doctor's take on an AMMPS medicine; fields left out keep
-   * their value. The AMMPS name and dosage are recorded with it, to tell
-   * them later when the AMMPS changes what they renamed.
+   * their value. The AMMPS name and dosage are recorded with it (shown if
+   * the medicine later leaves the AMMPS list).
    */
   async saveOverride(db: Pool, userId: string, ammpsId: number, dto: OverrideDto) {
     const ammps = await this.catalogRow(ammpsId);
     const has = (k: keyof OverrideDto) => dto[k] !== undefined;
     const { rows } = await db.query<OverrideRow>(
       `insert into medication_overrides as o
-         (practitioner_id, ammps_id, custom_name, custom_dosage, default_posology,
-          default_duration, is_favorite, is_hidden, base_name, base_dosage)
-       values ($1, $2, $3, $4, $5, $6, coalesce($7, false), coalesce($8, false), $9, $10)
+         (practitioner_id, ammps_id, default_posology, default_duration,
+          is_favorite, is_hidden, base_name, base_dosage)
+       values ($1, $2, $3, $4, coalesce($5, false), coalesce($6, false), $7, $8)
        on conflict (practitioner_id, ammps_id) do update set
-         custom_name = case when $11 then excluded.custom_name else o.custom_name end,
-         custom_dosage = case when $12 then excluded.custom_dosage else o.custom_dosage end,
-         default_posology = case when $13 then excluded.default_posology else o.default_posology end,
-         default_duration = case when $14 then excluded.default_duration else o.default_duration end,
-         is_favorite = coalesce($7, o.is_favorite),
-         is_hidden = coalesce($8, o.is_hidden),
+         default_posology = case when $9 then excluded.default_posology else o.default_posology end,
+         default_duration = case when $10 then excluded.default_duration else o.default_duration end,
+         is_favorite = coalesce($5, o.is_favorite),
+         is_hidden = coalesce($6, o.is_hidden),
          base_name = excluded.base_name, base_dosage = excluded.base_dosage,
          updated_at = now()
        returning ${OVERRIDE}`,
       [
         userId,
         ammpsId,
-        dto.customName ?? null,
-        dto.customDosage ?? null,
         dto.defaultPosology ?? null,
         dto.defaultDuration ?? null,
         dto.isFavorite ?? null,
         dto.isHidden ?? null,
         ammps.name,
         ammps.dosage,
-        has('customName'),
-        has('customDosage'),
         has('defaultPosology'),
         has('defaultDuration'),
       ],
     );
-    return { ...rows[0], ammps, updatedByAmmps: false };
-  }
-
-  /**
-   * The doctor takes the AMMPS's new name or dosage: their wording for what
-   * changed is dropped, the rest (posology, favorite) stays.
-   */
-  async acceptAmmps(db: Pool, userId: string, ammpsId: number) {
-    const ammps = await this.catalogRow(ammpsId);
-    const { rows } = await db.query<OverrideRow>(
-      `update medication_overrides set
-         custom_name = case when base_name is distinct from $3 then null else custom_name end,
-         custom_dosage = case when base_dosage is distinct from $4 then null else custom_dosage end,
-         base_name = $3, base_dosage = $4, updated_at = now()
-       where practitioner_id = $1 and ammps_id = $2
-       returning ${OVERRIDE}`,
-      [userId, ammpsId, ammps.name, ammps.dosage],
-    );
-    if (!rows[0]) throw new NotFoundException({ code: 'OVERRIDE_NOT_FOUND', message: 'Aucune personnalisation pour ce médicament.' });
-    return { ...rows[0], ammps, updatedByAmmps: false };
+    return { ...rows[0], ammps };
   }
 
   /** Back to the AMMPS values (and out of favorites, visible again). */

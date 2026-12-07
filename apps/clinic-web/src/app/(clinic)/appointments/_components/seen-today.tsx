@@ -10,6 +10,7 @@ import { IconFolderOpen, IconReceiptText, IconUserCheck } from "@/components/ico
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableColumns } from "@/components/table-columns";
 import type { Appointment } from "@/lib/appointments";
 import { dossierHref, formatFileNumber, fullName, isMedicalRole, patientHref } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
@@ -85,17 +86,30 @@ function SeenTable({
 
 	return (
 		<div className="bg-card overflow-hidden rounded-xl border">
-			<Table>
+			<Table data-table="seen-today">
 				<TableHeader>
 					<TableRow>
-						<TableHead className="w-16">{t("finishedAt")}</TableHead>
+						<TableHead data-col="finishedAt" className="w-16">{t("finishedAt")}</TableHead>
 						<TableHead>{t("patient")}</TableHead>
-						<TableHead className="hidden lg:table-cell">{t("practitioner")}</TableHead>
-						<TableHead className="hidden xl:table-cell">{t("reason")}</TableHead>
-						<TableHead className="hidden md:table-cell">{t("duration")}</TableHead>
-						<TableHead>{t("payment")}</TableHead>
-						<TableHead className="w-0">
+						<TableHead data-col="practitioner" className="hidden lg:table-cell">{t("practitioner")}</TableHead>
+						<TableHead data-col="reason" className="hidden xl:table-cell">{t("reason")}</TableHead>
+						<TableHead data-col="duration" className="hidden md:table-cell">{t("duration")}</TableHead>
+						<TableHead data-col="payment">{t("payment")}</TableHead>
+						<TableHead data-col="mutuelle">{t("mutuelle")}</TableHead>
+						<TableHead className="w-0 text-end">
 							<span className="sr-only">{t("actions")}</span>
+							<TableColumns
+								table="seen-today"
+								compact
+								columns={[
+									{ id: "finishedAt", label: t("finishedAt") },
+									{ id: "practitioner", label: t("practitioner") },
+									{ id: "reason", label: t("reason") },
+									{ id: "duration", label: t("duration") },
+									{ id: "payment", label: t("payment") },
+									{ id: "mutuelle", label: t("mutuelle") },
+								]}
+							/>
 						</TableHead>
 					</TableRow>
 				</TableHeader>
@@ -110,24 +124,24 @@ function SeenTable({
 						const minutes = length !== null && length <= MAX_VISIT_MINUTES ? length : null;
 						return (
 							<TableRow key={a.id}>
-								<TableCell className="font-medium tabular-nums">{a.completedAt ? fmt.clock(a.completedAt) : "—"}</TableCell>
+								<TableCell data-col="finishedAt" className="font-medium tabular-nums">{a.completedAt ? fmt.clock(a.completedAt) : "—"}</TableCell>
 								<TableCell>
 									<Link href={patientHref(a.patient.id)} className="font-medium hover:underline">
 										{fullName(a.patient)}
 									</Link>
 									<p className="text-muted-foreground font-mono text-xs">{formatFileNumber(a.patient.fileNumber)}</p>
 								</TableCell>
-								<TableCell className="hidden lg:table-cell">{a.practitioner.name}</TableCell>
-								<TableCell className="text-muted-foreground hidden max-w-48 xl:table-cell">
+								<TableCell data-col="practitioner" className="hidden lg:table-cell">{a.practitioner.name}</TableCell>
+								<TableCell data-col="reason" className="text-muted-foreground hidden max-w-48 xl:table-cell">
 									<span className="flex items-center gap-1.5 truncate">
 										{a.reasonShort && <Abbreviation>{a.reasonShort}</Abbreviation>}
 										<span className="truncate">{a.reason ?? "—"}</span>
 									</span>
 								</TableCell>
-								<TableCell className="text-muted-foreground hidden tabular-nums md:table-cell">
+								<TableCell data-col="duration" className="text-muted-foreground hidden tabular-nums md:table-cell">
 									{minutes === null ? "—" : fmt.duration(minutes)}
 								</TableCell>
-								<TableCell>
+								<TableCell data-col="payment">
 									<span
 										className={cn(
 											"rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
@@ -137,12 +151,27 @@ function SeenTable({
 										{paid ? t("paid") : due === null ? t("notCharged") : t("due", { amount: fmt.mad(due) })}
 									</span>
 								</TableCell>
+								<TableCell data-col="mutuelle">
+									{/* Answered at checkout: nothing to show before. */}
+									{a.charge ? (
+										<span
+											className={cn(
+												"rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap",
+												a.charge.mutuelle ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
+											)}
+										>
+											{a.charge.mutuelle ? t("mutuelleYes") : t("mutuelleNo")}
+										</span>
+									) : (
+										<span className="text-muted-foreground">—</span>
+									)}
+								</TableCell>
 								<TableCell>
 									<div className="flex items-center justify-end gap-1.5">
 										{doctor && (
-											<Button asChild size="icon-sm" variant="ghost" aria-label={t("openFile")} title={t("openFile")}>
+											<Button asChild size="sm" variant="outline" title={t("openFile")}>
 												<Link href={dossierHref(a.patient.id, a.id)}>
-													<IconFolderOpen />
+													<IconFolderOpen /> {t("file")}
 												</Link>
 											</Button>
 										)}

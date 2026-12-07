@@ -25,6 +25,15 @@ export const COVERAGES = [
   'far',
   'private',
 ] as const;
+/** How the patient came to the cabinet ("Source" in the patient form). */
+export const PATIENT_SOURCES = [
+  'word_of_mouth',
+  'doctor',
+  'internet',
+  'social',
+  'walk_in',
+  'other',
+] as const;
 export const BLOOD_GROUPS = [
   'A+',
   'A-',
@@ -121,6 +130,11 @@ export class PatientDto {
   @IsString()
   @MaxLength(120)
   insurer?: string | null;
+
+  @clean()
+  @IsOptional()
+  @IsIn(PATIENT_SOURCES)
+  source?: (typeof PATIENT_SOURCES)[number] | null;
 
   @clean()
   @IsOptional()

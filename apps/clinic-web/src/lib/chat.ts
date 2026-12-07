@@ -33,3 +33,20 @@ export const messagesKey = (id: string) => ["chat", "messages", id];
 export const LIST_POLL_MS = 10_000;
 export const THREAD_POLL_MS = 4_000;
 export const BADGE_POLL_MS = 30_000;
+
+/** A doctor's quick messages to the front desk (clinic-api chat/alerts.ts); texts in chat.quick. */
+export const QUICK_MESSAGES = ["next_patient", "come", "wait", "file"] as const;
+export type QuickMessage = (typeof QUICK_MESSAGES)[number];
+
+/** GET /chat/alerts/pending — a quick message not yet acknowledged, oldest first. */
+export type StaffAlert = {
+	id: string;
+	kind: QuickMessage;
+	createdAt: string;
+	sender: { id: string; name: string; role: string };
+	spaceName: string;
+};
+
+export const ALERTS_KEY = ["chat", "alerts"];
+/** The front desk looks for a doctor's quick message this often. */
+export const ALERT_POLL_MS = 5_000;

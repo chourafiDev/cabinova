@@ -186,6 +186,27 @@ describe('clinic: payments', () => {
     expect(second).toMatchObject({ balance: 0, paid: 55000, mutuelle: true });
     cardPaymentId = second.paymentId;
 
+    // The desk switches it, even once paid: only the answer changes.
+    const { body: off } = await cab()
+      .put(`/appointments/${appointmentId}/mutuelle`)
+      .send({ mutuelle: false })
+      .expect(200);
+    expect(off).toMatchObject({ mutuelle: false, paid: 55000, balance: 0 });
+    const { body: on } = await cab()
+      .put(`/appointments/${appointmentId}/mutuelle`)
+      .send({ mutuelle: true })
+      .expect(200);
+    expect(on.mutuelle).toBe(true);
+    await cab().put(`/appointments/${appointmentId}/mutuelle`).send({}).expect(400);
+
+    // The agenda's lists (Patients vus) show it too.
+    const { body: listed } = await cab().get('/appointments').query({ patientId }).expect(200);
+    expect(listed.find((a: { id: string }) => a.id === appointmentId).charge).toEqual({
+      total: 55000,
+      paid: 55000,
+      mutuelle: true,
+    });
+
     // Paid in full: the acts are final, for everyone.
     for (const who of [undefined, owner]) {
       const { body: settled } = await cab(who)
@@ -410,7 +431,7 @@ describe('clinic: payments', () => {
     expect(Date.now() - new Date(visit.completedAt).getTime()).toBeLessThan(
       60_000,
     );
-    expect(visit.charge).toEqual({ total: account.total, paid: account.paid });
+    expect(visit.charge).toEqual({ total: account.total, paid: account.paid, mutuelle: account.mutuelle });
 
     // Back to "in consultation" (a slip): no longer finished.
     await cab(owner)

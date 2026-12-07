@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ApiError, api } from "@/lib/api-client";
 import {
@@ -35,6 +36,7 @@ import {
 	type Homonym,
 	type Patient,
 	type PatientInput,
+	PATIENT_SOURCES,
 	patientSchemaOf,
 	SEX_LABELS,
 	type Sex,
@@ -43,6 +45,9 @@ import { cn } from "@/lib/utils";
 
 /** "Today" for the birth date picker (outside render: React Compiler purity). */
 const today = () => new Date().toISOString().slice(0, 10);
+
+/** The "not provided" choice of the Source select (an item can't have an empty value). */
+const NO_SOURCE = "none";
 
 /** The optional groups, folded until needed. */
 const OPTIONAL = {
@@ -343,6 +348,36 @@ export function PatientForm({
 							<FieldError errors={[errors.phone]} />
 						</Field>
 						{input("cin", t("cin"), { placeholder: "BK123456", className: "uppercase" })}
+					</div>
+					<div className="grid gap-4 sm:grid-cols-2">
+						<Controller
+							control={form.control}
+							name="source"
+							render={({ field }) => (
+								<Field>
+									<Label htmlFor="source">{t("source")}</Label>
+									<Select
+										// "" shows the placeholder; "Non renseignée" clears a choice.
+										value={field.value}
+										onValueChange={(v) => field.onChange(v === NO_SOURCE ? "" : v)}
+									>
+										<SelectTrigger id="source" className="w-full" onBlur={field.onBlur}>
+											<SelectValue placeholder={t("sourcePlaceholder")} />
+										</SelectTrigger>
+										<SelectContent>
+											<SelectItem value={NO_SOURCE} className="text-muted-foreground">
+												{t("sourceNone")}
+											</SelectItem>
+											{PATIENT_SOURCES.map((value) => (
+												<SelectItem key={value} value={value}>
+													{common(`source.${value}`)}
+												</SelectItem>
+											))}
+										</SelectContent>
+									</Select>
+								</Field>
+							)}
+						/>
 					</div>
 				</section>
 

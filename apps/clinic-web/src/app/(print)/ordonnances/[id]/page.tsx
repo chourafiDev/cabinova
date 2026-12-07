@@ -2,7 +2,7 @@ import { differenceInMonths, differenceInYears, parseISO } from "date-fns";
 import type { Metadata } from "next";
 import { formatDate } from "@/lib/format";
 import { formatFileNumber, formatPhone } from "@/lib/patients";
-import type { PrintedPrescription } from "@/lib/prescriptions";
+import { doseLine, type PrintedPrescription } from "@/lib/prescriptions";
 import { apiGet } from "@/lib/server-api";
 import { cn } from "@/lib/utils";
 
@@ -107,23 +107,20 @@ export default async function PrescriptionPage({ params, searchParams }: PagePro
 				{rx.body ? (
 					// Reworded by the doctor (cleaned by the API: formatting only).
 					<div
-						className="[&_li]:mb-3 [&_li]:break-inside-avoid [&_li_p]:mb-0.5 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:mb-1 [&_strong]:font-semibold [&_ul]:list-disc [&_ul]:ps-5 [&_li::marker]:font-semibold"
+						className="[&_li]:mb-3 [&_li]:break-inside-avoid [&_li_p]:mb-0.5 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:mb-3 [&_strong]:font-semibold [&_u]:underline [&_u]:underline-offset-2 [&_ul]:list-disc [&_ul]:ps-5 [&_li::marker]:font-semibold"
 						dangerouslySetInnerHTML={{ __html: rx.body }}
 					/>
 				) : (
 				<>
-				<ol className="grid gap-4">
+				{/* As doctors write it: the name underlined, how to take it below. */}
+				<ul className="grid gap-5">
 					{rx.items.map((item, i) => (
-						<li key={i} className="grid grid-cols-[1.5rem_1fr] break-inside-avoid">
-							<span className="font-semibold tabular-nums">{i + 1}.</span>
-							<div className="grid gap-0.5">
-								<p className="font-semibold">{item.medication}</p>
-								{item.posology && <p>{item.posology}</p>}
-								{item.duration && <p className="text-zinc-600">Durée : {item.duration}</p>}
-							</div>
+						<li key={i} className="grid gap-2 break-inside-avoid">
+							<p className="font-semibold underline underline-offset-2">{item.medication}</p>
+							{doseLine(item) && <p>{doseLine(item)}</p>}
 						</li>
 					))}
-				</ol>
+				</ul>
 
 				{rx.notes && (
 					<div className="mt-6 border-t border-dashed pt-3">

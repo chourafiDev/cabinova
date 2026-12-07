@@ -15,7 +15,7 @@ type Format = keyof typeof FORMATS;
 
 export async function generateMetadata({ params }: PageProps<"/bilans/[id]">): Promise<Metadata> {
 	const r = await apiGet<PrintedLabRequest>(`/lab-requests/${(await params).id}/print`);
-	return { title: `Bilan ${r.patient.firstName} ${r.patient.lastName}` };
+	return { title: `Bilan ${r.companion?.name ?? `${r.patient.firstName} ${r.patient.lastName}`}` };
 }
 
 /** "34 ans", or "18 mois" for a toddler, on the day of the bilan. */
@@ -43,6 +43,8 @@ export default async function LabRequestPage({ params, searchParams }: PageProps
 	const age = ageAt(patient.birthDate, r.createdAt);
 	const adult = age !== null && !age.endsWith("mois") && Number.parseInt(age, 10) >= 18;
 	const title = adult || age === null ? (patient.sex === "female" ? "Mme " : "M. ") : "";
+	// For someone with the patient: their name in place of the patient's, the patient below.
+	const companion = r.companion;
 
 	return (
 		<div className="flex flex-col items-center gap-4 px-4 print:block print:px-0">
@@ -86,18 +88,31 @@ export default async function LabRequestPage({ params, searchParams }: PageProps
 					{formatDate(r.createdAt)}
 				</p>
 
-				<div className="mt-4 grid gap-0.5">
-					<p>
-						<span className="text-zinc-500">Patient : </span>
-						<strong>
-							{title}
-							{patient.firstName} {patient.lastName}
-						</strong>
-					</p>
-					<p className="text-zinc-600">
-						{[age && `Âge : ${age}`, formatFileNumber(patient.fileNumber)].filter(Boolean).join("  ·  ")}
-					</p>
-				</div>
+				{companion ? (
+					<div className="mt-4 grid gap-0.5">
+						<p>
+							<span className="text-zinc-500">Nom : </span>
+							<strong>{companion.name}</strong>
+						</p>
+						<p className="text-zinc-600">
+							Accompagnant(e) de {title}
+							{patient.firstName} {patient.lastName} ({formatFileNumber(patient.fileNumber)})
+						</p>
+					</div>
+				) : (
+					<div className="mt-4 grid gap-0.5">
+						<p>
+							<span className="text-zinc-500">Patient : </span>
+							<strong>
+								{title}
+								{patient.firstName} {patient.lastName}
+							</strong>
+						</p>
+						<p className="text-zinc-600">
+							{[age && `Âge : ${age}`, formatFileNumber(patient.fileNumber)].filter(Boolean).join("  ·  ")}
+						</p>
+					</div>
+				)}
 
 				<h1 className="mt-6 mb-5 text-center text-base font-semibold tracking-[0.3em] uppercase">Bilan biologique</h1>
 

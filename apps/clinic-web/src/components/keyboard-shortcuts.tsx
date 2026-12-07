@@ -113,7 +113,7 @@ export function KeyboardShortcuts({ navigation }: { navigation: NavShortcut[] })
 			{/* "G" pressed: the next letter is a destination. */}
 			<div
 				aria-hidden
-				className={`bg-popover text-popover-foreground pointer-events-none fixed bottom-4 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs shadow-lg transition-opacity duration-150 ${pendingG ? "opacity-100" : "opacity-0"}`}
+				className={`bg-popover text-popover-foreground pointer-events-none fixed bottom-24 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-lg border px-3 py-1.5 text-xs shadow-lg transition-opacity duration-150 ${pendingG ? "opacity-100" : "opacity-0"}`}
 			>
 				<Kbd>G</Kbd> {t("hint")} <span className="text-muted-foreground">{t("hintList")}</span>
 			</div>

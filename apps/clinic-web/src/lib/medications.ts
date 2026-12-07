@@ -31,7 +31,6 @@ export type MedicationSuggestion = {
 	defaultPosology: string | null;
 	defaultDuration: string | null;
 	isFavorite: boolean;
-	updatedByAmmps: boolean;
 };
 
 export type MedicationSearch = { items: MedicationSuggestion[]; catalog: boolean };
@@ -65,8 +64,6 @@ export type AmmpsMedicine = {
 /** A doctor's take on an AMMPS medicine (GET /medications/overrides). */
 export type MedicationOverride = {
 	ammpsId: number;
-	customName: string | null;
-	customDosage: string | null;
 	defaultPosology: string | null;
 	defaultDuration: string | null;
 	isFavorite: boolean;
@@ -76,7 +73,6 @@ export type MedicationOverride = {
 	updatedAt: string;
 	/** null when the medicines list is unavailable or no longer has it. */
 	ammps: AmmpsMedicine | null;
-	updatedByAmmps: boolean;
 };
 
 /** A doctor's own medicine, outside the AMMPS list (GET /medications/custom). */

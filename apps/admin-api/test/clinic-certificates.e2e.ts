@@ -306,6 +306,34 @@ describe('clinic: certificates', () => {
     expect((await cab(owner).get('/lab-request-models').expect(200)).body).toHaveLength(0);
   });
 
+  it('writes a bilan biologique for the person with the patient', async () => {
+    const bilan = { patientId, body: '<ul><li>Groupe sanguin</li></ul>' };
+    const { body: written } = await cab(owner)
+      .post('/lab-requests')
+      .send({ ...bilan, companionName: '  Karim Alaoui ' })
+      .expect(201);
+    expect(written.companion).toEqual({ name: 'Karim Alaoui' });
+
+    // A text correction keeps who it is for; printed with the patient too.
+    const { body: corrected } = await cab(owner)
+      .put(`/lab-requests/${written.id}`)
+      .send({ body: '<ul><li>Groupe sanguin et Rhésus</li></ul>' })
+      .expect(200);
+    expect(corrected.companion).toEqual({ name: 'Karim Alaoui' });
+    const { body: printed } = await cab(secretary).get(`/lab-requests/${written.id}/print`).expect(200);
+    expect(printed).toMatchObject({
+      companion: { name: 'Karim Alaoui' },
+      patient: { firstName: expect.any(String) },
+    });
+
+    // Back to the patient.
+    const { body: forPatient } = await cab(owner)
+      .put(`/lab-requests/${written.id}`)
+      .send({ body: corrected.body, companionName: null })
+      .expect(200);
+    expect(forPatient.companion).toBeNull();
+  });
+
   it('writes a letter, corrects it and lets the desk print it', async () => {
     const letter = { patientId, body: '<p>Cher confrère,</p><p>Je vous adresse <strong>M. X</strong>.</p><img src=x onerror=alert(1)>' };
     await cab(secretary).post('/letters').send(letter).expect(403);

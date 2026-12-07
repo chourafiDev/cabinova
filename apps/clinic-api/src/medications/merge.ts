@@ -22,8 +22,6 @@ export type CatalogRow = {
 /** A doctor's override of one AMMPS medicine (cabinet database). */
 export type OverrideRow = {
   ammpsId: number;
-  customName: string | null;
-  customDosage: string | null;
   defaultPosology: string | null;
   defaultDuration: string | null;
   isFavorite: boolean;
@@ -75,8 +73,6 @@ export type Suggestion = {
   defaultPosology: string | null;
   defaultDuration: string | null;
   isFavorite: boolean;
-  /** The doctor renamed it, and the AMMPS has since changed its name or dosage. */
-  updatedByAmmps: boolean;
 };
 
 /** The form as the AMMPS writes it, lower-cased for the printed label. */
@@ -94,16 +90,6 @@ export const fold = (text: string) =>
     .toLowerCase()
     .trim();
 
-/** Whether the AMMPS changed what the doctor had renamed. */
-export function changedByAmmps(override: OverrideRow, row: Pick<CatalogRow, 'name' | 'dosage'>) {
-  if (!override.customName && !override.customDosage) return false;
-  if (override.baseName === null && override.baseDosage === null) return false;
-  return (
-    (override.customName !== null && override.baseName !== row.name) ||
-    (override.customDosage !== null && override.baseDosage !== row.dosage)
-  );
-}
-
 const AVAILABILITY_ORDER: Record<Availability, number> = { marketed: 0, not_marketed: 1, withdrawn: 2 };
 
 /** The box the line points at by default: marketed first, then with a price, then the cheapest. */
@@ -115,8 +101,8 @@ const byPreference = (a: Presentation, b: Presentation) =>
 
 /**
  * The AMMPS rows grouped as a doctor thinks of them — one "DOLIPRANE 1 G,
- * comprimé sécable", whatever the box size — with their overrides applied:
- * their name and dosage win, hidden ones are left out, withdrawn and
+ * comprimé sécable", whatever the box size — with their overrides applied
+ * (posology, favorite; hidden ones are left out), withdrawn and
  * inactive ones never offered. `order` is the catalog's relevance order.
  */
 export function mergeCatalog(rows: CatalogRow[], overrides: OverrideRow[]): Suggestion[] {
@@ -145,8 +131,8 @@ export function mergeCatalog(rows: CatalogRow[], overrides: OverrideRow[]): Sugg
     const main =
       members.find((m) => m.ammpsId === override?.ammpsId) ??
       members.find((m) => m.ammpsId === presentations[0].ammpsId)!;
-    const name = override?.customName ?? main.name;
-    const dosage = override?.customDosage ?? main.dosage;
+    // Always the AMMPS's name and dosage: doctors don't rename medicines.
+    const { name, dosage } = main;
     const prices = presentations.map((p) => p.ppv).filter((p): p is string => p !== null);
     out.push({
       source: 'ammps',
@@ -164,7 +150,6 @@ export function mergeCatalog(rows: CatalogRow[], overrides: OverrideRow[]): Sugg
       defaultPosology: override?.defaultPosology ?? null,
       defaultDuration: override?.defaultDuration ?? null,
       isFavorite: override?.isFavorite ?? false,
-      updatedByAmmps: override ? changedByAmmps(override, main) : false,
     });
   }
   return out;
@@ -188,7 +173,6 @@ export function fromCustom(row: CustomRow): Suggestion {
     defaultPosology: row.defaultPosology,
     defaultDuration: row.defaultDuration,
     isFavorite: row.isFavorite,
-    updatedByAmmps: false,
   };
 }
 

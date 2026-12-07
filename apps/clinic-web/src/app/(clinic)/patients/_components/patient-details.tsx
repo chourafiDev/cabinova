@@ -384,6 +384,7 @@ export function PatientDetails({
 								rows={[
 									[t("birthDate"), patient.birthDate && format.date(patient.birthDate)],
 									[t("cin"), patient.cin && <span className="font-mono">{patient.cin}</span>],
+									[t("source"), patient.source && common(`source.${patient.source}`)],
 								]}
 							/>
 							<InfoCard

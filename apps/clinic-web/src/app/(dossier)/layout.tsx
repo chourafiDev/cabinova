@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { CabinetUnavailable } from "@/components/cabinet-unavailable";
 import { CurrentUserProvider } from "@/components/current-user";
 import { getClinicState } from "@/lib/session";
+import { Dock } from "../(clinic)/_components/dock";
 
 /**
  * The doctor's workspace: full screen, no sidebar, so the patient takes the
@@ -16,7 +17,9 @@ export default async function DossierLayout({ children }: { children: React.Reac
 
 	return (
 		<CurrentUserProvider user={{ id: session.user.id, name: session.user.name, role: session.user.role }}>
-			<div className="bg-muted/30 min-h-svh">{children}</div>
+			{/* Bottom padding: room for the dock. */}
+			<div className="bg-muted/30 min-h-svh pb-20">{children}</div>
+			<Dock spaces={session.spaces} role={session.user.role} />
 		</CurrentUserProvider>
 	);
 }

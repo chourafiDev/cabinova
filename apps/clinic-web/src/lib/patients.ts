@@ -17,6 +17,10 @@ export const COVERAGE_LABELS = {
 } as const;
 export type Coverage = keyof typeof COVERAGE_LABELS;
 
+/** How the patient came to the cabinet (clinic-api PATIENT_SOURCES); labels in common.source. */
+export const PATIENT_SOURCES = ["word_of_mouth", "doctor", "internet", "social", "walk_in", "other"] as const;
+export type PatientSource = (typeof PATIENT_SOURCES)[number];
+
 export type PatientRow = {
 	id: string;
 	fileNumber: number;
@@ -42,6 +46,7 @@ export type Patient = PatientRow & {
 	address: string | null;
 	coverageNumber: string | null;
 	insurer: string | null;
+	source: PatientSource | null;
 	emergencyContactName: string | null;
 	emergencyContactPhone: string | null;
 	notes: string | null;
@@ -94,6 +99,8 @@ export function patientSchemaOf(t: (key: "phone" | "lastName" | "firstName" | "s
 		coverage: z.enum(Object.keys(COVERAGE_LABELS) as [Coverage, ...Coverage[]]),
 		coverageNumber: optional(50),
 		insurer: optional(120),
+		// "" = not provided.
+		source: z.union([z.literal(""), z.enum(PATIENT_SOURCES)]),
 		emergencyContactName: optional(120),
 		emergencyContactPhone: phone,
 		notes: optional(2000),
@@ -115,6 +122,7 @@ export const EMPTY_PATIENT: PatientInput = {
 	coverage: "none",
 	coverageNumber: "",
 	insurer: "",
+	source: "",
 	emergencyContactName: "",
 	emergencyContactPhone: "",
 	notes: "",
@@ -133,6 +141,7 @@ export const toInput = (p: Patient): PatientInput => ({
 	coverage: p.coverage,
 	coverageNumber: p.coverageNumber ?? "",
 	insurer: p.insurer ?? "",
+	source: p.source ?? "",
 	emergencyContactName: p.emergencyContactName ?? "",
 	emergencyContactPhone: p.emergencyContactPhone ?? "",
 	notes: p.notes ?? "",

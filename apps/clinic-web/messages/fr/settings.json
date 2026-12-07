@@ -407,25 +407,13 @@
     "unfavorited": "Retiré de vos favoris",
     "hidden": "Masqué",
     "privacy": "Ces réglages sont les vôtres : les autres médecins du cabinet ne les voient pas. Les ordonnances déjà rédigées ne changent jamais.",
-    "updates": {
-      "title": "{count, plural, one {# mise à jour de l’AMMPS à vérifier} other {# mises à jour de l’AMMPS à vérifier}}",
-      "description": "L’AMMPS a changé le nom ou le dosage de médicaments que vous avez renommés.",
-      "yours": "Votre libellé :",
-      "ammpsBefore": "AMMPS :",
-      "accept": "Prendre la nouvelle valeur",
-      "keep": "Garder la mienne",
-      "accepted": "Nouvelle valeur de l’AMMPS reprise",
-      "kept": "Votre libellé est gardé"
-    },
     "ammps": {
       "title": "Médicaments de la liste AMMPS",
-      "description": "Votre libellé, votre posologie habituelle, vos favoris et les médicaments masqués de vos suggestions.",
+      "description": "Votre posologie habituelle, vos favoris et les médicaments masqués de vos suggestions.",
       "add": "Personnaliser un médicament",
       "empty": "Aucun pour l’instant. Mettez une étoile depuis l’ordonnance, ou personnalisez un médicament ici.",
-      "officialName": "Nom AMMPS : {name}",
       "removed": "Plus dans la liste",
       "withdrawn": "Retiré du marché",
-      "updated": "Mis à jour par l’AMMPS",
       "revert": "Revenir aux valeurs de l’AMMPS",
       "confirmRevert": "Confirmer : effacer vos réglages pour ce médicament",
       "reverted": "Valeurs de l’AMMPS reprises"
@@ -449,9 +437,7 @@
       "unavailable": "La liste AMMPS n’est pas disponible pour le moment."
     },
     "override": {
-      "description": "Laissez un champ vide pour garder la valeur de l’AMMPS.",
-      "name": "Votre libellé",
-      "dosage": "Dosage",
+      "description": "Ce qui vous est proposé pour ce médicament dans vos ordonnances.",
       "posology": "Posologie habituelle",
       "posologyPlaceholder": "1 comprimé matin et soir",
       "duration": "Durée habituelle",

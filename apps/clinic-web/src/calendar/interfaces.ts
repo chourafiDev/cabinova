@@ -33,6 +33,8 @@ export interface IEvent {
   /** The act's short code ("CS"), shown before the patient on the cards. */
   reasonShort?: string | null;
   notes: string | null;
+  /** Why the patient comes, typed at booking (shown in the dossier's Motif). */
+  motif?: string | null;
 }
 
 export interface ICalendarCell {

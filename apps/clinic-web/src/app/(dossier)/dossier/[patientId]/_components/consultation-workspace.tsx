@@ -5,13 +5,16 @@ import { useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useImperativeHandle, useRef, useState } from "react";
 import {
 	IconActivity,
+	IconCalendar,
 	IconCalendarClock,
 	IconClipboard,
+	IconCopy,
 	IconMessage,
 	IconScanSearch,
 	IconStethoscope,
 } from "@/components/icons";
 import { RichTextEditor } from "@/components/rich-text-editor";
+import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
 import {
@@ -243,11 +246,34 @@ export function ConsultationSections({ sections }: { sections: SectionKey[] }) {
 	const t = useTranslations("dossier");
 	const context = useContext(DraftContext);
 	if (!context) throw new Error("ConsultationSections outside ConsultationDraft");
-	const { draft, change, invalid, previous, phrases, note, rich } = context;
+	const { draft, change, invalid, previous, visit, phrases, note, rich } = context;
+	// What the patient said when booking: shown above the doctor's own Motif.
+	const booked = visit.appointment.motif?.trim();
+	const bookedTaken = !!booked && htmlToText(draft.complaint).includes(booked);
 
 	const parts: Record<SectionKey, React.ReactNode> = {
 		complaint: (
 			<Section key="complaint" icon={IconMessage} title={t("sections.complaint")} aside={phrases("complaint")}>
+				{booked && (
+					<div className="bg-muted/60 mb-3 flex items-start gap-3 rounded-lg px-3 py-2 text-sm">
+						<IconCalendar className="text-muted-foreground mt-0.5 size-4 shrink-0" />
+						<div className="min-w-0 flex-1">
+							<p className="text-muted-foreground text-xs font-medium">{t("bookedMotif")}</p>
+							<p className="break-words whitespace-pre-line">{booked}</p>
+						</div>
+						{!bookedTaken && (
+							<Button
+								type="button"
+								variant="ghost"
+								size="sm"
+								className="-me-1 shrink-0"
+								onClick={() => change("complaint", `${draft.complaint}${textToHtml(booked)}`)}
+							>
+								<IconCopy /> {t("useBookedMotif")}
+							</Button>
+						)}
+					</div>
+				)}
 				{rich("complaint", "min-h-24")}
 			</Section>
 		),

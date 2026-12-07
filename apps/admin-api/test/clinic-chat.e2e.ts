@@ -195,4 +195,38 @@ describe('clinic: staff chat', () => {
       .expect(201);
     expect(await find(secretary, direct.id)).toMatchObject({ archived: false, unread: 2 });
   });
+
+  it('pops a doctor’s quick message up for the secretary until acknowledged', async () => {
+    const pending = async (agent: Agent) =>
+      (await cab(agent).get('/chat/alerts/pending').expect(200)).body as {
+        id: string;
+        kind: string;
+        sender: { id: string; name: string; role: string };
+        spaceName: string;
+      }[];
+    // Only doctors send them, and only the known messages.
+    await cab(secretary).post('/chat/alerts').send({ kind: 'next_patient' }).expect(403);
+    await cab(doctor).post('/chat/alerts').send({ kind: 'coffee' }).expect(400);
+
+    const { body } = await cab(doctor)
+      .post('/chat/alerts')
+      .send({ kind: 'next_patient' })
+      .expect(201);
+    expect(body).toEqual({ sent: 1 });
+    const [alert] = await pending(secretary);
+    expect(alert).toMatchObject({
+      kind: 'next_patient',
+      sender: { id: ids.doctor, name: 'Dr Yassine Berrada', role: 'doctor' },
+    });
+    expect(alert.spaceName).toBeTruthy();
+    // Doctors receive none.
+    expect(await pending(doctor)).toEqual([]);
+    expect(await pending(owner)).toEqual([]);
+
+    // Someone else can't acknowledge it for her.
+    await cab(owner).post(`/chat/alerts/${alert.id}/seen`).expect(204);
+    expect(await pending(secretary)).toHaveLength(1);
+    await cab(secretary).post(`/chat/alerts/${alert.id}/seen`).expect(204);
+    expect(await pending(secretary)).toEqual([]);
+  });
 });

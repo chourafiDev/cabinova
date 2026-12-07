@@ -90,24 +90,41 @@ export const toItems = (drafts: ItemDraft[]): PrescriptionItem[] =>
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
- * The ordonnance as editor HTML, from its lines and advice: one numbered
- * item per medication (name in bold, posology, duration), then the advice.
- * What the editor shows until the doctor rewords it.
+ * How a medication is taken, in one line as doctors write it:
+ * "1 cp 3 fois par jour pendant 3 mois" (a duration already starting with
+ * "pendant", "QSP"… is kept as typed).
+ */
+export function doseLine(item: Pick<PrescriptionItem, "posology" | "duration">) {
+	const posology = item.posology?.trim() ?? "";
+	const duration = item.duration?.trim() ?? "";
+	if (!duration) return posology;
+	const span = /^(pendant|durant|qsp|à vie|au long cours)/i.test(duration) ? duration : `pendant ${duration}`;
+	if (!posology) return span.charAt(0).toUpperCase() + span.slice(1);
+	return `${posology} ${span}`;
+}
+
+/** One medication of the ordonnance as editor HTML: its name underlined in bold, then how to take it. */
+export function prescriptionLine(item: PrescriptionItem) {
+	const dose = doseLine(item);
+	return `<p><u><strong>${escapeHtml(item.medication)}</strong></u></p>${dose ? `<p>${escapeHtml(dose)}</p>` : ""}`;
+}
+
+/**
+ * The ordonnance as editor HTML, from its lines and advice, as written on
+ * paper: each medication's name underlined, how to take it below, then the
+ * advice. What the editor shows until the doctor rewords it.
  */
 export function composePrescription(items: PrescriptionItem[], notes: string | null) {
-	const lines = items.map((i) => {
-		const parts = [`<p><strong>${escapeHtml(i.medication)}</strong></p>`];
-		if (i.posology) parts.push(`<p>${escapeHtml(i.posology)}</p>`);
-		if (i.duration) parts.push(`<p>Durée : ${escapeHtml(i.duration)}</p>`);
-		return `<li>${parts.join("")}</li>`;
-	});
 	const advice = (notes ?? "")
 		.split("\n")
 		.map((line) => line.trim())
 		.filter(Boolean)
 		.map((line) => `<p>${escapeHtml(line)}</p>`);
 	return [
-		lines.length ? `<ol>${lines.join("")}</ol>` : "",
-		advice.length ? `<p><strong>Conseils</strong></p>${advice.join("")}` : "",
+		items.map(prescriptionLine).join(""),
+		advice.length ? `<p><strong>${ADVICE_HEADING}</strong></p>${advice.join("")}` : "",
 	].join("");
 }
+
+/** The advice's heading in the composed text (where a medication added later goes before). */
+export const ADVICE_HEADING = "Conseils";

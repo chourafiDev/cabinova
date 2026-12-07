@@ -533,28 +533,7 @@ function CheckoutForm({
 			</section>
 
 			{/* Whether the patient sends this visit to their mutuelle (the desk prepares the feuille de soins). */}
-			<section className="grid gap-1.5">
-				<p id="checkout-mutuelle" className="text-sm font-medium">
-					{t("mutuelle")}
-				</p>
-				<div role="radiogroup" aria-labelledby="checkout-mutuelle" className="bg-muted flex w-fit rounded-lg p-0.5 text-sm">
-					{[true, false].map((value) => (
-						<button
-							key={String(value)}
-							type="button"
-							role="radio"
-							aria-checked={mutuelle === value}
-							onClick={() => setMutuelle(value)}
-							className={cn(
-								"rounded-md px-4 py-1 transition-colors",
-								mutuelle === value ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
-							)}
-						>
-							{value ? t("yes") : t("no")}
-						</button>
-					))}
-				</div>
-			</section>
+			<MutuelleChoice id="checkout-mutuelle" value={mutuelle} onChange={setMutuelle} />
 
 			{medical && (
 				<section className="grid gap-1.5">
@@ -1045,3 +1024,46 @@ function RefundForm({
 	);
 }
 
+/** Mutuelle Oui (green) / Non (red), as in the dossier's Prix consultation and the visit's Détail. */
+export function MutuelleChoice({
+	id,
+	value,
+	onChange,
+	disabled,
+}: {
+	id: string;
+	value: boolean;
+	onChange: (value: boolean) => void;
+	disabled?: boolean;
+}) {
+	const t = useTranslations("payments.checkout");
+	return (
+		<section className="grid gap-1.5">
+			<p id={id} className="text-sm font-medium">
+				{t("mutuelle")}
+			</p>
+			<div role="radiogroup" aria-labelledby={id} className="bg-muted flex w-fit rounded-lg p-0.5 text-sm">
+				{[true, false].map((option) => (
+					<button
+						key={String(option)}
+						type="button"
+						role="radio"
+						aria-checked={value === option}
+						disabled={disabled}
+						onClick={() => onChange(option)}
+						className={cn(
+							"rounded-md px-4 py-1 transition-colors disabled:opacity-60",
+							value !== option
+								? "text-muted-foreground hover:text-foreground"
+								: option
+									? "bg-success font-medium text-white shadow-sm"
+									: "bg-destructive font-medium text-white shadow-sm",
+						)}
+					>
+						{option ? t("yes") : t("no")}
+					</button>
+				))}
+			</div>
+		</section>
+	);
+}

@@ -39,6 +39,7 @@ import {
 import { LabRequestsService } from './lab-requests/lab-requests.service.js';
 import { LettersController } from './letters/letters.controller.js';
 import { LettersService } from './letters/letters.service.js';
+import { AlertsController, AlertsService } from './chat/alerts.js';
 import { ChatController } from './chat/chat.controller.js';
 import { ChatService } from './chat/chat.service.js';
 import { DocumentsController } from './documents/documents.controller.js';
@@ -118,6 +119,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     DocumentsController,
     CertificateModelsController,
     ChatController,
+    AlertsController,
     DashboardController,
     SettingsController,
     TeamController,
@@ -149,6 +151,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     LabRequestsService,
     LettersService,
     ChatService,
+    AlertsService,
     DocumentsService,
     StorageService,
     DashboardService,

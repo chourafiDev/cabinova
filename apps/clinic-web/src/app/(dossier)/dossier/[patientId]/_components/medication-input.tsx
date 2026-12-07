@@ -234,11 +234,6 @@ function SuggestionRow({ s, locale }: { s: MedicationSuggestion; locale: string 
 							{t("notMarketed")}
 						</span>
 					)}
-					{s.updatedByAmmps && (
-						<span className="shrink-0 rounded bg-sky-500/10 px-1 text-[10px] font-medium text-sky-700 dark:text-sky-400">
-							{t("updated")}
-						</span>
-					)}
 				</p>
 				{details.length > 0 && (
 					<p className="text-muted-foreground truncate text-xs">

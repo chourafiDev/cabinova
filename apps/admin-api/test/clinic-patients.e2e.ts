@@ -18,6 +18,7 @@ const FATIMA = {
   city: 'Fès',
   coverage: 'cnss',
   coverageNumber: '123456789',
+  source: 'doctor',
 };
 
 /**
@@ -69,6 +70,7 @@ describe('clinic: patients', () => {
       cin: 'AB123456',
       phone: '0612345678',
       birthDate: '1990-04-12',
+      source: 'doctor',
       archivedAt: null,
     });
     const { body: karim } = await atlas()
@@ -77,12 +79,17 @@ describe('clinic: patients', () => {
       .expect(201);
     expect(karim.fileNumber).toBe(2);
     expect(karim.coverage).toBe('none');
+    expect(karim.source).toBeNull();
   });
 
   it('refuses invalid fields and a CIN already on file', async () => {
     await atlas()
       .post('/patients')
       .send({ ...FATIMA, cin: 'pas-un-cin' })
+      .expect(400);
+    await atlas()
+      .post('/patients')
+      .send({ ...FATIMA, cin: null, source: 'radio' })
       .expect(400);
     const { body } = await atlas()
       .post('/patients')

@@ -13,7 +13,11 @@ export type LabRequest = {
 	updatedAt: string;
 	practitionerId: string | null;
 	practitioner: string | null;
+	/** Written for someone with the patient (a spouse, a parent…); null: the patient. */
+	companion: Companion | null;
 };
+
+export type Companion = { name: string };
 
 /** GET /lab-requests/:id/print. */
 export type PrintedLabRequest = LabRequest & {

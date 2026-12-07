@@ -17,6 +17,7 @@ import { pageTitle } from "@/i18n/titles";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableColumns } from "@/components/table-columns";
 import { getFormat } from "@/lib/get-format";
 import { formatFileNumber } from "@/lib/patients";
 import { type CashClose, HISTORY_PRESETS, type History, type HistoryPreset } from "@/lib/payments";
@@ -161,26 +162,38 @@ async function HistoryView({
 				<section className="bg-card overflow-hidden rounded-xl border lg:col-span-2">
 					<div className="flex items-center justify-between border-b px-4 py-3">
 						<h2 className="text-sm font-semibold">{t("history.movements")}</h2>
-						{h.totals.cancelled > 0 && (
-							<span className="text-muted-foreground text-xs">{t("history.cancellations", { count: h.totals.cancelled })}</span>
-						)}
+						<div className="flex items-center gap-3">
+							{h.totals.cancelled > 0 && (
+								<span className="text-muted-foreground text-xs">{t("history.cancellations", { count: h.totals.cancelled })}</span>
+							)}
+							{h.payments.length > 0 && (
+								<TableColumns
+									table="payments"
+									columns={[
+										{ id: "date", label: t("history.date") },
+										{ id: "mode", label: t("history.mode") },
+										{ id: "amount", label: t("history.amount") },
+									]}
+								/>
+							)}
+						</div>
 					</div>
 					{h.payments.length === 0 ? (
 						<p className="text-muted-foreground px-4 py-12 text-center text-sm">{t("history.noMovements")}</p>
 					) : (
-						<Table>
+						<Table data-table="payments">
 							<TableHeader>
 								<TableRow>
-									<TableHead>{t("history.date")}</TableHead>
+									<TableHead data-col="date">{t("history.date")}</TableHead>
 									<TableHead>{t("history.patient")}</TableHead>
-									<TableHead className="hidden md:table-cell">{t("history.mode")}</TableHead>
-									<TableHead className="text-end">{t("history.amount")}</TableHead>
+									<TableHead data-col="mode" className="hidden md:table-cell">{t("history.mode")}</TableHead>
+									<TableHead data-col="amount" className="text-end">{t("history.amount")}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{h.payments.map((p) => (
 									<TableRow key={p.id} className={cn(p.cancelledAt && "text-muted-foreground")}>
-										<TableCell className="whitespace-nowrap tabular-nums">
+										<TableCell data-col="date" className="whitespace-nowrap tabular-nums">
 											{dateTime(p.receivedAt)}
 											<div className="text-muted-foreground text-xs">
 												{p.receivedBy}
@@ -193,7 +206,7 @@ async function HistoryView({
 											</div>
 											<div className="text-muted-foreground text-xs tabular-nums">{formatFileNumber(p.patient.fileNumber)}</div>
 										</TableCell>
-										<TableCell className="hidden md:table-cell">
+										<TableCell data-col="mode" className="hidden md:table-cell">
 											{p.kind === "refund" ? (
 												<span>
 													{t("history.refund")} <span className="text-muted-foreground">({t(`methods.${p.method}`).toLowerCase()})</span>
@@ -207,7 +220,7 @@ async function HistoryView({
 												</div>
 											)}
 										</TableCell>
-										<TableCell className="text-end whitespace-nowrap tabular-nums">
+										<TableCell data-col="amount" className="text-end whitespace-nowrap tabular-nums">
 											<span className={cn("font-medium", p.cancelledAt && "line-through")}>
 												{p.kind === "refund" ? "−" : ""}
 												{mad(p.amount)}
@@ -273,15 +286,28 @@ async function ClosesView({ preset, space }: { preset: HistoryPreset; space: str
 			{closes.length === 0 ? (
 				<p className="text-muted-foreground px-4 py-12 text-center text-sm">{t("none")}</p>
 			) : (
-				<Table>
+				<Table data-table="cash-closes">
 					<TableHeader>
 						<TableRow>
 							<TableHead>{t("day")}</TableHead>
-							<TableHead className="hidden md:table-cell">{t("closedBy")}</TableHead>
-							<TableHead className="text-end">{t("expected")}</TableHead>
-							<TableHead className="text-end">{t("counted")}</TableHead>
-							<TableHead className="text-end">{t("difference")}</TableHead>
-							<TableHead className="hidden text-end xl:table-cell">{t("others")}</TableHead>
+							<TableHead data-col="closedBy" className="hidden md:table-cell">{t("closedBy")}</TableHead>
+							<TableHead data-col="expected" className="text-end">{t("expected")}</TableHead>
+							<TableHead data-col="counted" className="text-end">{t("counted")}</TableHead>
+							<TableHead data-col="difference" className="text-end">{t("difference")}</TableHead>
+							<TableHead data-col="others" className="hidden text-end xl:table-cell">{t("others")}</TableHead>
+							<TableHead className="w-0 text-end">
+								<TableColumns
+									table="cash-closes"
+									compact
+									columns={[
+										{ id: "closedBy", label: t("closedBy") },
+										{ id: "expected", label: t("expected") },
+										{ id: "counted", label: t("counted") },
+										{ id: "difference", label: t("difference") },
+										{ id: "others", label: t("others") },
+									]}
+								/>
+							</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
@@ -293,13 +319,13 @@ async function ClosesView({ preset, space }: { preset: HistoryPreset; space: str
 									</div>
 									<div className="text-muted-foreground text-xs">{c.space}</div>
 								</TableCell>
-								<TableCell className="text-muted-foreground hidden md:table-cell">
+								<TableCell data-col="closedBy" className="text-muted-foreground hidden md:table-cell">
 									{c.closedBy ?? "—"} · {format.date(c.closedAt, { day: undefined, month: undefined, year: undefined, hour: "2-digit", minute: "2-digit" })}
 									{c.note && <div className="max-w-64 truncate text-xs" title={c.note}>{c.note}</div>}
 								</TableCell>
-								<TableCell className="text-end tabular-nums">{mad(c.expected.cash)}</TableCell>
-								<TableCell className="text-end tabular-nums">{mad(c.countedCash)}</TableCell>
-								<TableCell className="text-end">
+								<TableCell data-col="expected" className="text-end tabular-nums">{mad(c.expected.cash)}</TableCell>
+								<TableCell data-col="counted" className="text-end tabular-nums">{mad(c.countedCash)}</TableCell>
+								<TableCell data-col="difference" className="text-end">
 									<span
 										className={cn(
 											"inline-flex items-center gap-1 font-medium tabular-nums",
@@ -310,9 +336,10 @@ async function ClosesView({ preset, space }: { preset: HistoryPreset; space: str
 										{c.difference === 0 ? t("exact") : `${c.difference > 0 ? "+" : ""}${mad(c.difference)}`}
 									</span>
 								</TableCell>
-								<TableCell className="text-muted-foreground hidden text-end tabular-nums xl:table-cell">
+								<TableCell data-col="others" className="text-muted-foreground hidden text-end tabular-nums xl:table-cell">
 									{mad(c.expected.card)} · {mad(c.expected.cheque)} · {mad(c.expected.transfer)}
 								</TableCell>
+								<TableCell />
 							</TableRow>
 						))}
 					</TableBody>
