@@ -121,9 +121,16 @@ const envSchema = z
 
 export type Env = z.infer<typeof envSchema>;
 
-/** Used by ConfigModule: fails fast at boot on a missing/invalid variable. */
+/**
+ * Used by ConfigModule: fails fast at boot on a missing/invalid variable.
+ * An empty value ("KEY=" in an env file) counts as unset: optional settings
+ * fall back to their default instead of failing as an invalid URL.
+ */
 export function validateEnv(config: Record<string, unknown>): Env {
-  const parsed = envSchema.safeParse(config);
+  const set = Object.fromEntries(
+    Object.entries(config).filter(([, value]) => value !== ''),
+  );
+  const parsed = envSchema.safeParse(set);
   if (!parsed.success) {
     throw new Error(
       `Invalid environment variables:\n${z.prettifyError(parsed.error)}`,
