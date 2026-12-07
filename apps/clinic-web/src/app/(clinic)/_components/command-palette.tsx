@@ -141,12 +141,12 @@ export function CommandPalette({ spaces, role }: { spaces: ClinicSession["spaces
 			<button
 				type="button"
 				onClick={() => setOpen(true)}
-				className="text-muted-foreground hover:bg-gray/5 flex h-9 items-center gap-2 rounded-lg border bg-background px-2.5 text-sm transition-colors sm:w-60"
+				className="text-muted-foreground hover:text-foreground bg-muted/70 hover:bg-muted flex h-10 items-center gap-2.5 rounded-[14px] px-3 text-sm ring-1 ring-black/[0.03] transition-colors ring-inset sm:w-72 dark:ring-white/[0.04]"
 				aria-label={t("open")}
 			>
 				<IconSearch className="size-4 shrink-0" />
 				<span className="hidden flex-1 text-start sm:inline">{t("trigger")}</span>
-				<kbd className="bg-muted pointer-events-none hidden h-5 items-center rounded px-1.5 font-mono text-[10px] font-medium sm:inline-flex">
+				<kbd className="bg-background text-muted-foreground ring-border pointer-events-none hidden h-5 items-center gap-0.5 rounded-md px-1.5 font-sans text-[10px] font-medium shadow-xs ring-1 sm:inline-flex">
 					{modifier} K
 				</kbd>
 			</button>

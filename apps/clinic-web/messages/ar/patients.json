@@ -82,7 +82,8 @@
     "upcoming": "القادمة · {count}",
     "history": "السجل · {count}",
     "minutes": "{count} د",
-    "dossier": "الملف الطبي"
+    "dossier": "الملف الطبي",
+    "source": "المصدر"
   },
   "account": {
     "due": "المبلغ المتبقي:",
@@ -149,6 +150,14 @@
     "birthDate": "تاريخ الازدياد",
     "phone": "الهاتف",
     "cin": "البطاقة الوطنية",
+    "source": "المصدر",
+    "sourcePlaceholder": "كيف تعرّف على العيادة؟",
+    "sourceNone": "غير محدد",
+    "addSource": "إضافة مصدر…",
+    "newSourcePlaceholder": "مثال: صيدلية الحي",
+    "addSourceSubmit": "إضافة",
+    "addSourceCancel": "إلغاء",
+    "addSourceError": "تعذّرت إضافة المصدر.",
     "more": "معلومات إضافية",
     "addressTitle": "العنوان والبريد الإلكتروني",
     "address": "العنوان",

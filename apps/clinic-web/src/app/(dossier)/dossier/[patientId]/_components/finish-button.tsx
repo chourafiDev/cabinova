@@ -14,6 +14,9 @@ import { fullName } from "@/lib/patients";
 /**
  * Ends the visit: the notes are saved first, then the visit is completed and
  * the doctor is back in the waiting room for the next patient.
+ *
+ * Reopened after it was finished (patient already "vu"), the same button
+ * just saves the corrections and goes back: the visit stays completed.
  */
 export function FinishButton({
 	appointment,
@@ -27,14 +30,22 @@ export function FinishButton({
 	const [busy, setBusy] = useState(false);
 	const t = useTranslations("dossier");
 
-	if (appointment.status === "completed") return null;
-	if (appointment.status !== "in_consultation" && appointment.status !== "arrived") return null;
+	const completed = appointment.status === "completed";
+	if (!completed && appointment.status !== "in_consultation" && appointment.status !== "arrived") {
+		return null;
+	}
 
 	async function finish() {
 		setBusy(true);
 		try {
 			if (!(await beforeFinish())) {
 				toast.error(t("save.error"));
+				return;
+			}
+			if (completed) {
+				toast.success(t("finishUpdated", { patient: fullName(appointment.patient) }));
+				void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
+				router.push("/appointments");
 				return;
 			}
 			await api(`/appointments/${appointment.id}/status`, {

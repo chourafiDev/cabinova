@@ -10,8 +10,23 @@ import {
 /** Editor HTML: generous, the sanitizer keeps only what prints. */
 const MAX_BODY = 20_000;
 
+const trim = ({ value }: { value: unknown }) =>
+  typeof value === 'string' ? value.trim() || null : value;
+
+/**
+ * Who the bilan is for when it isn't the patient: someone with them (a
+ * spouse, a parent…). Null: the patient. Left out on a correction: kept.
+ */
+class CompanionFields {
+  @Transform(trim)
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  companionName?: string | null;
+}
+
 /** A bilan biologique as the doctor writes it. */
-export class LabRequestDto {
+export class LabRequestDto extends CompanionFields {
   @IsUUID()
   patientId: string;
 
@@ -25,8 +40,8 @@ export class LabRequestDto {
   body: string;
 }
 
-/** A correction of a saved bilan: its text only. */
-export class LabRequestBodyDto {
+/** A correction of a saved bilan: its text, and who it is for. */
+export class LabRequestBodyDto extends CompanionFields {
   @IsString()
   @MaxLength(MAX_BODY)
   body: string;

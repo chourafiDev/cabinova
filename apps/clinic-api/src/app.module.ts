@@ -26,6 +26,7 @@ import { ConsultationsController } from './consultations/consultations.controlle
 import { ConsultationsService } from './consultations/consultations.service.js';
 import { ClosuresController } from './closures/closures.controller.js';
 import { ClosuresService } from './closures/closures.service.js';
+import { PatientSourcesController } from './patient-sources/patient-sources.controller.js';
 import { PhrasesController } from './phrases/phrases.controller.js';
 import {
   CertificateModelsController,
@@ -39,6 +40,7 @@ import {
 import { LabRequestsService } from './lab-requests/lab-requests.service.js';
 import { LettersController } from './letters/letters.controller.js';
 import { LettersService } from './letters/letters.service.js';
+import { AlertsController, AlertsService } from './chat/alerts.js';
 import { ChatController } from './chat/chat.controller.js';
 import { ChatService } from './chat/chat.service.js';
 import { DocumentsController } from './documents/documents.controller.js';
@@ -108,6 +110,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     AppointmentsController,
     ClosuresController,
     ConsultationsController,
+    PatientSourcesController,
     PhrasesController,
     PrescriptionsController,
     MedicationsController,
@@ -118,6 +121,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     DocumentsController,
     CertificateModelsController,
     ChatController,
+    AlertsController,
     DashboardController,
     SettingsController,
     TeamController,
@@ -149,6 +153,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     LabRequestsService,
     LettersService,
     ChatService,
+    AlertsService,
     DocumentsService,
     StorageService,
     DashboardService,

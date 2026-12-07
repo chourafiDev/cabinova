@@ -133,6 +133,26 @@ export class PaymentsService {
   }
 
   /**
+   * The visit goes to the patient's mutuelle, or not: only the answer
+   * changes, paid or not. Its account, as after a checkout.
+   */
+  async setMutuelle(db: Pool, spaceId: string, appointmentId: string, mutuelle: boolean) {
+    const { rowCount } = await db.query(
+      `update charges c set mutuelle = $3, updated_at = now()
+         from appointments a
+        where c.appointment_id = a.id and a.id = $1 and a.space_id = $2`,
+      [appointmentId, spaceId, mutuelle],
+    );
+    if (!rowCount) {
+      throw new ConflictException({
+        code: 'NO_CHARGE',
+        message: 'Les actes de cette visite ne sont pas encore saisis.',
+      });
+    }
+    return this.account(db, spaceId, appointmentId);
+  }
+
+  /**
    * Sets the visit's acts (replacing them) and records a payment if given,
    * at most the balance. Returns the account and the new payment's id.
    */

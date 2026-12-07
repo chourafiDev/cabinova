@@ -32,18 +32,6 @@ export class OverrideDto {
   @clean()
   @IsOptional()
   @IsString()
-  @MaxLength(200)
-  customName?: string | null;
-
-  @clean()
-  @IsOptional()
-  @IsString()
-  @MaxLength(100)
-  customDosage?: string | null;
-
-  @clean()
-  @IsOptional()
-  @IsString()
   @MaxLength(300)
   defaultPosology?: string | null;
 

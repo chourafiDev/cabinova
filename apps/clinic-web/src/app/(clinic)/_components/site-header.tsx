@@ -14,19 +14,12 @@ import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import type { ClinicSession } from "@/lib/session";
 import { ChatHeaderButton } from "./chat-header-button";
-import { CommandPalette } from "./command-palette";
 import { findNavItem } from "./nav";
 import { NotificationBell } from "./notification-bell";
 import { UserMenu } from "./user-menu";
 import { VisitChips } from "./visit-chips";
 
-export function SiteHeader({
-	user,
-	spaces,
-}: {
-	user: ClinicSession["user"];
-	spaces: ClinicSession["spaces"];
-}) {
+export function SiteHeader({ user }: { user: ClinicSession["user"] }) {
 	const pathname = usePathname();
 	const t = useTranslations("nav.items");
 	const common = useTranslations("common");
@@ -47,12 +40,12 @@ export function SiteHeader({
 				</BreadcrumbList>
 			</Breadcrumb>
 			<div className="ms-auto flex flex-1 items-center justify-end gap-2">
-				<div className="flex items-center gap-2 mr-4">
+				<div className="flex items-center gap-2">
 					{user.role === "owner" && <MeetingButton />}
 					<ChatHeaderButton />
 					<VisitChips />
 				</div>
-				<CommandPalette spaces={spaces} role={user.role} />
+				<div className="h-6 w-px bg-border mx-3" />
 				<NotificationBell />
 				<span data-tour="account" className="flex items-center gap-2">
 					<ThemeToggle />

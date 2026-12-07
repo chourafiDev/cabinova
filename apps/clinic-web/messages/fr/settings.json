@@ -24,6 +24,10 @@
       "label": "Tarifs",
       "hint": "Actes et honoraires"
     },
+    "sources": {
+      "label": "Sources des patients",
+      "hint": "« Comment nous a-t-il connus ? »"
+    },
     "integrations": {
       "label": "Intégrations",
       "hint": "Google Meet pour les réunions"
@@ -264,6 +268,30 @@
     "closeHint": "Ses patients et rendez-vous sont conservés, mais plus personne ne pourra y travailler jusqu’à sa réouverture.",
     "closeWarning": "Attention : {count} rendez-vous à venir dans cet espace."
   },
+  "sources": {
+    "title": "Sources ajoutées par le cabinet",
+    "description": "Elles s’ajoutent aux réponses intégrées du champ Source de la fiche patient. Toute l’équipe peut en ajouter depuis la fiche ; vous les renommez ou les retirez ici.",
+    "new": "Nouvelle source",
+    "empty": "Aucune source ajoutée pour l’instant. Ajoutez-en une ici ou depuis la fiche patient (« + Ajouter une source… »).",
+    "builtInTitle": "Réponses intégrées",
+    "builtInHint": "Toujours proposées, elles ne se modifient pas.",
+    "patients": "{count, plural, =0 {Aucun patient} one {# patient} other {# patients}}",
+    "actionsFor": "Actions pour {name}",
+    "rename": "Renommer",
+    "delete": "Retirer",
+    "newTitle": "Nouvelle source",
+    "renameTitle": "Renommer « {name} »",
+    "renameHint": "Les fiches patients qui utilisent cette source prennent le nouveau nom.",
+    "name": "Nom",
+    "namePlaceholder": "Ex. : Pharmacie du quartier",
+    "nameError": "2 caractères minimum.",
+    "added": "Source « {name} » ajoutée",
+    "renamed": "Source renommée en « {name} »",
+    "deleteTitle": "Retirer « {name} » ?",
+    "deleteHint": "Elle ne sera plus proposée dans la fiche patient.",
+    "deleteKeep": "{count, plural, one {# fiche patient la garde telle quelle.} other {# fiches patients la gardent telle quelle.}}",
+    "deleted": "Source « {name} » retirée"
+  },
   "sessions": {
     "online": "Actif à l’instant",
     "activeAgo": "Actif {ago}",
@@ -407,25 +435,13 @@
     "unfavorited": "Retiré de vos favoris",
     "hidden": "Masqué",
     "privacy": "Ces réglages sont les vôtres : les autres médecins du cabinet ne les voient pas. Les ordonnances déjà rédigées ne changent jamais.",
-    "updates": {
-      "title": "{count, plural, one {# mise à jour de l’AMMPS à vérifier} other {# mises à jour de l’AMMPS à vérifier}}",
-      "description": "L’AMMPS a changé le nom ou le dosage de médicaments que vous avez renommés.",
-      "yours": "Votre libellé :",
-      "ammpsBefore": "AMMPS :",
-      "accept": "Prendre la nouvelle valeur",
-      "keep": "Garder la mienne",
-      "accepted": "Nouvelle valeur de l’AMMPS reprise",
-      "kept": "Votre libellé est gardé"
-    },
     "ammps": {
       "title": "Médicaments de la liste AMMPS",
-      "description": "Votre libellé, votre posologie habituelle, vos favoris et les médicaments masqués de vos suggestions.",
+      "description": "Votre posologie habituelle, vos favoris et les médicaments masqués de vos suggestions.",
       "add": "Personnaliser un médicament",
       "empty": "Aucun pour l’instant. Mettez une étoile depuis l’ordonnance, ou personnalisez un médicament ici.",
-      "officialName": "Nom AMMPS : {name}",
       "removed": "Plus dans la liste",
       "withdrawn": "Retiré du marché",
-      "updated": "Mis à jour par l’AMMPS",
       "revert": "Revenir aux valeurs de l’AMMPS",
       "confirmRevert": "Confirmer : effacer vos réglages pour ce médicament",
       "reverted": "Valeurs de l’AMMPS reprises"
@@ -449,9 +465,7 @@
       "unavailable": "La liste AMMPS n’est pas disponible pour le moment."
     },
     "override": {
-      "description": "Laissez un champ vide pour garder la valeur de l’AMMPS.",
-      "name": "Votre libellé",
-      "dosage": "Dosage",
+      "description": "Ce qui vous est proposé pour ce médicament dans vos ordonnances.",
       "posology": "Posologie habituelle",
       "posologyPlaceholder": "1 comprimé matin et soir",
       "duration": "Durée habituelle",

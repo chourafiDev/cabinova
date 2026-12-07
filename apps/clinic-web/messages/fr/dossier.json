@@ -12,6 +12,7 @@
   "finish": "Terminer la consultation",
   "finished": "Consultation de {patient} terminée",
   "finishError": "Impossible de terminer la consultation.",
+  "finishUpdated": "Modifications de la consultation de {patient} enregistrées",
   "save": {
     "saving": "Enregistrement…",
     "saved": "Enregistré à {time}",
@@ -35,6 +36,8 @@
     "diagnosis": "Diagnostic",
     "plan": "Conduite à tenir"
   },
+  "bookedMotif": "Motif donné à la prise de rendez-vous",
+  "useBookedMotif": "Reprendre",
   "placeholders": {
     "complaint": "Pourquoi le patient consulte-t-il aujourd’hui ?",
     "complaintWithAct": "Pourquoi le patient consulte-t-il ? (acte prévu : {act})",
@@ -148,8 +151,6 @@
     "renew": "Renouveler celle du {date}",
     "renewed": "{count, plural, one {# médicament repris} other {# médicaments repris}} de l’ordonnance du {date}.",
     "saveFirst": "L’ordonnance n’a pas pu être enregistrée : réessayez avant d’imprimer.",
-    "add": "Ajouter un médicament",
-    "remove": "Retirer ce médicament",
     "medication": "Médicament",
     "posology": "Posologie",
     "duration": "Durée",
@@ -163,17 +164,6 @@
     "renewWarnings": "{count, plural, one {# médicament renouvelé a été retiré depuis : à vérifier.} other {# médicaments renouvelés ont été retirés depuis : à vérifier.}}",
     "created": "« {name} » ajouté à vos médicaments",
     "actionError": "Action impossible, réessayez.",
-    "favorite": "Ajouter à mes favoris",
-    "unfavorite": "Retirer de mes favoris",
-    "favorited": "Ajouté à vos favoris",
-    "unfavorited": "Retiré de vos favoris",
-    "remember": "Retenir cette posologie comme habituelle",
-    "remembered": "Posologie habituelle enregistrée",
-    "warnings": {
-      "withdrawn": "Retiré ou suspendu du marché depuis l’ordonnance d’origine",
-      "removed": "N’est plus dans la liste AMMPS",
-      "deleted": "Supprimé de vos médicaments"
-    },
     "suggest": {
       "label": "Suggestions de médicaments",
       "past": "Déjà prescrits",
@@ -183,8 +173,7 @@
       "boxes": "{count} boîtes",
       "favorite": "Favori",
       "mine": "Perso",
-      "notMarketed": "Non commercialisé",
-      "updated": "Mis à jour par l’AMMPS"
+      "notMarketed": "Non commercialisé"
     },
     "editor": {
       "title": "Aperçu et modification",
@@ -192,7 +181,9 @@
       "edited": "Vous avez modifié le texte : c’est lui qui sera imprimé.",
       "regenerate": "Recomposer à partir des lignes",
       "linesChanged": "Les lignes ont changé depuis votre modification : recomposez le texte, ou reportez le changement vous-même."
-    }
+    },
+    "save": "Enregistrer",
+    "medicationRequired": "Choisissez ou saisissez un médicament."
   },
   "latest": {
     "title": "Dernières constantes",
@@ -308,7 +299,7 @@
     "title": "Résultats",
     "add": "Ajouter un résultat",
     "test": "Bilan",
-    "testPlaceholder": "Choisir un bilan…",
+    "testPlaceholder": "Choisir des bilans…",
     "search": "Rechercher (nom, NFS, TGO…)",
     "noTest": "Aucun bilan ne correspond.",
     "value": "Valeur",
@@ -367,7 +358,15 @@
       "value": "Valeur",
       "change": "Variation",
       "older": "{count, plural, one {# mesure plus ancienne} other {# mesures plus anciennes}} dans le tableau"
-    }
+    },
+    "enterValues": "Saisissez la valeur de chaque bilan choisi.",
+    "valueOf": "Valeur de {name}",
+    "rowsHint": "Cochez plusieurs bilans, saisissez les valeurs : même date pour tous. Entrée passe à la valeur suivante.",
+    "addMany": "Ajouter {count} résultats",
+    "addedMany": "{count} résultats ajoutés au bilan",
+    "testsChosen": "{count, plural, one {# bilan choisi} other {# bilans choisis}}",
+    "removeTest": "Retirer {name}",
+    "done": "Valider"
   },
   "labRequest": {
     "title": "Bilan biologique",
@@ -379,7 +378,7 @@
     "builtIn": "Bilans courants",
     "picked": "Bilans choisis",
     "remove": "Retirer {name}",
-    "manage": "Mes bilans personnalisés",
+    "manage": "Bilans personnalisés",
     "reapply": "Reprendre le texte depuis la sélection",
     "hint": "Le texte suit votre sélection ; vous pouvez le modifier avant d’enregistrer.",
     "unsaved": "Modifications non enregistrées.",
@@ -393,10 +392,10 @@
     "history": "Historique des bilans",
     "historyEmpty": "Aucun bilan biologique pour ce patient.",
     "loadError": "Impossible de charger l’historique.",
-    "reuse": "Reprendre",
+    "reuse": "Renouveler",
     "reprint": "Imprimer",
     "modelsSheet": {
-      "title": "Mes bilans personnalisés",
+      "title": "Bilans personnalisés",
       "description": "Vos bilans habituels, proposés dans la liste avec ceux de Cabinova.",
       "new": "Nouveau bilan",
       "empty": "Aucun bilan personnalisé pour l’instant.",
@@ -413,7 +412,13 @@
       "saved": "Bilan personnalisé enregistré",
       "cancel": "Annuler",
       "save": "Enregistrer"
-    }
+    },
+    "for": "Pour",
+    "companion": "Un accompagnant",
+    "companionName": "Nom et prénom de l’accompagnant",
+    "companionHint": "Son nom est imprimé à la place de celui du patient ; le bilan reste dans le dossier de {patient}.",
+    "companionNameMissing": "Saisissez le nom de l’accompagnant.",
+    "forCompanion": "Pour {name}"
   },
   "letters": {
     "title": "Nouvelle lettre",

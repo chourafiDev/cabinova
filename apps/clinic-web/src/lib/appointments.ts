@@ -54,6 +54,8 @@ export type Appointment = {
 	/** The act's colour on the agenda, when the reason is one of them. */
 	reasonColor: ActColor | null;
 	notes: string | null;
+	/** Why the patient comes, typed at booking (shown in the dossier's Motif). */
+	motif: string | null;
 	/** Checked in at the front desk (waiting room order). */
 	arrivedAt: string | null;
 	/** Came without an appointment (booked on arrival). */
@@ -64,8 +66,8 @@ export type Appointment = {
 	consultationStartedAt: string | null;
 	/** When the doctor finished the visit. */
 	completedAt: string | null;
-	/** The visit's account (centimes), once acts were charged. */
-	charge: { total: number; paid: number } | null;
+	/** The visit's account (centimes), once acts were charged; `mutuelle`: it goes to the patient's mutuelle (answered at checkout). */
+	charge: { total: number; paid: number; mutuelle: boolean } | null;
 	patient: {
 		id: string;
 		firstName: string;
@@ -114,6 +116,7 @@ export const toEvent = (a: Appointment): IEvent => ({
 	reason: a.reason,
 	reasonShort: a.reasonShort,
 	notes: a.notes,
+	motif: a.motif,
 });
 
 /** Range to load for a view: the whole visible grid (month view shows adjacent days). */

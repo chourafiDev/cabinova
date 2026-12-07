@@ -56,8 +56,9 @@ export function BilanTab({ patientId, appointmentId }: { patientId: string; appo
 	const [view, setView] = useState<View>("table");
 
 	return (
-		<div className="grid gap-4">
-			<section className="bg-card grid gap-3 rounded-xl border p-4">
+		// grid-cols-1 (minmax(0,1fr)): a wide results table scrolls inside its box instead of widening the tab.
+		<div className="grid grid-cols-1 gap-4">
+			<section className="bg-card grid grid-cols-1 gap-3 rounded-xl border p-4">
 				<header className="flex items-center gap-2">
 					<span className="bg-primary/10 text-primary flex size-7 items-center justify-center rounded-lg">
 						<IconLab className="size-4" />
@@ -67,8 +68,8 @@ export function BilanTab({ patientId, appointmentId }: { patientId: string; appo
 				<AddResult patientId={patientId} appointmentId={appointmentId} />
 			</section>
 
-			<section className="bg-card grid gap-3 rounded-xl border p-4" aria-label={t("title")}>
-				<Tabs value={view} onValueChange={(v) => setView(v as View)} className="gap-3">
+			<section className="bg-card grid grid-cols-1 gap-3 rounded-xl border p-4" aria-label={t("title")}>
+				<Tabs value={view} onValueChange={(v) => setView(v as View)} className="min-w-0 gap-3">
 				<div className="flex items-center justify-between gap-3">
 					<h2 className="flex items-center gap-2 text-sm font-semibold">
 						{t("title")}
@@ -107,92 +108,163 @@ export function BilanTab({ patientId, appointmentId }: { patientId: string; appo
 	);
 }
 
-/** One line: the test, its value (with the catalog's unit), the day; Enter adds it. */
+type Row = { test: LabTest; value: string };
+
+/**
+ * A lab report at once: one day, the tests ticked in one list (it stays open
+ * while ticking), then a value per test (with the catalog's unit). Enter goes
+ * to the next value, and one button saves them all.
+ */
 function AddResult({ patientId, appointmentId }: { patientId: string; appointmentId: string | null }) {
 	const t = useTranslations("dossier.bilan");
 	const queryClient = useQueryClient();
 	const today = moroccoDay();
-	const [test, setTest] = useState<LabTest | null>(null);
-	const [value, setValue] = useState("");
+	const [rows, setRows] = useState<Row[]>([]);
 	const [takenOn, setTakenOn] = useState(today);
 	const [error, setError] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
-	const valueInput = useRef<HTMLInputElement>(null);
+	const valueInputs = useRef(new Map<string, HTMLInputElement>());
+
+	const selected = new Set(rows.map((r) => r.test.name));
+
+	const toggle = (test: LabTest) => {
+		setError(null);
+		setRows((all) =>
+			all.some((r) => r.test.name === test.name) ? all.filter((r) => r.test.name !== test.name) : [...all, { test, value: "" }],
+		);
+	};
+	const setValue = (name: string, value: string) => {
+		setError(null);
+		setRows((all) => all.map((r) => (r.test.name === name ? { ...r, value } : r)));
+	};
+	// Once the list closes, straight to the first value still empty.
+	const focusFirstEmpty = () =>
+		requestAnimationFrame(() => {
+			const first = rows.find((r) => !r.value.trim());
+			if (first) valueInputs.current.get(first.test.name)?.focus();
+		});
 
 	const add = async (e: React.FormEvent) => {
 		e.preventDefault();
-		if (!test) return setError(t("chooseTest"));
-		if (!value.trim()) return setError(t("enterValue"));
+		if (rows.length === 0) return setError(t("chooseTest"));
+		if (rows.some((r) => !r.value.trim())) return setError(t("enterValues"));
 		if (!takenOn || takenOn > today) return setError(t("dateError"));
 		setSaving(true);
 		setError(null);
-		try {
-			await api(`/patients/${patientId}/lab-results`, {
-				method: "POST",
-				body: JSON.stringify({
-					name: test.name,
-					unit: test.unit,
-					value: value.trim(),
-					takenOn,
-					...(appointmentId && { appointmentId }),
+		const outcomes = await Promise.allSettled(
+			rows.map((r) =>
+				api(`/patients/${patientId}/lab-results`, {
+					method: "POST",
+					body: JSON.stringify({
+						name: r.test.name,
+						unit: r.test.unit,
+						value: r.value.trim(),
+						takenOn,
+						...(appointmentId && { appointmentId }),
+					}),
 				}),
-			});
-			toast.success(t("added", { name: test.name }));
-			// The same day is kept: a lab report has several results.
-			setTest(null);
-			setValue("");
+			),
+		);
+		const saved = new Set(rows.filter((_, i) => outcomes[i].status === "fulfilled").map((r) => r.test.name));
+		const failed = outcomes.find((o): o is PromiseRejectedResult => o.status === "rejected");
+		if (saved.size) {
+			toast.success(saved.size === 1 ? t("added", { name: [...saved][0] }) : t("addedMany", { count: saved.size }));
 			void queryClient.invalidateQueries({ queryKey: labResultsKey(patientId) });
-		} catch (err) {
-			setError(err instanceof Error ? err.message : t("saveError"));
-		} finally {
-			setSaving(false);
 		}
+		// The saved lines go; a failed one stays to try again. The day is kept.
+		setRows((all) => all.filter((r) => !saved.has(r.test.name)));
+		if (failed) setError(failed.reason instanceof Error ? failed.reason.message : t("saveError"));
+		setSaving(false);
 	};
 
 	return (
-		<form onSubmit={add} className="grid gap-2">
-			<div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_9rem_13rem_auto]">
-				<TestPicker
-					value={test}
-					onChange={(next) => {
-						setTest(next);
-						setError(null);
-						// Straight to the value once the test is chosen.
-						requestAnimationFrame(() => valueInput.current?.focus());
-					}}
-				/>
-				<div className="relative">
-					<Input
-						ref={valueInput}
-						value={value}
-						onChange={(e) => setValue(e.target.value)}
-						maxLength={60}
-						placeholder={t("valuePlaceholder")}
-						aria-label={t("value")}
-						className={cn("tabular-nums", test?.unit && "pe-16")}
-					/>
-					{test?.unit && (
-						<span className="text-muted-foreground pointer-events-none absolute end-2.5 top-1/2 max-w-14 -translate-y-1/2 truncate text-xs">
-							{test.unit}
-						</span>
-					)}
-				</div>
+		<form onSubmit={add} className="grid gap-3">
+			<div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_14rem]">
+				<TestPicker selected={selected} onToggle={toggle} onClose={focusFirstEmpty} />
 				<DatePicker value={takenOn} onChange={setTakenOn} max={today} years className="h-9" />
-				<Button type="submit" disabled={saving}>
-					{saving ? <IconSpinner className="animate-spin" /> : <IconPlus />} {t("addButton")}
+			</div>
+			{rows.length > 0 && (
+				<ul className="grid gap-2 sm:grid-cols-2">
+					{rows.map((row, i) => (
+						<li key={row.test.name} className="bg-muted/40 flex items-center gap-2 rounded-lg border py-1 ps-3 pe-1">
+							<span className="min-w-0 flex-1 truncate text-sm font-medium" title={row.test.name}>
+								{row.test.name}
+							</span>
+							<div className="relative w-36 shrink-0">
+								<Input
+									ref={(el) => {
+										if (el) valueInputs.current.set(row.test.name, el);
+										else valueInputs.current.delete(row.test.name);
+									}}
+									value={row.value}
+									onChange={(e) => setValue(row.test.name, e.target.value)}
+									onKeyDown={(e) => {
+										// Enter goes to the next value; on the last one it saves.
+										const next = rows[i + 1];
+										if (e.key === "Enter" && next) {
+											e.preventDefault();
+											valueInputs.current.get(next.test.name)?.focus();
+										}
+									}}
+									maxLength={60}
+									placeholder={t("valuePlaceholder")}
+									aria-label={t("valueOf", { name: row.test.name })}
+									className={cn("bg-background h-8 tabular-nums", row.test.unit && "pe-14")}
+								/>
+								{row.test.unit && (
+									<span className="text-muted-foreground pointer-events-none absolute end-2.5 top-1/2 max-w-12 -translate-y-1/2 truncate text-xs">
+										{row.test.unit}
+									</span>
+								)}
+							</div>
+							<Button
+								type="button"
+								variant="ghost"
+								size="icon-sm"
+								aria-label={t("removeTest", { name: row.test.name })}
+								onClick={() => toggle(row.test)}
+								className="text-muted-foreground"
+							>
+								<IconTrash />
+							</Button>
+						</li>
+					))}
+				</ul>
+			)}
+			<div className="flex flex-wrap items-center justify-between gap-2">
+				{error ? <p className="text-destructive text-xs">{error}</p> : <p className="text-muted-foreground text-xs">{t("rowsHint")}</p>}
+				<Button type="submit" disabled={saving || rows.length === 0} className="ms-auto">
+					{saving ? <IconSpinner className="animate-spin" /> : <IconPlus />}{" "}
+					{rows.length > 1 ? t("addMany", { count: rows.length }) : t("addButton")}
 				</Button>
 			</div>
-			{error && <p className="text-destructive text-xs">{error}</p>}
 		</form>
 	);
 }
 
-/** The catalog, searched by name or other words ("nfs", "tgo"), grouped as on a lab report. */
-function TestPicker({ value, onChange }: { value: LabTest | null; onChange: (test: LabTest) => void }) {
+/**
+ * The catalog, searched by name or other words ("nfs", "tgo"), grouped as on
+ * a lab report. Several tests are ticked in one go: the list stays open.
+ */
+function TestPicker({
+	selected,
+	onToggle,
+	onClose,
+}: {
+	selected: Set<string>;
+	onToggle: (test: LabTest) => void;
+	onClose?: () => void;
+}) {
 	const t = useTranslations("dossier.bilan");
 	const [open, setOpen] = useState(false);
 	return (
-		<Popover open={open} onOpenChange={setOpen}>
+		<Popover
+			open={open}
+			onOpenChange={(next) => {
+				setOpen(next);
+				if (!next) onClose?.();
+			}}
+		>
 			<PopoverTrigger asChild>
 				<Button
 					type="button"
@@ -200,38 +272,60 @@ function TestPicker({ value, onChange }: { value: LabTest | null; onChange: (tes
 					role="combobox"
 					aria-expanded={open}
 					aria-label={t("test")}
-					className={cn("w-full justify-between font-normal", !value && "text-muted-foreground")}
+					className={cn("w-full justify-between font-normal", !selected.size && "text-muted-foreground")}
 				>
-					<span className="truncate">{value?.name ?? t("testPlaceholder")}</span>
+					<span className="truncate">{selected.size ? t("testsChosen", { count: selected.size }) : t("testPlaceholder")}</span>
 					<IconChevronsUpDown className="size-4 shrink-0 opacity-50" />
 				</Button>
 			</PopoverTrigger>
-			<PopoverContent className="w-(--radix-popover-trigger-width) min-w-72 p-0" align="start">
+			<PopoverContent
+				className="w-(--radix-popover-trigger-width) min-w-72 p-0"
+				align="start"
+				// The value fields get the focus, not the button.
+				onCloseAutoFocus={(e) => selected.size && e.preventDefault()}
+			>
 				<Command>
 					<CommandInput placeholder={t("search")} />
 					<CommandList className="max-h-72">
 						<CommandEmpty>{t("noTest")}</CommandEmpty>
 						{LAB_CATALOG.map(({ group, tests }) => (
 							<CommandGroup key={group} heading={group}>
-								{tests.map((test) => (
-									<CommandItem
-										key={test.name}
-										value={test.name}
-										keywords={[group, test.keywords ?? ""]}
-										onSelect={() => {
-											onChange(test);
-											setOpen(false);
-										}}
-									>
-										<span className="min-w-0 flex-1 truncate">{test.name}</span>
-										{test.unit && <span className="text-muted-foreground text-xs">{test.unit}</span>}
-										<IconCheck className={cn("size-4", value?.name === test.name ? "opacity-100" : "opacity-0")} />
-									</CommandItem>
-								))}
+								{tests.map((test) => {
+									const on = selected.has(test.name);
+									return (
+										<CommandItem
+											key={test.name}
+											value={test.name}
+											keywords={[group, test.keywords ?? ""]}
+											onSelect={() => onToggle(test)}
+											aria-selected={on}
+										>
+											<span
+												className={cn(
+													"flex size-4 shrink-0 items-center justify-center rounded-[4px] border",
+													on ? "bg-primary border-primary text-primary-foreground" : "border-input",
+												)}
+												aria-hidden
+											>
+												{on && <IconCheck className="size-3" />}
+											</span>
+											<span className="min-w-0 flex-1 truncate">{test.name}</span>
+											{test.unit && <span className="text-muted-foreground text-xs">{test.unit}</span>}
+										</CommandItem>
+									);
+								})}
 							</CommandGroup>
 						))}
 					</CommandList>
 				</Command>
+				{selected.size > 0 && (
+					<div className="flex items-center justify-between gap-2 border-t p-2">
+						<span className="text-muted-foreground ps-1 text-xs">{t("testsChosen", { count: selected.size })}</span>
+						<Button type="button" size="sm" onClick={() => { setOpen(false); onClose?.(); }}>
+							{t("done")}
+						</Button>
+					</div>
+				)}
 			</PopoverContent>
 		</Popover>
 	);

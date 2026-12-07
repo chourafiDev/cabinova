@@ -67,6 +67,7 @@
     "reasonPlaceholder": "Choisir un acte…",
     "noReason": "Aucun",
     "noActs": "Aucun tarif pour le moment : le responsable les ajoute dans Paramètres › Tarifs.",
+    "motif": "Motif",
     "notes": "Note pour l’accueil",
     "optional": "Facultatif",
     "bookQuestion": "Réserver ce créneau quand même ?",
@@ -150,11 +151,15 @@
     "reason": "Acte",
     "duration": "Durée",
     "payment": "Règlement",
+    "mutuelle": "Mutuelle",
+    "mutuelleYes": "Oui",
+    "mutuelleNo": "Non",
     "paid": "Réglé",
     "due": "Reste {amount}",
     "notCharged": "Actes non saisis",
     "account": "Détail",
     "openFile": "Ouvrir le dossier",
+    "file": "Dossier",
     "actions": "Actions",
     "toCheckOut": "{count, plural, one {# à encaisser} other {# à encaisser}}",
     "detail": {
@@ -187,7 +192,11 @@
       },
       "noPrescription": "Aucune ordonnance pour cette visite.",
       "printPrescription": "Imprimer l’ordonnance",
-      "noCertificate": "Aucun certificat pour cette visite."
+      "noCertificate": "Aucun certificat pour cette visite.",
+      "mutuelleYes": "Mutuelle : oui",
+      "mutuelleNo": "Mutuelle : non",
+      "mutuelleSaved": "Mutuelle enregistrée",
+      "mutuelleError": "Enregistrement impossible"
     }
   },
   "statusFilter": {

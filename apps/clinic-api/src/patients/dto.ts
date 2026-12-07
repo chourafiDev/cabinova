@@ -25,6 +25,17 @@ export const COVERAGES = [
   'far',
   'private',
 ] as const;
+/** Longest patient source, built-in or the cabinet's own. */
+export const SOURCE_NAME_MAX = 60;
+/** Built-in answers of "Source" in the patient form; a cabinet can add its own (patient_sources). */
+export const PATIENT_SOURCES = [
+  'word_of_mouth',
+  'doctor',
+  'internet',
+  'social',
+  'walk_in',
+  'other',
+] as const;
 export const BLOOD_GROUPS = [
   'A+',
   'A-',
@@ -121,6 +132,13 @@ export class PatientDto {
   @IsString()
   @MaxLength(120)
   insurer?: string | null;
+
+  /** A built-in key (PATIENT_SOURCES) or the name of one of the cabinet's patient_sources. */
+  @clean()
+  @IsOptional()
+  @IsString()
+  @MaxLength(SOURCE_NAME_MAX)
+  source?: string | null;
 
   @clean()
   @IsOptional()

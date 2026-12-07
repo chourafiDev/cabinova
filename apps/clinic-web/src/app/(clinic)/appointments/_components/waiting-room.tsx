@@ -10,6 +10,7 @@ import { useCurrentUser } from "@/components/current-user";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableColumns } from "@/components/table-columns";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Appointment, Practitioner } from "@/lib/appointments";
 import { dossierHref, formatFileNumber, fullName, isMedicalRole, patientHref } from "@/lib/patients";
@@ -128,18 +129,30 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 
 	return (
 		<div className="bg-card overflow-hidden rounded-xl border">
-			<Table>
+			<Table data-table="waiting-room">
 				<TableHeader>
 					<TableRow>
-						<TableHead className="w-12">{t("order")}</TableHead>
+						<TableHead data-col="order" className="w-12">{t("order")}</TableHead>
 						<TableHead>{t("patient")}</TableHead>
-						<TableHead>{t("appointment")}</TableHead>
-						<TableHead className="hidden md:table-cell">{t("arrived")}</TableHead>
-						<TableHead>{t("wait")}</TableHead>
-						<TableHead className="hidden lg:table-cell">{t("practitioner")}</TableHead>
-						<TableHead className="hidden xl:table-cell">{t("reason")}</TableHead>
-						<TableHead className="w-0">
+						<TableHead data-col="appointment">{t("appointment")}</TableHead>
+						<TableHead data-col="arrived" className="hidden md:table-cell">{t("arrived")}</TableHead>
+						<TableHead data-col="wait">{t("wait")}</TableHead>
+						<TableHead data-col="practitioner" className="hidden lg:table-cell">{t("practitioner")}</TableHead>
+						<TableHead data-col="reason" className="hidden xl:table-cell">{t("reason")}</TableHead>
+						<TableHead className="w-0 text-end">
 							<span className="sr-only">{t("actions")}</span>
+							<TableColumns
+								table="waiting-room"
+								compact
+								columns={[
+									{ id: "order", label: t("order") },
+									{ id: "appointment", label: t("appointment") },
+									{ id: "arrived", label: t("arrived") },
+									{ id: "wait", label: t("wait") },
+									{ id: "practitioner", label: t("practitioner") },
+									{ id: "reason", label: t("reason") },
+								]}
+							/>
 						</TableHead>
 					</TableRow>
 				</TableHeader>
@@ -149,7 +162,7 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 						const busy = actions.busy === a.id;
 						return (
 							<TableRow key={a.id}>
-								<TableCell>
+								<TableCell data-col="order">
 									<span className="bg-muted flex size-6 items-center justify-center rounded-full text-xs font-semibold tabular-nums">
 										{i + 1}
 									</span>
@@ -161,7 +174,7 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 									<NoShowBadge count={a.patient.noShows} className="ms-2" />
 									<p className="text-muted-foreground font-mono text-xs">{formatFileNumber(a.patient.fileNumber)}</p>
 								</TableCell>
-								<TableCell className="tabular-nums">
+								<TableCell data-col="appointment" className="tabular-nums">
 									{a.walkIn ? (
 										<span className="rounded-md bg-sky-50 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-sky-700">
 											{t("noAppointment")}
@@ -170,10 +183,10 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 										fmt.clock(a.startsAt)
 									)}
 								</TableCell>
-								<TableCell className="hidden tabular-nums md:table-cell">
+								<TableCell data-col="arrived" className="hidden tabular-nums md:table-cell">
 									{a.arrivedAt ? fmt.clock(a.arrivedAt) : "—"}
 								</TableCell>
-								<TableCell>
+								<TableCell data-col="wait">
 									{minutes === null ? (
 										"—"
 									) : (
@@ -191,8 +204,8 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 										</span>
 									)}
 								</TableCell>
-								<TableCell className="hidden lg:table-cell">{a.practitioner.name}</TableCell>
-								<TableCell className="text-muted-foreground hidden max-w-48 truncate xl:table-cell">
+								<TableCell data-col="practitioner" className="hidden lg:table-cell">{a.practitioner.name}</TableCell>
+								<TableCell data-col="reason" className="text-muted-foreground hidden max-w-48 truncate xl:table-cell">
 									{a.reason ?? "—"}
 								</TableCell>
 								<TableCell>

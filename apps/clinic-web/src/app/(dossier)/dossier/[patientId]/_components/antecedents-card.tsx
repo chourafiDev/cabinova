@@ -6,8 +6,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { type AppIcon, IconHeartPulse, IconNote } from "@/components/icons";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { api } from "@/lib/api-client";
+import type { PhraseField } from "@/lib/consultations";
 import type { PatientFile } from "@/lib/patients";
-import { textToHtml } from "@/lib/rich-text";
+import { htmlToText, textToHtml } from "@/lib/rich-text";
+import { PhrasesMenu } from "./phrases-menu";
 import { SaveStatus, type SaveState } from "./save-status";
 
 /** Saved this long after the doctor stops typing. */
@@ -15,9 +17,25 @@ const AUTOSAVE_MS = 800;
 
 /** The patient's rich-text notes that stay the same at every visit, and where each is saved. */
 const NOTES = {
-	antecedents: { path: "antecedents", icon: IconHeartPulse, title: "sections.antecedents", hint: "antecedentsHint" },
-	permanentNote: { path: "permanent-note", icon: IconNote, title: "sections.permanentNote", hint: "permanentNoteHint" },
-} as const satisfies Record<string, { path: string; icon: AppIcon; title: string; hint: string }>;
+	antecedents: {
+		path: "antecedents",
+		icon: IconHeartPulse,
+		title: "sections.antecedents",
+		hint: "antecedentsHint",
+		// The doctor's "Modèles" for it, like the Motif's.
+		phrases: "history",
+	},
+	permanentNote: {
+		path: "permanent-note",
+		icon: IconNote,
+		title: "sections.permanentNote",
+		hint: "permanentNoteHint",
+		phrases: null,
+	},
+} as const satisfies Record<
+	string,
+	{ path: string; icon: AppIcon; title: string; hint: string; phrases: PhraseField | null }
+>;
 type NoteField = keyof typeof NOTES;
 
 /** A note written before the editor (plain text) opens as paragraphs. */
@@ -91,8 +109,16 @@ export function PatientNoteCard({ patient, field }: { patient: PatientFile; fiel
 					<Icon className="size-4" />
 				</span>
 				<h2 className="text-sm font-semibold">{t(note.title)}</h2>
-				<span className="ms-auto">
+				<span className="ms-auto flex items-center gap-2">
 					<SaveStatus state={state} />
+					{note.phrases && (
+						<PhrasesMenu
+							field={note.phrases}
+							value={htmlToText(value)}
+							// On its own line, after what's written.
+							onInsert={(text) => change(`${latest.current}${textToHtml(text)}`)}
+						/>
+					)}
 				</span>
 			</header>
 			<div className="grid gap-1.5 px-4 pb-4">

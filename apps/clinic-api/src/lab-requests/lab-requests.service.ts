@@ -6,11 +6,17 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { richOrNull } from '../common/rich-text.js';
-import type { LabRequestDto, LabRequestModelDto } from './dto.js';
+import type {
+  LabRequestBodyDto,
+  LabRequestDto,
+  LabRequestModelDto,
+} from './dto.js';
 
 const REQUEST = `
   r.id, r.body, r.appointment_id as "appointmentId", r.created_at as "createdAt",
-  r.updated_at as "updatedAt", r.practitioner_id as "practitionerId", u.name as practitioner`;
+  r.updated_at as "updatedAt", r.practitioner_id as "practitionerId", u.name as practitioner,
+  case when r.companion_name is null then null
+    else json_build_object('name', r.companion_name) end as companion`;
 const FROM = `lab_requests r
   join patients p on p.id = r.patient_id
   left join users u on u.id = r.practitioner_id`;
@@ -56,19 +62,24 @@ export class LabRequestsService {
       }
     }
     const { rows } = await db.query<{ id: string }>(
-      `insert into lab_requests (patient_id, appointment_id, practitioner_id, body)
-       values ($1, $2, $3, $4) returning id`,
-      [dto.patientId, dto.appointmentId ?? null, userId, body],
+      `insert into lab_requests
+         (patient_id, appointment_id, practitioner_id, body, companion_name)
+       values ($1, $2, $3, $4, $5) returning id`,
+      [dto.patientId, dto.appointmentId ?? null, userId, body, dto.companionName ?? null],
     );
     return this.get(db, spaceId, rows[0].id);
   }
 
-  /** A correction before or after printing: the text only. */
-  async update(db: Pool, spaceId: string, id: string, html: string) {
-    await this.get(db, spaceId, id);
+  /** A correction before or after printing: the text, and who it is for (kept when left out). */
+  async update(db: Pool, spaceId: string, id: string, dto: LabRequestBodyDto) {
+    const current = await this.get(db, spaceId, id);
+    const name =
+      dto.companionName === undefined ? (current.companion?.name ?? null) : dto.companionName;
     await db.query(
-      `update lab_requests set body = $2, updated_at = now() where id = $1`,
-      [id, required(html)],
+      `update lab_requests
+          set body = $2, companion_name = $3, updated_at = now()
+        where id = $1`,
+      [id, required(dto.body), name],
     );
     return this.get(db, spaceId, id);
   }

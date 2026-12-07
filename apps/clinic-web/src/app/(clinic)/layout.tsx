@@ -12,9 +12,10 @@ import { BillingBanner } from './_components/billing/billing-banner';
 import { allNavItems } from './_components/nav';
 import { ProductTour } from './_components/tour/product-tour';
 import { AppSidebar } from './_components/app-sidebar';
-import { ChatLauncher } from './_components/chat-launcher';
+import { Dock } from './_components/dock';
 import { SiteFooter } from './_components/site-footer';
 import { SiteHeader } from './_components/site-header';
+import { StaffAlerts } from './_components/staff-alerts';
 
 /** The cabinet comes from the subdomain (clinic-api); every page needs a session. */
 export default async function ClinicLayout({ children }: LayoutProps<'/'>) {
@@ -47,12 +48,13 @@ export default async function ClinicLayout({ children }: LayoutProps<'/'>) {
         />
         {/* Inset panel: fixed frame on desktop, the page scrolls inside it. */}
         <SidebarInset className="min-w-0 md:h-[calc(100svh-1rem)] md:overflow-y-auto md:border md:border-black/5 dark:md:border-white/5">
-          <SiteHeader user={session.user} spaces={session.spaces} />
+          <SiteHeader user={session.user} />
           <LiveMeetingStrip />
           {notice && <BillingBanner notice={notice} />}
           <div className="flex min-w-0 flex-1 flex-col p-4">{children}</div>
           <SiteFooter />
-          <ChatLauncher />
+          <Dock spaces={session.spaces} role={session.user.role} sticky />
+          <StaffAlerts />
           <KeyboardShortcuts
             navigation={allNavItems
               .filter((i) => i.shortcut)

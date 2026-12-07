@@ -4,9 +4,10 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { PAYMENT_KEYS } from "@/app/(clinic)/payments/_components/checkout-dialog";
+import { MutuelleChoice, PAYMENT_KEYS } from "@/app/(clinic)/payments/_components/checkout-dialog";
 import {
 	IconCheckCircle,
+	IconClose,
 	IconLock,
 	IconPill,
 	IconPrinter,
@@ -115,7 +116,8 @@ function Visit({ appointmentId }: { appointmentId: string }) {
 					</TabsList>
 				</div>
 				<div className="min-h-0 flex-1 overflow-y-auto p-5">
-					<TabsContent value="payment">
+					{/* Fills the sheet's height: Payé sits at its foot even when there's little above. */}
+					<TabsContent value="payment" className="flex min-h-full flex-col">
 						{account.data ? <PaymentTab account={account.data} /> : <Skeleton className="h-60" />}
 					</TabsContent>
 					<TabsContent value="prescription">
@@ -143,6 +145,7 @@ function PaymentTab({ account }: { account: Account }) {
 	const queryClient = useQueryClient();
 	const [method, setMethod] = useState<PaymentMethod>("cash");
 	const [paying, setPaying] = useState(false);
+	const [savingMutuelle, setSavingMutuelle] = useState(false);
 
 	const { appointment: visit } = account;
 	const name = `${visit.patient.firstName} ${visit.patient.lastName}`;
@@ -177,8 +180,26 @@ function PaymentTab({ account }: { account: Account }) {
 		}
 	};
 
+	// Oui, by the doctor or the desk: the patient passes by their mutuelle (feuille de soins).
+	const setMutuelle = async (mutuelle: boolean) => {
+		setSavingMutuelle(true);
+		try {
+			const res = await api<Account>(`/appointments/${visit.id}/mutuelle`, {
+				method: "PUT",
+				body: JSON.stringify({ mutuelle }),
+			});
+			queryClient.setQueryData(["account", visit.id], res);
+			await Promise.all(PAYMENT_KEYS.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+			toast.success(t("mutuelleSaved"));
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : t("mutuelleError"));
+		} finally {
+			setSavingMutuelle(false);
+		}
+	};
+
 	return (
-		<div className="grid gap-5">
+		<div className="flex flex-1 flex-col gap-5">
 			{/* The one number the desk needs, first. */}
 			<div
 				className={cn(
@@ -223,6 +244,29 @@ function PaymentTab({ account }: { account: Account }) {
 				</section>
 			)}
 
+			{/* Until the visit is paid the desk can change it (Oui or Non, whoever set it); once paid, it's said as text. */}
+			{charged &&
+				(payable && !account.dayClosed ? (
+					<MutuelleChoice
+						id="visit-mutuelle"
+						value={account.mutuelle}
+						disabled={savingMutuelle}
+						onChange={(value) => value !== account.mutuelle && void setMutuelle(value)}
+					/>
+				) : (
+					<p
+						className={cn(
+							"flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium",
+							account.mutuelle
+								? "border-success/30 bg-success/10 text-success"
+								: "border-destructive/30 bg-destructive/10 text-destructive",
+						)}
+					>
+						{account.mutuelle ? <IconCheckCircle className="size-4 shrink-0" /> : <IconClose className="size-4 shrink-0" />}
+						{account.mutuelle ? t("mutuelleYes") : t("mutuelleNo")}
+					</p>
+				))}
+
 			{received.length > 0 && (
 				<section className="grid gap-2">
 					<h3 className="text-sm font-medium">{t("payments")}</h3>
@@ -261,6 +305,7 @@ function PaymentTab({ account }: { account: Account }) {
 			)}
 
 			{payable && !account.dayClosed && (
+				<>
 				<section className="grid gap-3">
 					<div className="grid gap-2">
 						<h3 className="text-sm font-medium">{t("method")}</h3>
@@ -284,10 +329,14 @@ function PaymentTab({ account }: { account: Account }) {
 							))}
 						</div>
 					</div>
-					<Button onClick={markPaid} disabled={paying}>
+				</section>
+				{/* Always in reach at the foot of the sheet, however long the visit's details (the scroll area's padding is 5). */}
+				<div className="bg-popover sticky -bottom-5 z-10 -mx-5 -mb-5 mt-auto rounded-b-2xl border-t px-5 py-4">
+					<Button onClick={markPaid} disabled={paying} className="w-full">
 						{paying ? <IconSpinner className="animate-spin" /> : <IconCheckCircle />} {t("markPaid", { amount: mad(due) })}
 					</Button>
-				</section>
+				</div>
+				</>
 			)}
 		</div>
 	);

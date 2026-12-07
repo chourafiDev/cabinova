@@ -5,10 +5,12 @@ import { useCalendar } from "@/calendar/contexts/calendar-context";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
-/** Practitioner filter. */
+/** Practitioner filter; hidden when the cabinet has a single doctor (nothing to filter). */
 export function UserSelect() {
   const { users, selectedUserId, setSelectedUserId } = useCalendar();
   const t = useTranslations("agenda");
+
+  if (users.length <= 1) return null;
 
   return (
     <Select value={selectedUserId} onValueChange={setSelectedUserId}>

@@ -40,9 +40,11 @@ import {
 	type Sex,
 } from "@/lib/patients";
 import { cn } from "@/lib/utils";
+import { SourceSelect } from "./source-select";
 
 /** "Today" for the birth date picker (outside render: React Compiler purity). */
 const today = () => new Date().toISOString().slice(0, 10);
+
 
 /** The optional groups, folded until needed. */
 const OPTIONAL = {
@@ -343,6 +345,18 @@ export function PatientForm({
 							<FieldError errors={[errors.phone]} />
 						</Field>
 						{input("cin", t("cin"), { placeholder: "BK123456", className: "uppercase" })}
+					</div>
+					<div className="grid gap-4 sm:grid-cols-2">
+						<Controller
+							control={form.control}
+							name="source"
+							render={({ field }) => (
+								<Field>
+									<Label htmlFor="source">{t("source")}</Label>
+									<SourceSelect id="source" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
+								</Field>
+							)}
+						/>
 					</div>
 				</section>
 

@@ -86,6 +86,7 @@ const schemaOf = (
 			.max(200)
 			.refine((v) => !reasonRequired || v.length > 0, t("chooseReason")),
 		notes: z.string().trim().max(2000),
+		motif: z.string().trim().max(1000),
 	});
 type Values = z.infer<ReturnType<typeof schemaOf>>;
 
@@ -99,12 +100,15 @@ export function AppointmentFormDialog({
 	startDate,
 	startTime,
 	patient,
+	patientLocked = false,
 	dayView = false,
 	open,
 	onOpenChange: setOpen,
 }: {
 	event?: IEvent;
 	patient?: PickedPatient;
+	/** Booked from the patient's dossier: the patient is set, no picker. */
+	patientLocked?: boolean;
 	/** Beside the form, a small calendar and the practitioner's appointments that day (from the dossier). */
 	dayView?: boolean;
 	startDate?: Date;
@@ -135,6 +139,9 @@ export function AppointmentFormDialog({
 	});
 
 	const reasonRequired = !event || !!event.reason;
+	// Hidden with a single doctor, unless the appointment is someone else's (a former doctor).
+	const showPractitioner =
+		users.length > 1 || (!!event && event.user.id !== users[0]?.id);
 
 	const defaults = (): Values => {
 		if (event) {
@@ -147,6 +154,7 @@ export function AppointmentFormDialog({
 				duration: differenceInMinutes(parseISO(event.endDate), start),
 				reason: event.reason ?? "",
 				notes: event.notes ?? "",
+				motif: event.motif ?? "",
 			};
 		}
 		const hour = startTime?.hour ?? 9;
@@ -160,6 +168,7 @@ export function AppointmentFormDialog({
 			duration: defaultDuration,
 			reason: "",
 			notes: "",
+			motif: "",
 		};
 	};
 
@@ -235,6 +244,7 @@ export function AppointmentFormDialog({
 					endsAt: addMinutes(startsAt, values.duration).toISOString(),
 					reason: values.reason,
 					notes: values.notes,
+					motif: values.motif,
 					allowOverlap,
 				}),
 			});
@@ -285,6 +295,9 @@ export function AppointmentFormDialog({
 						</DialogHeader>
 
 						<FieldGroup className="gap-4">
+							{patientLocked ? (
+								<NoShowNote count={patient?.noShows} />
+							) : (
 							<Controller
 								control={form.control}
 								name="patient"
@@ -306,11 +319,14 @@ export function AppointmentFormDialog({
 									</Field>
 								)}
 							/>
+							)}
 
-							<Controller
-								control={form.control}
-								name="practitionerId"
-								render={({ field }) => (
+							{/* One doctor in the space: nothing to choose (already set). */}
+							{showPractitioner && (
+								<Controller
+									control={form.control}
+									name="practitionerId"
+									render={({ field }) => (
 									<Field data-invalid={!!errors.practitionerId}>
 										<FieldLabel htmlFor="appointment-practitioner">
 											{t("practitioner")}
@@ -333,8 +349,9 @@ export function AppointmentFormDialog({
 										</Select>
 										<FieldError errors={[errors.practitionerId]} />
 									</Field>
-								)}
-							/>
+									)}
+								/>
+							)}
 
 							<div className="grid gap-4 sm:grid-cols-3">
 								<Field data-invalid={!!errors.date}>
@@ -437,6 +454,20 @@ export function AppointmentFormDialog({
 									<p className="text-muted-foreground text-xs">{t("noActs")}</p>
 								)}
 								<FieldError errors={[errors.reason]} />
+							</Field>
+
+							<Field data-invalid={!!errors.motif}>
+								<FieldLabel htmlFor="appointment-motif">
+									{t("motif")}
+								</FieldLabel>
+								<Textarea
+									id="appointment-motif"
+									rows={2}
+									maxLength={1000}
+									placeholder={t("optional")}
+									{...form.register("motif")}
+								/>
+								<FieldError errors={[errors.motif]} />
 							</Field>
 
 							<Field data-invalid={!!errors.notes}>

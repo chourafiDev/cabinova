@@ -68,17 +68,6 @@ export class MedicationsController {
     return this.medications.saveOverride(db, user.id, ammpsId, dto);
   }
 
-  @Post('ammps/:ammpsId/override/accept-ammps')
-  @HttpCode(200)
-  acceptAmmps(
-    @Clinic() { db }: ClinicContext,
-    @CurrentUser() user: ClinicUser,
-    @Param('ammpsId', ParseIntPipe) ammpsId: number,
-  ) {
-    assertMedical(user);
-    return this.medications.acceptAmmps(db, user.id, ammpsId);
-  }
-
   @Delete('ammps/:ammpsId/override')
   @HttpCode(204)
   async deleteOverride(

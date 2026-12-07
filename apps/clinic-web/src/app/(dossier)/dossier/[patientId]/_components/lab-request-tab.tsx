@@ -16,15 +16,19 @@ import {
 	IconSave,
 	IconSettings,
 	IconSpinner,
+	IconUser,
+	IconUsers,
 } from "@/components/icons";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { Button } from "@/components/ui/button";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
 import {
 	BUILT_IN_BILANS,
+	type Companion,
 	composeBody,
 	joinLists,
 	LAB_MODELS_KEY,
@@ -64,14 +68,20 @@ export function LabRequestTab({
 	// Edited by hand: the choice no longer rewrites the text (a new pick is added at the end).
 	const [edited, setEdited] = useState(false);
 	const [text, setText] = useState("");
-	// The bilan saved from this form, and its text then: Enregistrer again corrects it.
-	const [saved, setSaved] = useState<{ id: string; body: string } | null>(null);
+	// For someone with the patient (a spouse, a parent…) instead of the patient.
+	const [forCompanion, setForCompanion] = useState(false);
+	const [companionName, setCompanionName] = useState("");
+	// The bilan saved from this form, its text and who it was for then: Enregistrer again corrects it.
+	const [saved, setSaved] = useState<{ id: string; body: string; companion: string } | null>(null);
 	const [busy, setBusy] = useState<"save" | "print" | null>(null);
 	const [managing, setManaging] = useState(false);
 
 	const models = useQuery({ queryKey: LAB_MODELS_KEY, queryFn: () => api<LabRequestModel[]>("/lab-request-models") });
 	const body = edited ? text : composeBody(picked);
-	const dirty = !saved || saved.body !== body;
+	const companion: Companion | null =
+		forCompanion && companionName.trim() ? { name: companionName.trim() } : null;
+	const companionKey = JSON.stringify(companion);
+	const dirty = !saved || saved.body !== body || saved.companion !== companionKey;
 	const archived = patient.archivedAt !== null;
 	// Written but not saved (or changed since): the tab shows a dot.
 	const unsaved = hasText(body) && dirty;
@@ -91,12 +101,17 @@ export function LabRequestTab({
 			toast.error(t("empty"));
 			return null;
 		}
+		if (forCompanion && !companion) {
+			toast.error(t("companionNameMissing"));
+			return null;
+		}
 		if (saved && !dirty) return saved.id;
+		const who = { companionName: companion?.name ?? null };
 		const request = await api<LabRequest>(saved ? `/lab-requests/${saved.id}` : "/lab-requests", {
 			method: saved ? "PUT" : "POST",
-			body: JSON.stringify(saved ? { body } : { patientId: patient.id, appointmentId, body }),
+			body: JSON.stringify(saved ? { body, ...who } : { patientId: patient.id, appointmentId, body, ...who }),
 		});
-		setSaved({ id: request.id, body });
+		setSaved({ id: request.id, body, companion: companionKey });
 		void queryClient.invalidateQueries({ queryKey: labRequestsKey(patient.id) });
 		return request.id;
 	};
@@ -121,6 +136,8 @@ export function LabRequestTab({
 		setEdited(false);
 		setText("");
 		setSaved(null);
+		setForCompanion(false);
+		setCompanionName("");
 	};
 
 	/** A past bilan as the start of a new one. */
@@ -129,6 +146,9 @@ export function LabRequestTab({
 		setText(request.body);
 		setEdited(true);
 		setSaved(null);
+		// Renewed for the same person.
+		setForCompanion(!!request.companion);
+		setCompanionName(request.companion?.name ?? "");
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	};
 
@@ -147,10 +167,57 @@ export function LabRequestTab({
 			>
 				<div className="grid gap-3">
 					<div className="flex flex-wrap items-center gap-2">
+						<span id="lab-request-for" className="text-muted-foreground text-sm">
+							{t("for")}
+						</span>
+						<Segmented
+							labelledBy="lab-request-for"
+							value={forCompanion ? "companion" : "patient"}
+							onChange={(v) => setForCompanion(v === "companion")}
+							options={[
+								{
+									value: "patient",
+									label: (
+										<>
+											<IconUser className="size-3.5" />
+											<span className="max-w-40 truncate">
+												{patient.firstName} {patient.lastName}
+											</span>
+										</>
+									),
+								},
+								{
+									value: "companion",
+									label: (
+										<>
+											<IconUsers className="size-3.5" /> {t("companion")}
+										</>
+									),
+								},
+							]}
+						/>
+					</div>
+					{forCompanion && (
+						<div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border p-2">
+							<Input
+								value={companionName}
+								onChange={(e) => setCompanionName(e.target.value)}
+								maxLength={120}
+								placeholder={t("companionName")}
+								aria-label={t("companionName")}
+								autoFocus
+								className="bg-background h-9 min-w-56 flex-1"
+							/>
+							<p className="text-muted-foreground basis-full ps-1 text-xs">
+								{t("companionHint", { patient: `${patient.firstName} ${patient.lastName}` })}
+							</p>
+						</div>
+					)}
+					<div className="flex flex-wrap items-center gap-2">
 						<BilanPicker picked={picked} models={models.data ?? []} onToggle={toggle} />
 						<Button type="button" variant="ghost" size="sm" className="h-9 font-normal" onClick={() => setManaging(true)}>
 							<IconSettings /> {t("manage")}
-						</Button>
+						</Button> 
 					</div>
 
 					{picked.length > 0 && (
@@ -216,6 +283,43 @@ export function LabRequestTab({
 
 			<LabRequestHistory patientId={patient.id} onReuse={reuse} />
 			<LabModelsSheet open={managing} onOpenChange={setManaging} />
+		</div>
+	);
+}
+
+/** A small choice of two, like the checkout's Mutuelle Oui / Non. */
+function Segmented({
+	value,
+	onChange,
+	options,
+	labelledBy,
+}: {
+	value: string;
+	onChange: (value: string) => void;
+	options: { value: string; label: React.ReactNode }[];
+	labelledBy: string;
+}) {
+	return (
+		<div
+			role="radiogroup"
+			aria-labelledby={labelledBy}
+			className="bg-muted flex w-fit max-w-full rounded-lg p-0.5 text-sm"
+		>
+			{options.map((o) => (
+				<button
+					key={o.value}
+					type="button"
+					role="radio"
+					aria-checked={value === o.value}
+					onClick={() => onChange(o.value)}
+					className={cn(
+						"flex min-w-0 items-center gap-1.5 rounded-md px-3 py-1 transition-colors",
+						value === o.value ? "bg-background text-foreground font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
+					)}
+				>
+					{o.label}
+				</button>
+			))}
 		</div>
 	);
 }
@@ -321,6 +425,12 @@ function LabRequestHistory({ patientId, onReuse }: { patientId: string; onReuse:
 									{format.date(r.createdAt, { weekday: "short", month: "short" })}
 									{r.practitioner && <span className="text-muted-foreground font-normal"> · {r.practitioner}</span>}
 								</p>
+								{r.companion && (
+									<span className="bg-highlight/10 text-highlight flex max-w-56 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium">
+										<IconUsers className="size-3.5 shrink-0" />
+										<span className="truncate">{t("forCompanion", { name: r.companion.name })}</span>
+									</span>
+								)}
 								<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={() => onReuse(r)}>
 									<IconReset /> {t("reuse")}
 								</Button>

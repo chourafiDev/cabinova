@@ -234,5 +234,18 @@
     "save": "Enregistrer (PDF)",
     "print": "Imprimer",
     "pdfError": "Le PDF n’a pas pu être créé. Réessayez, ou imprimez puis choisissez « Enregistrer au format PDF »."
+  },
+  "source": {
+    "word_of_mouth": "Bouche à oreille",
+    "doctor": "Adressé par un médecin",
+    "internet": "Internet (Google…)",
+    "social": "Réseaux sociaux",
+    "walk_in": "Passage devant le cabinet",
+    "other": "Autre"
+  },
+  "columns": {
+    "label": "Colonnes",
+    "title": "Colonnes affichées",
+    "hidden": "({count, plural, one {# masquée} other {# masquées}})"
   }
 }

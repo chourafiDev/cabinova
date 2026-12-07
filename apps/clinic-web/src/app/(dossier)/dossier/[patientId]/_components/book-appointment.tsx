@@ -94,6 +94,7 @@ export function BookAppointment({ patient, settings }: { patient: PatientFile; s
 							fileNumber: patient.fileNumber,
 							noShows: patient.noShows,
 						}}
+						patientLocked
 						dayView
 						open
 						onOpenChange={(next) => !next && setOpen(false)}

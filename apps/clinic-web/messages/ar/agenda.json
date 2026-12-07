@@ -67,6 +67,7 @@
     "reasonPlaceholder": "اختر عملًا…",
     "noReason": "بدون",
     "noActs": "لا توجد أسعار بعد: يضيفها الطبيب المسؤول في الإعدادات › الأسعار.",
+    "motif": "سبب الزيارة",
     "notes": "ملاحظة للاستقبال",
     "optional": "اختياري",
     "bookQuestion": "هل تريد حجز هذا الوقت رغم ذلك؟",
@@ -150,11 +151,15 @@
     "reason": "الإجراء",
     "duration": "المدة",
     "payment": "الأداء",
+    "mutuelle": "التعاضدية",
+    "mutuelleYes": "نعم",
+    "mutuelleNo": "لا",
     "paid": "مؤدى",
     "due": "الباقي {amount}",
     "notCharged": "لم تُسجَّل الإجراءات",
     "account": "التفاصيل",
     "openFile": "فتح الملف",
+    "file": "الملف",
     "actions": "إجراءات",
     "toCheckOut": "{count, plural, one {# للأداء} other {# للأداء}}",
     "detail": {
@@ -187,7 +192,11 @@
       },
       "noPrescription": "لا توجد وصفة طبية لهذه الزيارة.",
       "printPrescription": "طباعة الوصفة الطبية",
-      "noCertificate": "لا توجد شهادة لهذه الزيارة."
+      "noCertificate": "لا توجد شهادة لهذه الزيارة.",
+      "mutuelleYes": "التعاضدية: نعم",
+      "mutuelleNo": "التعاضدية: لا",
+      "mutuelleSaved": "تم تسجيل التعاضدية",
+      "mutuelleError": "تعذر الحفظ"
     }
   },
   "statusFilter": {

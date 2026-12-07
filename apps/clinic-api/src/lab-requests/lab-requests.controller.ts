@@ -61,7 +61,7 @@ export class LabRequestsController {
     @Body() dto: LabRequestBodyDto,
   ) {
     assertMedical(user);
-    return this.requests.update(db, space.id, id, dto.body);
+    return this.requests.update(db, space.id, id, dto);
   }
 
   @Get(':id/print')

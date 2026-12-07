@@ -1,6 +1,5 @@
 import {
   type CatalogRow,
-  changedByAmmps,
   fromCustom,
   labelOf,
   mergeCatalog,
@@ -24,8 +23,6 @@ const row = (ammpsId: number, extra: Partial<CatalogRow> = {}): CatalogRow => ({
 
 const override = (ammpsId: number, extra: Partial<OverrideRow> = {}): OverrideRow => ({
   ammpsId,
-  customName: null,
-  customDosage: null,
   defaultPosology: null,
   defaultDuration: null,
   isFavorite: false,
@@ -61,7 +58,6 @@ describe('mergeCatalog', () => {
       availability: 'marketed',
       ppv: '13.10',
       isFavorite: false,
-      updatedByAmmps: false,
     });
     expect(s.presentations.map((p) => p.ammpsId)).toEqual([2, 1, 3]);
   });
@@ -77,45 +73,25 @@ describe('mergeCatalog', () => {
     ).toEqual([]);
   });
 
-  it("applies the doctor's override: their wording, posology, favorite", () => {
+  it("applies the doctor's override (posology, favorite), always with the AMMPS name", () => {
     const [s] = mergeCatalog(
       [row(1, { ppv: '20.00' }), row(2)],
-      [override(1, { customName: 'Doliprane', defaultPosology: '1 cp x 3 / j', defaultDuration: '5 jours', isFavorite: true })],
+      [override(1, { defaultPosology: '1 cp x 3 / j', defaultDuration: '5 jours', isFavorite: true })],
     );
     // The override was saved on box 1: the suggestion points at it.
     expect(s).toMatchObject({
       ammpsId: 1,
-      name: 'Doliprane',
+      name: 'DOLIPRANE',
       dosage: '1 G',
-      label: 'Doliprane 1 G, comprime secable',
+      label: 'DOLIPRANE 1 G, comprime secable',
       defaultPosology: '1 cp x 3 / j',
       defaultDuration: '5 jours',
       isFavorite: true,
-      updatedByAmmps: false,
     });
   });
 
   it('leaves out what the doctor hid', () => {
     expect(mergeCatalog([row(1), row(2)], [override(2, { isHidden: true })])).toEqual([]);
-  });
-
-  it('flags a renamed medicine whose AMMPS name or dosage changed since', () => {
-    const [s] = mergeCatalog(
-      [row(1, { name: 'DOLIPRANE CODEINE' })],
-      [override(1, { customName: 'Doliprane' })],
-    );
-    expect(s.updatedByAmmps).toBe(true);
-  });
-});
-
-describe('changedByAmmps', () => {
-  it('only when the doctor renamed what changed', () => {
-    const current = { name: 'DOLIPRANE', dosage: '1000 MG' };
-    expect(changedByAmmps(override(1, { customName: 'Doliprane' }), current)).toBe(false);
-    expect(changedByAmmps(override(1, { customDosage: '1 g' }), current)).toBe(true);
-    // Nothing renamed: the AMMPS values simply show, nothing to accept.
-    expect(changedByAmmps(override(1, { isFavorite: true }), current)).toBe(false);
-    expect(changedByAmmps(override(1, { customName: 'X', baseName: null, baseDosage: null }), current)).toBe(false);
   });
 });
 
