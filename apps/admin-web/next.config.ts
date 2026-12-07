@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 // Browser hardening for every page.
@@ -12,6 +13,11 @@ const apiUrl = process.env.API_URL ?? "http://localhost:4000";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // Docker image only: a self-contained server that also traces the workspace packages.
+  ...(process.env.NEXT_OUTPUT === "standalone" && {
+    output: "standalone" as const,
+    outputFileTracingRoot: path.join(process.cwd(), "../.."),
+  }),
   // Browser → /api/* → admin-api (same origin: the session cookie stays put).
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${apiUrl}/:path*` }];

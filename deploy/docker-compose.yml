@@ -1,0 +1,95 @@
+# The whole platform on one server. Secrets are in admin-api.env and
+# clinic-api.env, next to this file, never in git. BASE_DOMAIN, IMAGE_PREFIX
+# and TAG come from .env (written by send-release.sh).
+#   <BASE_DOMAIN>             landing
+#   console.<BASE_DOMAIN>     Super Admin (admin-web + admin-api)
+#   <cabinet>.<BASE_DOMAIN>   clinic app (clinic-web + clinic-api)
+name: cabinova
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+x-app: &app
+  restart: unless-stopped
+  logging: *logging
+
+services:
+  admin-api:
+    <<: *app
+    image: ${IMAGE_PREFIX:-cabinova}-admin-api:${TAG:-latest}
+    env_file: admin-api.env
+    environment:
+      NODE_ENV: production
+      PORT: "4000"
+      # Nginx and the web containers are on the private Docker network.
+      TRUST_PROXY: uniquelocal
+      WEB_ORIGIN: https://console.${BASE_DOMAIN}
+      TENANT_BASE_DOMAIN: ${BASE_DOMAIN}
+      CLINIC_APP_URL: https://{subdomain}.${BASE_DOMAIN}
+
+  clinic-api:
+    <<: *app
+    image: ${IMAGE_PREFIX:-cabinova}-clinic-api:${TAG:-latest}
+    env_file: clinic-api.env
+    environment:
+      NODE_ENV: production
+      PORT: "4100"
+      TRUST_PROXY: uniquelocal
+      TENANT_BASE_DOMAIN: ${BASE_DOMAIN}
+      CLINIC_APP_URL: https://{subdomain}.${BASE_DOMAIN}
+      PLATFORM_WEB_ORIGIN: https://console.${BASE_DOMAIN}
+
+  admin-web:
+    <<: *app
+    image: ${IMAGE_PREFIX:-cabinova}-admin-web:${TAG:-latest}
+    environment:
+      API_URL: http://admin-api:4000
+    depends_on: [admin-api]
+
+  clinic-web:
+    <<: *app
+    image: ${IMAGE_PREFIX:-cabinova}-clinic-web:${TAG:-latest}
+    environment:
+      CLINIC_API_URL: http://clinic-api:4100
+    depends_on: [clinic-api]
+
+  landing:
+    <<: *app
+    image: ${IMAGE_PREFIX:-cabinova}-landing:${TAG:-latest}
+
+  # Run once before each release: docker compose run --rm migrate
+  # (catalog migrations; clinic databases are migrated by admin-api itself).
+  migrate:
+    image: ${IMAGE_PREFIX:-cabinova}-migrate:${TAG:-latest}
+    env_file: admin-api.env
+    profiles: [tools]
+
+  nginx:
+    <<: *app
+    image: nginx:1.28-alpine
+    environment:
+      BASE_DOMAIN: ${BASE_DOMAIN}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./nginx/sites.conf.template:/etc/nginx/cabinova/sites.conf.template:ro
+      - ./nginx/http.conf.template:/etc/nginx/cabinova/http.conf.template:ro
+      - ./nginx/https.conf.template:/etc/nginx/cabinova/https.conf.template:ro
+      - ./nginx/common.conf:/etc/nginx/cabinova/common.conf:ro
+      - ./nginx/proxy.conf:/etc/nginx/cabinova/proxy.conf:ro
+      - ./nginx/select-config.sh:/docker-entrypoint.d/15-select-config.sh:ro
+      - certs:/etc/letsencrypt:ro
+      - acme:/var/www/acme:ro
+    depends_on: [landing, admin-web, clinic-web]
+
+  # Gets and renews the HTTPS certificate (see certificate.sh).
+  certbot:
+    image: certbot/certbot:latest
+    volumes:
+      - certs:/etc/letsencrypt
+      - acme:/var/www/acme
+    profiles: [tools]
+
+volumes:
+  certs:
+  acme:

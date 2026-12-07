@@ -18,6 +18,12 @@ const envSchema = z
      * those tables.
      */
     DATABASE_URL: z.url(),
+    /**
+     * The shared medicines database (the AMMPS list), read only: ideally a
+     * role allowed nothing but SELECT; every session is also set read-only.
+     * Optional: without it, ordonnances suggest the doctor's own medicines only.
+     */
+    MEDICINES_DATABASE_URL: z.url().optional(),
     /** Express "trust proxy": the clinic Next.js app proxies /api here. */
     TRUST_PROXY: z.string().default('loopback'),
     /** Requests at least this slow are logged, with their database time (see app.setup.ts). */
@@ -115,9 +121,16 @@ const envSchema = z
 
 export type Env = z.infer<typeof envSchema>;
 
-/** Used by ConfigModule: fails fast at boot on a missing/invalid variable. */
+/**
+ * Used by ConfigModule: fails fast at boot on a missing/invalid variable.
+ * An empty value ("KEY=" in an env file) counts as unset: optional settings
+ * fall back to their default instead of failing as an invalid URL.
+ */
 export function validateEnv(config: Record<string, unknown>): Env {
-  const parsed = envSchema.safeParse(config);
+  const set = Object.fromEntries(
+    Object.entries(config).filter(([, value]) => value !== ''),
+  );
+  const parsed = envSchema.safeParse(set);
   if (!parsed.success) {
     throw new Error(
       `Invalid environment variables:\n${z.prettifyError(parsed.error)}`,

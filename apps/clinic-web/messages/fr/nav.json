@@ -18,6 +18,7 @@
     "settings": "Paramètres",
     "calendar": "Calendrier",
     "waiting": "Salle d’attente",
+    "board": "Patient aujourd’hui",
     "seen": "Patients vus"
   },
   "home": "{cabinet} — tableau de bord",
@@ -30,7 +31,8 @@
     "cabinet": "Cabinet",
     "profile": "Mon profil",
     "hours": "Horaires & agenda",
-    "integrations": "Intégrations"
+    "integrations": "Intégrations",
+    "medications": "Mes médicaments"
   },
   "visitChips": {
     "waiting": "en attente",

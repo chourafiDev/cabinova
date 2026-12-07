@@ -64,12 +64,13 @@ export class PaymentsService {
       charge_id: string | null;
       total: number | null;
       discount: number | null;
+      mutuelle: boolean | null;
     }>(
       `select a.id, a.starts_at, a.status,
               json_build_object('id', pa.id, 'firstName', pa.first_name,
                 'lastName', pa.last_name, 'fileNumber', pa.file_number) as patient,
               json_build_object('id', u.id, 'name', u.name) as practitioner,
-              c.id as charge_id, c.total, c.discount
+              c.id as charge_id, c.total, c.discount, c.mutuelle
          from appointments a
          join patients pa on pa.id = a.patient_id
          join users u on u.id = a.practitioner_id
@@ -122,6 +123,8 @@ export class PaymentsService {
       discount,
       /** What the patient pays: subtotal − discount. */
       total,
+      /** The visit goes to the patient's mutuelle. */
+      mutuelle: visit.mutuelle ?? false,
       paid,
       /** Negative: the patient paid more than the acts (to refund). */
       balance: total - paid,
@@ -162,6 +165,20 @@ export class PaymentsService {
           message: 'Ce rendez-vous est annulé : rien à encaisser.',
         });
       }
+      // A visit paid in full is final: to correct it, cancel the payment first.
+      const { rows: settled } = await client.query<{ id: string }>(
+        `select c.id from charges c
+          where c.appointment_id = $1 and c.total > 0
+            and (select ${PAID} from payments where charge_id = c.id) >= c.total`,
+        [appointmentId],
+      );
+      if (settled.length > 0) {
+        throw new ConflictException({
+          code: 'VISIT_SETTLED',
+          message:
+            'Cette visite est réglée : annulez d’abord le paiement pour la modifier.',
+        });
+      }
       // An act deleted meanwhile: the line stays, unlinked.
       const { rows: known } = await client.query<{ id: string }>(
         'select id from acts where id = any($1::uuid[])',
@@ -182,10 +199,11 @@ export class PaymentsService {
       const total = subtotal - discount;
 
       const { rows: charge } = await client.query<{ id: string }>(
-        `insert into charges (space_id, patient_id, appointment_id, practitioner_id, total, discount, created_by)
-         values ($1, $2, $3, $4, $5, $6, $7)
+        `insert into charges (space_id, patient_id, appointment_id, practitioner_id, total, discount, mutuelle, created_by)
+         values ($1, $2, $3, $4, $5, $6, coalesce($8::boolean, false), $7)
          on conflict (appointment_id) do update
-           set total = excluded.total, discount = excluded.discount, updated_at = now()
+           set total = excluded.total, discount = excluded.discount,
+               mutuelle = coalesce($8::boolean, charges.mutuelle), updated_at = now()
          returning id`,
         [
           spaceId,
@@ -195,6 +213,7 @@ export class PaymentsService {
           total,
           discount,
           user.id,
+          dto.mutuelle ?? null,
         ],
       );
       const chargeId = charge[0].id;
@@ -545,7 +564,10 @@ export class PaymentsService {
           cancelled: day.rows[0].cancelled,
           /** Today's visits with something to pay, and what they bring in. */
           billed: billed.reduce((s, v) => s + (v.total ?? 0), 0),
-          collected: billed.reduce((s, v) => s + Math.min(v.paid, v.total ?? 0), 0),
+          collected: billed.reduce(
+            (s, v) => s + Math.min(v.paid, v.total ?? 0),
+            0,
+          ),
           billedVisits: billed.length,
           paidVisits: billed.filter((v) => (v.balance ?? 0) <= 0).length,
         },

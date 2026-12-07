@@ -1,0 +1,62 @@
+# The three sites, by host. /api/* goes straight to the API (prefix removed),
+# the rest to the Next.js app. ${LISTEN} is "80" before the certificate,
+# "443 ssl" after.
+
+# Landing page: <base> and www.<base>.
+server {
+    listen ${LISTEN};
+    server_name ${BASE_DOMAIN} www.${BASE_DOMAIN};
+    include /etc/nginx/cabinova/common.conf;
+
+    location / {
+        include /etc/nginx/cabinova/proxy.conf;
+        set $web landing:3000;
+        proxy_pass http://$web;
+    }
+}
+
+# Super Admin: console.<base>.
+server {
+    listen ${LISTEN};
+    server_name console.${BASE_DOMAIN};
+    include /etc/nginx/cabinova/common.conf;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location /api/ {
+        include /etc/nginx/cabinova/proxy.conf;
+        set $api admin-api:4000;
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass http://$api;
+        proxy_read_timeout 300s; # medicines imports
+    }
+
+    location / {
+        include /etc/nginx/cabinova/proxy.conf;
+        set $web admin-web:3000;
+        proxy_pass http://$web;
+    }
+}
+
+# Each cabinet: <subdomain>.<base>. clinic-api finds the cabinet from the host
+# and answers "unknown cabinet" itself (exact names above take precedence).
+server {
+    listen ${LISTEN};
+    server_name *.${BASE_DOMAIN};
+    include /etc/nginx/cabinova/common.conf;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
+    location /api/ {
+        include /etc/nginx/cabinova/proxy.conf;
+        set $api clinic-api:4100;
+        rewrite ^/api/(.*)$ /$1 break;
+        proxy_pass http://$api;
+        proxy_buffering off; # chat and live updates
+        proxy_read_timeout 120s;
+    }
+
+    location / {
+        include /etc/nginx/cabinova/proxy.conf;
+        set $web clinic-web:3000;
+        proxy_pass http://$web;
+    }
+}
