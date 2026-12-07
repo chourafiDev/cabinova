@@ -39,6 +39,7 @@ import type {
 } from './dto.js';
 import { availableTransitions, isEditable } from './lifecycle.js';
 import { type AuditActor, auditTenant } from './tenant-audit.js';
+import { isReservedSubdomain } from './reserved-subdomains.js';
 
 /** Columns an admin may edit (Scenario B), in audit order. */
 const EDITABLE = [
@@ -414,6 +415,12 @@ export class TenantsService {
       throw new ConflictException({
         code: 'NAME_TAKEN',
         message: 'Un cabinet porte déjà ce nom.',
+      });
+    }
+    if (dto.subdomain && isReservedSubdomain(dto.subdomain)) {
+      throw new ConflictException({
+        code: 'SUBDOMAIN_RESERVED',
+        message: 'Ce sous-domaine est réservé à la plateforme.',
       });
     }
     const [byDomain] = dto.subdomain

@@ -81,7 +81,12 @@ export function CreateTenantForm({ plans, defaultValues }: { plans: Plan[]; defa
 				toast.success(`${v.name} est créé`, { description: "Provisionnez sa base depuis l’onglet Technique." });
 				router.push(`/tenants/${tenant.id}`);
 			} catch (err) {
-				const field = { EMAIL_TAKEN: "email", NAME_TAKEN: "name", SUBDOMAIN_TAKEN: "subdomain" }[
+				const field = {
+					EMAIL_TAKEN: "email",
+					NAME_TAKEN: "name",
+					SUBDOMAIN_TAKEN: "subdomain",
+					SUBDOMAIN_RESERVED: "subdomain",
+				}[
 					(err as ApiError).code ?? ""
 				] as FieldPath<CreateTenantInput> | undefined;
 				if (err instanceof ApiError && field) {

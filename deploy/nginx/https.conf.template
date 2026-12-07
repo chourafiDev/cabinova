@@ -1,0 +1,27 @@
+# One certificate for the landing page, console. and every cabinet
+# (certificate.sh keeps its list of names in step with the cabinets).
+ssl_certificate /etc/letsencrypt/live/cabinova/fullchain.pem;
+ssl_certificate_key /etc/letsencrypt/live/cabinova/privkey.pem;
+ssl_protocols TLSv1.2 TLSv1.3;
+ssl_session_cache shared:SSL:10m;
+ssl_session_timeout 1d;
+
+# Port 80: certificate challenges, everything else to HTTPS.
+server {
+    listen 80 default_server;
+    server_name _;
+    server_tokens off;
+    location /.well-known/acme-challenge/ {
+        root /var/www/acme;
+    }
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# Unknown hosts (the bare IP, scanners): the TLS handshake is refused.
+server {
+    listen 443 ssl default_server;
+    server_name _;
+    ssl_reject_handshake on;
+}

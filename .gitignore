@@ -8,3 +8,6 @@ coverage
 .env.local
 .env.*.local
 .DS_Store
+
+# Server secrets (deploy/*.env.example are the templates)
+deploy/*.env

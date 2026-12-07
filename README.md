@@ -227,6 +227,12 @@ Run these from the repo root:
 
 Add new entries at the top, as *date: what changed*.
 
+- **2026-12-07**
+  - Deployment groundwork (AWS): Docker images for the 5 apps (`deploy/docker/`) and the server in `infra/` (Terraform, t3.small in Stockholm, Session Manager only). Until a domain is bought, the platform answers at `<ip>.sslip.io`: landing at the root, Super Admin at **console.**, each cabinet at its subdomain.
+  - Security updates: Next.js 16.4.2 → 16.4.6 in the three web apps (cookie exposure, cross-client response injection, `use cache` leaks), `ws` 8.23 in both APIs, `dompurify` 3.5 and `cross-spawn` 7.1.2 by pnpm override; `pnpm audit --audit-level high` passes again.
+  - Deploy pipeline: `.github/workflows/deploy.yml` builds the 6 images to ghcr.io once CI passes on `master`, then releases on the server through Session Manager (off until the repository variable `DEPLOY_ENABLED` is `true`).
+  - Reserved subdomains: a cabinet can no longer be created on `console`, `admin`, `www`, `api` and other platform names (« Ce sous-domaine est réservé à la plateforme. »).
+
 - **2026-11-16**
   - Dossier, Bilan › Graphiques, redesigned for patients with many bilans: a list of tests on the side (grouped as on a lab report, searchable, each with its last value, trend and a small curve) and one large chart for the test picked, with Tout / 1 an / 6 mois, round axis values, min / moyenne / max, the change since the previous value (in units, and % when meaningful) and its values in a table. A single measure shows a message instead of an empty chart.
   - Every **Imprimer** in the cabinet app (ordonnance, certificats, bilans biologiques, comptes rendus, lettres, reçus, devis, factures) opens a print dialog instead of a new tab: the document previewed exactly as printed, A5 / A4 where offered, then **Annuler**, **Enregistrer (PDF)** (a PDF of the sheet, made in the browser, about 70 KB) or **Imprimer** (the document only). Ctrl / ⌘ click still opens the page in a new tab. The print pages themselves no longer have a toolbar (A5 / A4, Imprimer / PDF): the dialog has those buttons.
