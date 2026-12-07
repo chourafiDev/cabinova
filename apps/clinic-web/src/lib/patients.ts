@@ -17,9 +17,24 @@ export const COVERAGE_LABELS = {
 } as const;
 export type Coverage = keyof typeof COVERAGE_LABELS;
 
-/** How the patient came to the cabinet (clinic-api PATIENT_SOURCES); labels in common.source. */
+/** Built-in answers of "Source" (clinic-api PATIENT_SOURCES); labels in common.source. */
 export const PATIENT_SOURCES = ["word_of_mouth", "doctor", "internet", "social", "walk_in", "other"] as const;
 export type PatientSource = (typeof PATIENT_SOURCES)[number];
+/** Longest source, built-in or the cabinet's own (clinic-api SOURCE_NAME_MAX). */
+export const SOURCE_NAME_MAX = 60;
+
+/** A source the cabinet added beside the built-in ones (GET /patient-sources). */
+export type CustomSource = { id: string; name: string };
+/** A custom source in Settings, with the number of patient files that use it. */
+export type ManagedSource = CustomSource & { patients: number };
+export const PATIENT_SOURCES_KEY = ["patient-sources"] as const;
+
+export const isBuiltInSource = (source: string): source is PatientSource =>
+	(PATIENT_SOURCES as readonly string[]).includes(source);
+
+/** A patient's source as shown: a built-in key translated, the cabinet's own name as typed. */
+export const sourceLabel = (source: string, common: (key: `source.${PatientSource}`) => string) =>
+	isBuiltInSource(source) ? common(`source.${source}`) : source;
 
 export type PatientRow = {
 	id: string;
@@ -46,7 +61,8 @@ export type Patient = PatientRow & {
 	address: string | null;
 	coverageNumber: string | null;
 	insurer: string | null;
-	source: PatientSource | null;
+	/** A built-in key (PATIENT_SOURCES) or the name of one of the cabinet's own sources. */
+	source: string | null;
 	emergencyContactName: string | null;
 	emergencyContactPhone: string | null;
 	notes: string | null;
@@ -100,7 +116,7 @@ export function patientSchemaOf(t: (key: "phone" | "lastName" | "firstName" | "s
 		coverageNumber: optional(50),
 		insurer: optional(120),
 		// "" = not provided.
-		source: z.union([z.literal(""), z.enum(PATIENT_SOURCES)]),
+		source: z.string().trim().max(SOURCE_NAME_MAX),
 		emergencyContactName: optional(120),
 		emergencyContactPhone: phone,
 		notes: optional(2000),

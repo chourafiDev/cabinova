@@ -56,8 +56,9 @@ export function BilanTab({ patientId, appointmentId }: { patientId: string; appo
 	const [view, setView] = useState<View>("table");
 
 	return (
-		<div className="grid gap-4">
-			<section className="bg-card grid gap-3 rounded-xl border p-4">
+		// grid-cols-1 (minmax(0,1fr)): a wide results table scrolls inside its box instead of widening the tab.
+		<div className="grid grid-cols-1 gap-4">
+			<section className="bg-card grid grid-cols-1 gap-3 rounded-xl border p-4">
 				<header className="flex items-center gap-2">
 					<span className="bg-primary/10 text-primary flex size-7 items-center justify-center rounded-lg">
 						<IconLab className="size-4" />
@@ -67,8 +68,8 @@ export function BilanTab({ patientId, appointmentId }: { patientId: string; appo
 				<AddResult patientId={patientId} appointmentId={appointmentId} />
 			</section>
 
-			<section className="bg-card grid gap-3 rounded-xl border p-4" aria-label={t("title")}>
-				<Tabs value={view} onValueChange={(v) => setView(v as View)} className="gap-3">
+			<section className="bg-card grid grid-cols-1 gap-3 rounded-xl border p-4" aria-label={t("title")}>
+				<Tabs value={view} onValueChange={(v) => setView(v as View)} className="min-w-0 gap-3">
 				<div className="flex items-center justify-between gap-3">
 					<h2 className="flex items-center gap-2 text-sm font-semibold">
 						{t("title")}

@@ -24,6 +24,10 @@
       "label": "Tarifs",
       "hint": "Actes et honoraires"
     },
+    "sources": {
+      "label": "Sources des patients",
+      "hint": "« Comment nous a-t-il connus ? »"
+    },
     "integrations": {
       "label": "Intégrations",
       "hint": "Google Meet pour les réunions"
@@ -263,6 +267,30 @@
     "closeTitle": "Fermer « {name} » ?",
     "closeHint": "Ses patients et rendez-vous sont conservés, mais plus personne ne pourra y travailler jusqu’à sa réouverture.",
     "closeWarning": "Attention : {count} rendez-vous à venir dans cet espace."
+  },
+  "sources": {
+    "title": "Sources ajoutées par le cabinet",
+    "description": "Elles s’ajoutent aux réponses intégrées du champ Source de la fiche patient. Toute l’équipe peut en ajouter depuis la fiche ; vous les renommez ou les retirez ici.",
+    "new": "Nouvelle source",
+    "empty": "Aucune source ajoutée pour l’instant. Ajoutez-en une ici ou depuis la fiche patient (« + Ajouter une source… »).",
+    "builtInTitle": "Réponses intégrées",
+    "builtInHint": "Toujours proposées, elles ne se modifient pas.",
+    "patients": "{count, plural, =0 {Aucun patient} one {# patient} other {# patients}}",
+    "actionsFor": "Actions pour {name}",
+    "rename": "Renommer",
+    "delete": "Retirer",
+    "newTitle": "Nouvelle source",
+    "renameTitle": "Renommer « {name} »",
+    "renameHint": "Les fiches patients qui utilisent cette source prennent le nouveau nom.",
+    "name": "Nom",
+    "namePlaceholder": "Ex. : Pharmacie du quartier",
+    "nameError": "2 caractères minimum.",
+    "added": "Source « {name} » ajoutée",
+    "renamed": "Source renommée en « {name} »",
+    "deleteTitle": "Retirer « {name} » ?",
+    "deleteHint": "Elle ne sera plus proposée dans la fiche patient.",
+    "deleteKeep": "{count, plural, one {# fiche patient la garde telle quelle.} other {# fiches patients la gardent telle quelle.}}",
+    "deleted": "Source « {name} » retirée"
   },
   "sessions": {
     "online": "Actif à l’instant",

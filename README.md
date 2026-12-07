@@ -92,7 +92,7 @@ A pnpm monorepo (`pnpm@9`, Node 22).
 - A floating dock at the bottom centre (search, chat, quick messages), also on the dossier.
 - Quick messages from a doctor to the front desk: 4 one-click messages in the dock's **Accueil**, popping up bottom-left with a sound on the secretaries' screens until acknowledged.
 - Appointment form with an optional **Motif** (why the patient comes), shown in the dossier's Motif section; no Praticien choice when the space has one doctor.
-- Patient form with an optional **Source** (how the patient came to the cabinet), shown in the file's Identité card.
+- Patient form with an optional **Source** (how the patient came to the cabinet), shown in the file's Identité card; the cabinet can add its own sources beside the built-in ones, managed in Paramètres → Sources des patients.
 - Patient files with a dossier, consultations, vitals, prescriptions, certificates and documents (stored on R2).
 - Dossier header, during a visit: **Renouveler l'ordonnance** (the last ordonnance's lines into today's, then its tab) and **Imprimer ▾** (everything written at this visit: ordonnance, certificates, bilans biologiques, comptes rendus, letters, numbered when there are several of a kind, each on its print page; what is being typed is saved first). A keyboard button lists the dossier's shortcuts (1–9 for the tabs, ⌘/Ctrl+S, formatting).
 - Dossier **tab bar**: the tabs that fit, then **Plus ▾** with the others (showing the active one when it is there). Keys **1–9** open a tab when the doctor isn't typing. Counts on Bilan, Documents and Ordonnance; an amber dot when work isn't saved yet (red if saving failed) on Interrogatoire, Ordonnance, Bilan biologique, Compte rendu and Lettres. Those writing tabs stay mounted, so switching tabs never loses a draft.
@@ -232,6 +232,9 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-07**
+  - Patient **Source**: a cabinet can add its own answers ("+ Ajouter une source…" at the end of the list, e.g. a neighbourhood pharmacy). They're saved for the whole team (`patient_sources`, migration 0048) and listed after the built-in ones. The responsible doctor renames or removes them in **Paramètres → Sources des patients** (a rename follows on the patient files; a removed source stays on the files that have it).
+  - Patient sans rendez-vous: a **Motif** field (optional, like the agenda's), shown at the top of the dossier.
+  - A cabinet with a single doctor no longer sees a doctor picker: hidden in Patient sans rendez-vous and in the agenda's filter (the only doctor is used).
   - Deployment groundwork (AWS): Docker images for the 5 apps (`deploy/docker/`) and the server in `infra/` (Terraform, t3.small in Stockholm, Session Manager only). Until a domain is bought, the platform answers at `<ip>.sslip.io`: landing at the root, Super Admin at **console.**, each cabinet at its subdomain.
   - Security updates: Next.js 16.4.2 → 16.4.6 in the three web apps (cookie exposure, cross-client response injection, `use cache` leaks), `ws` 8.23 in both APIs, `dompurify` 3.5 and `cross-spawn` 7.1.2 by pnpm override; `pnpm audit --audit-level high` passes again.
   - Deploy pipeline: `.github/workflows/deploy.yml` builds the 6 images to ghcr.io once CI passes on `master`, then releases on the server through Session Manager (off until the repository variable `DEPLOY_ENABLED` is `true`).

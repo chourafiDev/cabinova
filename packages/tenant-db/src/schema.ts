@@ -256,7 +256,11 @@ export const patients = pgTable(
     coverageNumber: text('coverage_number'),
     /** Insurer name when coverage = private */
     insurer: text('insurer'),
-    /** How the patient came to the cabinet (word_of_mouth, doctor, internet…): see clinic-api PATIENT_SOURCES. */
+    /**
+     * How the patient came to the cabinet: a built-in key (word_of_mouth,
+     * doctor, internet…, see clinic-api PATIENT_SOURCES) or the name of one of
+     * the cabinet's own patient_sources.
+     */
     source: text('source'),
     emergencyContactName: text('emergency_contact_name'),
     emergencyContactPhone: text('emergency_contact_phone'),
@@ -1291,4 +1295,17 @@ export const staffAlerts = pgTable(
       .on(t.recipientId, t.createdAt)
       .where(sql`${t.seenAt} is null`),
   ],
+);
+
+/** Sources the cabinet added to the patient form's Source list (beside the built-in ones). */
+export const patientSources = pgTable(
+  'patient_sources',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    ...timestamps,
+  },
+  // The same source twice (case aside) is a mistake.
+  (t) => [uniqueIndex('patient_sources_name_idx').on(sql`lower(${t.name})`)],
 );

@@ -71,6 +71,7 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 	const [patient, setPatient] = useState<PickedPatient | null>(null);
 	const [practitionerId, setPractitionerId] = useState(practitioners[0]?.id ?? "");
 	const [reason, setReason] = useState("");
+	const [motif, setMotif] = useState("");
 	const [notes, setNotes] = useState("");
 	const [errors, setErrors] = useState<Errors>({});
 	const [saving, setSaving] = useState(false);
@@ -119,7 +120,7 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 		try {
 			await api<Appointment>("/appointments/walk-in", {
 				method: "POST",
-				body: JSON.stringify({ patientId: patient.id, practitionerId, reason, notes }),
+				body: JSON.stringify({ patientId: patient.id, practitionerId, reason, motif, notes }),
 			});
 			toast.success(t("added"));
 			await queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
@@ -227,22 +228,26 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 							</div>
 						) : null}
 
-						<Field data-invalid={!!errors.practitioner}>
-							<FieldLabel htmlFor="walk-in-practitioner">{form("practitioner")}</FieldLabel>
-							<Select value={practitionerId} onValueChange={setPractitionerId}>
-								<SelectTrigger id="walk-in-practitioner" className="w-full" aria-invalid={!!errors.practitioner}>
-									<SelectValue placeholder={form("choose")} />
-								</SelectTrigger>
-								<SelectContent>
-									{practitioners.map((p) => (
-										<SelectItem key={p.id} value={p.id}>
-											{p.name}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>
-							<FieldError errors={[errors.practitioner ? { message: errors.practitioner } : undefined]} />
-						</Field>
+						{/* A single doctor is already chosen (the default): nothing to ask.
+						    With none, the field stays so its error can show. */}
+						{practitioners.length !== 1 && (
+							<Field data-invalid={!!errors.practitioner}>
+								<FieldLabel htmlFor="walk-in-practitioner">{form("practitioner")}</FieldLabel>
+								<Select value={practitionerId} onValueChange={setPractitionerId}>
+									<SelectTrigger id="walk-in-practitioner" className="w-full" aria-invalid={!!errors.practitioner}>
+										<SelectValue placeholder={form("choose")} />
+									</SelectTrigger>
+									<SelectContent>
+										{practitioners.map((p) => (
+											<SelectItem key={p.id} value={p.id}>
+												{p.name}
+											</SelectItem>
+										))}
+									</SelectContent>
+								</Select>
+								<FieldError errors={[errors.practitioner ? { message: errors.practitioner } : undefined]} />
+							</Field>
+						)}
 
 						<Field data-invalid={!!errors.reason}>
 							<FieldLabel htmlFor="walk-in-reason">{form("reason")}</FieldLabel>
@@ -262,6 +267,19 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 								<p className="text-muted-foreground text-xs">{form("noActs")}</p>
 							)}
 							<FieldError errors={[errors.reason ? { message: errors.reason } : undefined]} />
+						</Field>
+
+						{/* Why the patient comes, as on the agenda: shown at the top of the dossier. */}
+						<Field>
+							<FieldLabel htmlFor="walk-in-motif">{form("motif")}</FieldLabel>
+							<Textarea
+								id="walk-in-motif"
+								rows={2}
+								maxLength={1000}
+								placeholder={form("optional")}
+								value={motif}
+								onChange={(e) => setMotif(e.target.value)}
+							/>
 						</Field>
 
 						<Field>

@@ -34,7 +34,7 @@ import { SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Appointment } from "@/lib/appointments";
 import { initials } from "@/lib/format";
-import { ageOf, dossierHref, formatFileNumber, formatPhone, fullName, type PatientFile } from "@/lib/patients";
+import { ageOf, dossierHref, formatFileNumber, formatPhone, fullName, type PatientFile, sourceLabel } from "@/lib/patients";
 import { htmlToText } from "@/lib/rich-text";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
@@ -384,7 +384,7 @@ export function PatientDetails({
 								rows={[
 									[t("birthDate"), patient.birthDate && format.date(patient.birthDate)],
 									[t("cin"), patient.cin && <span className="font-mono">{patient.cin}</span>],
-									[t("source"), patient.source && common(`source.${patient.source}`)],
+									[t("source"), patient.source && sourceLabel(patient.source, common)],
 								]}
 							/>
 							<InfoCard
