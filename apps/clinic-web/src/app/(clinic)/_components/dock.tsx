@@ -1,14 +1,18 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
-import { IconFlash } from "@/components/icons";
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { IconChat, IconClose, IconFlash } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
 	Popover,
 	PopoverContent,
 	PopoverTrigger,
 } from "@/components/ui/popover";
+import { api } from "@/lib/api-client";
+import { BADGE_POLL_MS, UNREAD_KEY } from "@/lib/chat";
 import { isMedicalRole } from "@/lib/patients";
 import type { ClinicSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -18,59 +22,88 @@ import { CommandPalette } from "./command-palette";
 import { DOCK_SOLID } from "./dock-style";
 
 /**
- * The floating bar, bottom centre, on every page: the search (⌘K), the
- * chat, and for doctors the quick messages to the front desk.
+ * One round button in the bottom-right corner, on every page: a click
+ * unfolds the chat and, for doctors, the quick messages to the front desk
+ * (and the search on pages without the app header). It carries the chat's
+ * unread count while folded.
  */
 export function Dock({
 	spaces,
 	role,
-	sticky = false,
+	withSearch = false,
 }: {
 	spaces: ClinicSession["spaces"];
 	role: string;
-	/**
-	 * At the end of a scrolling panel (the clinic pages, beside the sidebar):
-	 * centred on the page, not the window, and it makes its own room.
-	 */
-	sticky?: boolean;
+	/** The search as a round button too (pages without the app header). */
+	withSearch?: boolean;
 }) {
 	const t = useTranslations("chat.dock");
+	const [open, setOpen] = useState(false);
+	const root = useRef<HTMLDivElement>(null);
+	const unread = useQuery({
+		queryKey: UNREAD_KEY,
+		queryFn: () => api<{ count: number }>("/chat/unread"),
+		refetchInterval: BADGE_POLL_MS,
+	});
+	const count = unread.data?.count ?? 0;
+	// On the Messages page the chat button steps aside: nothing left for a secretary.
+	const empty = usePathname().startsWith("/messages") && !isMedicalRole(role) && !withSearch;
+
+	// Folds on Escape or a click elsewhere; not from inside the chat or
+	// Accueil panels (portalled, outside this element).
+	useEffect(() => {
+		if (!open) return;
+		const onPointer = (e: PointerEvent) => {
+			const target = e.target as Element | null;
+			if (root.current?.contains(target) || target?.closest("[data-radix-popper-content-wrapper]")) return;
+			setOpen(false);
+		};
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === "Escape" && !document.querySelector("[data-radix-popper-content-wrapper]")) setOpen(false);
+		};
+		document.addEventListener("pointerdown", onPointer);
+		document.addEventListener("keydown", onKey);
+		return () => {
+			document.removeEventListener("pointerdown", onPointer);
+			document.removeEventListener("keydown", onKey);
+		};
+	}, [open]);
+
+	if (empty) return null;
 	return (
 		<div
-			className={cn(
-				"pointer-events-none bottom-4 z-50 flex justify-center px-4",
-				sticky ? "sticky mt-2 mb-4" : "fixed inset-x-0",
-			)}
+			ref={root}
+			role="toolbar"
+			aria-label={t("label")}
+			className="fixed end-4 bottom-4 z-50 flex flex-col items-end gap-2 print:hidden"
 		>
-			<div
-				role="toolbar"
-				aria-label={t("label")}
-				className={cn(
-					"bg-background/75 pointer-events-auto relative flex max-w-full items-center gap-1 rounded-[20px] p-1.5 backdrop-blur-xl backdrop-saturate-150",
-					// Hairline ring and a soft, layered shadow: lifted, not boxed.
-					"ring-1 ring-black/[0.07] dark:ring-white/10",
-					"shadow-[0_1px_2px_rgb(0_0_0/0.05),0_10px_28px_-8px_rgb(0_0_0/0.18),0_28px_56px_-16px_rgb(0_0_0/0.22)]",
-					// A light catching the top edge.
-					"before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:shadow-[inset_0_1px_0_rgb(255_255_255/0.7)] dark:before:shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]",
-					"animate-in fade-in slide-in-from-bottom-3 duration-500",
-				)}
+			{open && (
+				<div className="animate-in fade-in slide-in-from-bottom-2 flex flex-col items-end gap-2 duration-200">
+					{withSearch && <CommandPalette spaces={spaces} role={role} variant="icon" />}
+					{isMedicalRole(role) && <QuickActions />}
+					<ChatLauncher />
+				</div>
+			)}
+			<Button
+				size="icon"
+				aria-expanded={open}
+				aria-label={open ? t("close") : count ? `${t("open")} · ${t("unread", { count })}` : t("open")}
+				title={open ? t("close") : t("open")}
+				onClick={() => setOpen((o) => !o)}
+				className={cn(DOCK_SOLID, "relative size-12 [&_svg:not([class*='size-'])]:size-5", open && "bg-foreground hover:bg-foreground/90")}
 			>
-				<CommandPalette spaces={spaces} role={role} />
-				<Divider />
-				<ChatLauncher />
-				{isMedicalRole(role) && (
-					<>
-						<Divider />
-						<QuickActions />
-					</>
+				{open ? <IconClose className="animate-in spin-in-90 duration-200" /> : <IconChat />}
+				{!open && count > 0 && (
+					<span
+						aria-hidden
+						className="bg-destructive ring-background absolute -end-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] leading-none font-semibold text-white tabular-nums shadow-sm ring-2"
+					>
+						{count > 99 ? "99+" : count}
+					</span>
 				)}
-			</div>
+			</Button>
 		</div>
 	);
-}
-
-function Divider() {
-	return <span aria-hidden className="bg-border/80 mx-0.5 h-6 w-px shrink-0" />;
 }
 
 function QuickActions() {
@@ -80,10 +113,7 @@ function QuickActions() {
 		<Popover open={open} onOpenChange={setOpen}>
 			<PopoverTrigger asChild>
 				<Button
-					className={cn(
-						DOCK_SOLID,
-						"bg-highlight px-3.5",
-					)}
+					className={cn(DOCK_SOLID, "bg-highlight px-3")}
 					title={t("quickHint")}
 				>
 					<IconFlash />
@@ -91,9 +121,9 @@ function QuickActions() {
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent
-				side="top"
-				align="center"
-				sideOffset={14}
+				side="left"
+				align="end"
+				sideOffset={12}
 				className="w-[min(380px,calc(100vw-2rem))] rounded-2xl p-3 shadow-xl"
 			>
 				<QuickMessages onSent={() => setTimeout(() => setOpen(false), 600)} />

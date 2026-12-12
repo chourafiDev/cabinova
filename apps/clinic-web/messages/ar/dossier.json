@@ -270,7 +270,13 @@
       "day": "يوم واحد",
       "period": "مدة",
       "custom": "تحرير « {name} » (نص للإكمال)"
-    }
+    },
+    "for": "لِـ",
+    "companion": "مرافق",
+    "companionName": "الاسم الكامل للمرافق",
+    "companionHint": "يحلّ اسمه محلّ اسم المريض في النص (وفي شهادة الحضور يملأ خانة «المرافق»)؛ وتبقى الشهادة في ملف {patient}.",
+    "companionNameMissing": "أدخل اسم المرافق.",
+    "forCompanion": "لِـ {name}"
   },
   "backToPatients": "قائمة المرضى",
   "payments": {

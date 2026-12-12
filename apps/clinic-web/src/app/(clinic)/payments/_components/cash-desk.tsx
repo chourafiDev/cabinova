@@ -1,5 +1,7 @@
 "use client";
 
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
+import { EmptyValue } from "@/components/empty-value";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -55,11 +57,22 @@ function Settlement({ total, paid, balance }: { total: number | null; paid: numb
 	);
 	if (total === null || balance === null) return tone("bg-muted text-muted-foreground", t("toBill"));
 	if (total === 0) return tone("bg-muted text-muted-foreground", t("free"));
-	if (balance === 0) return tone("bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300", t("settled"));
 	if (balance < 0) return tone("bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300", t("overpaid", { amount: mad(-balance) }));
-	return tone(
-		"bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300",
-		paid > 0 ? t("remaining", { amount: mad(balance) }) : t("toCollect", { amount: mad(balance) }),
+	// What was paid (Reste, beside, says what is left).
+	if (balance === 0)
+		return tone("bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300", t("paidAll", { amount: mad(paid) }));
+	if (paid > 0) return tone("bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300", t("paidPart", { amount: mad(paid) }));
+	return tone("bg-destructive/10 text-destructive", t("unpaid"));
+}
+
+/** What is still owed: amber, grey at 0; nothing before the acts are saved. */
+function Rest({ balance }: { balance: number | null }) {
+	const { mad } = useFormat();
+	if (balance === null) return <EmptyValue kind="notBilled" />;
+	return (
+		<span className={cn("tabular-nums", balance > 0 ? "font-medium text-amber-700 dark:text-amber-400" : "text-muted-foreground")}>
+			{mad(Math.max(0, balance))}
+		</span>
 	);
 }
 
@@ -127,29 +140,31 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 					<KpiCard
 						icon={IconChart}
 						title={t("kpi.rate")}
-						value={summary.billed > 0 ? `${Math.round((summary.collected / summary.billed) * 100)} %` : "—"}
+						value={summary.billed > 0 ? `${Math.round((summary.collected / summary.billed) * 100)} %` : <EmptyValue kind="noData" className="text-base" />}
 						period={summary.billedVisits > 0 ? t("kpi.paidVisits", { paid: summary.paidVisits, count: summary.billedVisits }) : today}
 						hint={t("kpi.rateHint", { collected: mad(summary.collected), billed: mad(summary.billed) })}
 					/>
 				</div>
 			)}
 
-			<section className="bg-card overflow-hidden rounded-xl border">
-				<div className="flex items-center justify-between gap-3 border-b px-4 py-3">
-					<h2 className="text-sm font-semibold">{t("visits")}</h2>
+			<section className={FRAME}>
+				<div className={FRAME_HEADER}>
+					<h2 className="text-sm font-medium">{t("visits")}</h2>
 					{visits.length > 0 && (
 						<TableColumns
 							table="cash-desk"
 							columns={[
 								{ id: "time", label: t("time") },
-								{ id: "doctor", label: t("doctor") },
+								{ id: "cashier", label: t("cashier") },
 								{ id: "appointment", label: t("appointment") },
 								{ id: "amount", label: t("amount") },
 								{ id: "settlement", label: t("settlement") },
+								{ id: "rest", label: t("rest") },
 							]}
 						/>
 					)}
 				</div>
+				<div className={SHEET}>
 				{visits.length === 0 ? (
 					<div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
 						<IconCalendarCheck className="text-muted-foreground size-6" />
@@ -162,10 +177,11 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 							<TableRow>
 								<TableHead data-col="time" className="w-16">{t("time")}</TableHead>
 								<TableHead>{t("patient")}</TableHead>
-								<TableHead data-col="doctor" className="hidden md:table-cell">{t("doctor")}</TableHead>
+								<TableHead data-col="cashier" className="hidden md:table-cell">{t("cashier")}</TableHead>
 								<TableHead data-col="appointment" className="hidden lg:table-cell">{t("appointment")}</TableHead>
 								<TableHead data-col="amount" className="text-end">{t("amount")}</TableHead>
 								<TableHead data-col="settlement">{t("settlement")}</TableHead>
+								<TableHead data-col="rest" className="text-end">{t("rest")}</TableHead>
 								<TableHead className="w-28" />
 							</TableRow>
 						</TableHeader>
@@ -181,13 +197,18 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 											</div>
 											<div className="text-muted-foreground text-xs tabular-nums">{formatFileNumber(v.patient.fileNumber)}</div>
 										</TableCell>
-										<TableCell data-col="doctor" className="text-muted-foreground hidden md:table-cell">{v.practitioner}</TableCell>
+										<TableCell data-col="cashier" className="text-muted-foreground hidden md:table-cell">
+											{v.cashier ?? <EmptyValue kind="notCollected" />}
+										</TableCell>
 										<TableCell data-col="appointment" className="hidden lg:table-cell">
 											<AppointmentStatusBadge status={v.status as AppointmentStatus} />
 										</TableCell>
-										<TableCell data-col="amount" className="text-end tabular-nums">{v.total === null ? "—" : mad(v.total)}</TableCell>
+										<TableCell data-col="amount" className="text-end tabular-nums">{v.total === null ? <EmptyValue kind="notBilled" /> : mad(v.total)}</TableCell>
 										<TableCell data-col="settlement">
 											<Settlement total={v.total} paid={v.paid} balance={v.balance} />
+										</TableCell>
+										<TableCell data-col="rest" className="text-end whitespace-nowrap">
+											<Rest balance={v.balance} />
 										</TableCell>
 										<TableCell className="text-end">
 											<Button
@@ -211,6 +232,7 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 						</TableBody>
 					</Table>
 				)}
+				</div>
 			</section>
 
 			<CheckoutDialog appointmentId={checkout} onOpenChange={(o) => !o && setCheckout(null)} />

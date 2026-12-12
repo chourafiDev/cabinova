@@ -17,9 +17,9 @@ export default async function DossierLayout({ children }: { children: React.Reac
 
 	return (
 		<CurrentUserProvider user={{ id: session.user.id, name: session.user.name, role: session.user.role }}>
-			{/* Bottom padding: room for the dock. */}
+			{/* Bottom padding: room for the floating buttons. */}
 			<div className="bg-muted/30 min-h-svh pb-20">{children}</div>
-			<Dock spaces={session.spaces} role={session.user.role} />
+			<Dock spaces={session.spaces} role={session.user.role} withSearch />
 		</CurrentUserProvider>
 	);
 }

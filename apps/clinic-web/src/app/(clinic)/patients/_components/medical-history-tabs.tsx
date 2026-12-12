@@ -85,6 +85,7 @@ export function PrescriptionsTab({ patientId }: { patientId: string }) {
 /** The patient's certificates, newest first, cancelled ones struck through. */
 export function CertificatesTab({ patientId }: { patientId: string }) {
 	const t = useTranslations("dossier.certificate");
+	const empty = useTranslations("common.empty");
 	const format = useFormat();
 	const certificates = useQuery({
 		queryKey: certificatesKey(patientId),
@@ -110,8 +111,8 @@ export function CertificatesTab({ patientId }: { patientId: string }) {
 								: t("daySummary", { date: format.date(c.startsOn) })}
 						</p>
 						<p className="text-muted-foreground text-xs">
-							{t("givenOn", { date: format.date(c.createdAt), by: c.practitioner ?? "—" })}
-							{c.cancelledAt && ` · ${t("cancelledOn", { date: format.date(c.cancelledAt), by: c.cancelledBy ?? "—" })}`}
+							{t("givenOn", { date: format.date(c.createdAt), by: c.practitioner ?? empty("unknown") })}
+							{c.cancelledAt && ` · ${t("cancelledOn", { date: format.date(c.cancelledAt), by: c.cancelledBy ?? empty("unknown") })}`}
 						</p>
 					</div>
 					{c.cancelledAt ? (

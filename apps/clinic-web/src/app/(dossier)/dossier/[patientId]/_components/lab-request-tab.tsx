@@ -287,8 +287,8 @@ export function LabRequestTab({
 	);
 }
 
-/** A small choice of two, like the checkout's Mutuelle Oui / Non. */
-function Segmented({
+/** A small choice of two, like the checkout's Mutuelle Oui / Non (also the certificate's Pour). */
+export function Segmented({
 	value,
 	onChange,
 	options,

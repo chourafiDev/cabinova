@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyValue } from "@/components/empty-value";
 import { differenceInMinutes } from "date-fns";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -13,13 +14,23 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TableColumns } from "@/components/table-columns";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Appointment, Practitioner } from "@/lib/appointments";
-import { dossierHref, formatFileNumber, fullName, isMedicalRole, patientHref } from "@/lib/patients";
+import { dossierHref, formatFileNumber, fullName, isMedicalRole, patientHref, sourceLabel } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { useNow } from "@/lib/use-now";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
 import { cn } from "@/lib/utils";
 import { useWaiting } from "./use-today";
 import { WalkInSheet } from "./walk-in-sheet";
+
+/** Past this, an arrival after the appointment time is late. */
+const LATE_AFTER_MINUTES = 5;
+
+/** Minutes after the appointment time the patient arrived, when late (never for a walk-in). */
+function lateBy(a: Appointment) {
+	if (a.walkIn || !a.arrivedAt) return null;
+	const minutes = differenceInMinutes(new Date(a.arrivedAt), new Date(a.startsAt));
+	return minutes > LATE_AFTER_MINUTES ? minutes : null;
+}
 
 /** Waiting this long is shown in amber, then red. */
 const LONG_WAIT = 20;
@@ -124,6 +135,7 @@ function InConsultation({ visits, doctor }: { visits: Appointment[]; doctor: boo
 function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; doctor: boolean; actions: Actions }) {
 	const now = useNow();
 	const t = useTranslations("agenda.waiting");
+	const common = useTranslations("common");
 	const panel = useTranslations("agenda.panel");
 	const fmt = useFormat();
 
@@ -137,7 +149,8 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 						<TableHead data-col="appointment">{t("appointment")}</TableHead>
 						<TableHead data-col="arrived" className="hidden md:table-cell">{t("arrived")}</TableHead>
 						<TableHead data-col="wait">{t("wait")}</TableHead>
-						<TableHead data-col="practitioner" className="hidden lg:table-cell">{t("practitioner")}</TableHead>
+						<TableHead data-col="source" className="hidden lg:table-cell">{t("source")}</TableHead>
+						<TableHead data-col="coverage" className="hidden lg:table-cell">{t("coverage")}</TableHead>
 						<TableHead data-col="reason" className="hidden xl:table-cell">{t("reason")}</TableHead>
 						<TableHead className="w-0 text-end">
 							<span className="sr-only">{t("actions")}</span>
@@ -149,7 +162,8 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 									{ id: "appointment", label: t("appointment") },
 									{ id: "arrived", label: t("arrived") },
 									{ id: "wait", label: t("wait") },
-									{ id: "practitioner", label: t("practitioner") },
+									{ id: "source", label: t("source") },
+									{ id: "coverage", label: t("coverage") },
 									{ id: "reason", label: t("reason") },
 								]}
 							/>
@@ -184,11 +198,19 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 									)}
 								</TableCell>
 								<TableCell data-col="arrived" className="hidden tabular-nums md:table-cell">
-									{a.arrivedAt ? fmt.clock(a.arrivedAt) : "—"}
+									{a.arrivedAt ? fmt.clock(a.arrivedAt) : <EmptyValue kind="notRecorded" />}
+									{lateBy(a) !== null && (
+										<span
+											className="ms-2 rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+											title={t("lateBy", { minutes: lateBy(a)! })}
+										>
+											{t("late")}
+										</span>
+									)}
 								</TableCell>
 								<TableCell data-col="wait">
 									{minutes === null ? (
-										"—"
+										<EmptyValue kind="notRecorded" />
 									) : (
 										<span
 											className={cn(
@@ -204,9 +226,20 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 										</span>
 									)}
 								</TableCell>
-								<TableCell data-col="practitioner" className="hidden lg:table-cell">{a.practitioner.name}</TableCell>
+								<TableCell data-col="source" className="text-muted-foreground hidden max-w-48 truncate lg:table-cell">
+									{a.patient.source ? sourceLabel(a.patient.source, common) : <span className="text-muted-foreground/60 italic">{t("noSource")}</span>}
+								</TableCell>
+								<TableCell data-col="coverage" className="hidden lg:table-cell">
+									{a.patient.coverage && a.patient.coverage !== "none" ? (
+										<span className="bg-muted rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap">
+											{common(`coverage.${a.patient.coverage}`)}
+										</span>
+									) : (
+										<span className="text-muted-foreground/60 italic">{t("noCoverage")}</span>
+									)}
+								</TableCell>
 								<TableCell data-col="reason" className="text-muted-foreground hidden max-w-48 truncate xl:table-cell">
-									{a.reason ?? "—"}
+									{a.reason ?? <EmptyValue kind="noReason" />}
 								</TableCell>
 								<TableCell>
 									<div className="flex items-center justify-end gap-1.5">
@@ -249,6 +282,7 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 /** Left unseen today: their visit is cancelled, one click puts them back if they return. */
 function LeftToday({ visits, actions }: { visits: Appointment[]; actions: Actions }) {
 	const t = useTranslations("agenda.waiting");
+	const empty = useTranslations("common.empty");
 	const fmt = useFormat();
 	return (
 		<section className="grid gap-2" aria-label={t("leftTitle")}>
@@ -263,7 +297,7 @@ function LeftToday({ visits, actions }: { visits: Appointment[]; actions: Action
 								{fullName(a.patient)}
 							</p>
 							<p className="text-muted-foreground text-xs">
-								{t("leftAt", { time: a.leftAt ? fmt.clock(a.leftAt) : "—" })} ·{" "}
+								{t("leftAt", { time: a.leftAt ? fmt.clock(a.leftAt) : empty("notRecorded") })} ·{" "}
 								{a.walkIn ? t("noAppointment") : t("appointmentAt", { time: fmt.clock(a.startsAt) })}
 							</p>
 						</div>

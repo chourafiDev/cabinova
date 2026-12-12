@@ -48,12 +48,12 @@ export default async function ClinicLayout({ children }: LayoutProps<'/'>) {
         />
         {/* Inset panel: fixed frame on desktop, the page scrolls inside it. */}
         <SidebarInset className="min-w-0 md:h-[calc(100svh-1rem)] md:overflow-y-auto md:border md:border-black/5 dark:md:border-white/5">
-          <SiteHeader user={session.user} />
+          <SiteHeader user={session.user} spaces={session.spaces} />
           <LiveMeetingStrip />
           {notice && <BillingBanner notice={notice} />}
           <div className="flex min-w-0 flex-1 flex-col p-4">{children}</div>
           <SiteFooter />
-          <Dock spaces={session.spaces} role={session.user.role} sticky />
+          <Dock spaces={session.spaces} role={session.user.role} />
           <StaffAlerts />
           <KeyboardShortcuts
             navigation={allNavItems

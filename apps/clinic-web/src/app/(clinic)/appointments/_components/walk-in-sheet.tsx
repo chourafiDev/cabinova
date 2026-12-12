@@ -65,6 +65,7 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 	const form = useTranslations("agenda.form");
 	const panel = useTranslations("agenda.panel");
 	const statusLabel = useTranslations("common.appointmentStatus");
+	const empty = useTranslations("common.empty");
 	const fmt = useFormat();
 	const queryClient = useQueryClient();
 	const [tab, setTab] = useState<"existing" | "new">("existing");
@@ -194,7 +195,7 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 							<div className="grid gap-2 rounded-lg border bg-accent/50 p-3 text-sm">
 								<p className="flex items-start gap-2">
 									<IconUndo className="text-primary mt-0.5 size-4 shrink-0 rtl:-scale-x-100" />
-									{t("goneToday", { time: gone.leftAt ? fmt.clock(gone.leftAt) : "—" })}
+									{t("goneToday", { time: gone.leftAt ? fmt.clock(gone.leftAt) : empty("notRecorded") })}
 								</p>
 								<Button
 									type="button"

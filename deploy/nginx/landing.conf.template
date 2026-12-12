@@ -1,0 +1,12 @@
+# Landing page: <base> and www.<base> (LANDING_PUBLIC=true).
+server {
+    listen ${LISTEN};
+    server_name ${BASE_DOMAIN} www.${BASE_DOMAIN};
+    include /etc/nginx/cabinova/common.conf;
+
+    location / {
+        include /etc/nginx/cabinova/proxy.conf;
+        set $web landing:3000;
+        proxy_pass http://$web;
+    }
+}

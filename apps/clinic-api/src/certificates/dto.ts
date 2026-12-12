@@ -45,6 +45,13 @@ export class CertificateDto {
   @IsString()
   @MaxLength(MAX_BODY)
   body: string;
+
+  /** Given to someone with the patient (a parent, a spouse…); empty or absent: the patient. */
+  @trim()
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  companionName?: string | null;
 }
 
 /** One of the doctor's own models. */

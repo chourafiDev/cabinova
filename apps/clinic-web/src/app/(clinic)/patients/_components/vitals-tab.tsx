@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyValue } from "@/components/empty-value";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -136,7 +137,7 @@ export function VitalsTab({ patientId, archived }: { patientId: string; archived
 											<div className="grid content-start gap-1 text-sm">
 												<span className="text-muted-foreground text-xs">{t("fields.bmi")}</span>
 												<p className="bg-muted/60 flex h-9 items-center gap-2 rounded-lg border px-2.5 tabular-nums">
-													{bmi ?? "—"}
+													{bmi ?? <EmptyValue kind="notComputed" />}
 													{bmi != null && <span className="text-muted-foreground text-xs">{t(`bmiCategory.${bmiCategory(bmi)}`)}</span>}
 												</p>
 												<span className="text-muted-foreground text-xs">{t("bmiAuto")}</span>

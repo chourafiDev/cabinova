@@ -1,5 +1,6 @@
 "use client";
 
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { moroccoHolidays } from "@cabinova/morocco-time";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
@@ -122,25 +123,38 @@ function ClosureList({ when, user, onAdd }: { when: "upcoming" | "past"; user: U
 	if (isError) return <p className="text-destructive text-sm">{t("loadError")}</p>;
 	if (data.length === 0) {
 		return (
-			<div className="bg-card flex flex-col items-center gap-2 rounded-xl border px-6 py-14 text-center">
-				<IconVacation className="text-muted-foreground size-6" />
-				<p className="font-medium">{t(`empty.${when}`)}</p>
-				{when === "upcoming" && <p className="text-muted-foreground max-w-sm text-sm">{t("empty.hint")}</p>}
-				{onAdd && (
-					<Button size="sm" variant="outline" className="mt-2" onClick={onAdd}>
-						<IconPlus /> {t("add")}
-					</Button>
-				)}
-			</div>
+			<section className={FRAME}>
+				<header className={FRAME_HEADER}>
+					<h2 className="text-sm font-medium">{t(`list.${when}`)}</h2>
+				</header>
+				<div className={cn(SHEET, "flex flex-col items-center gap-2 px-6 py-14 text-center")}>
+					<IconVacation className="text-muted-foreground size-6" />
+					<p className="font-medium">{t(`empty.${when}`)}</p>
+					{when === "upcoming" && <p className="text-muted-foreground max-w-sm text-sm">{t("empty.hint")}</p>}
+					{onAdd && (
+						<Button size="sm" variant="outline" className="mt-2" onClick={onAdd}>
+							<IconPlus /> {t("add")}
+						</Button>
+					)}
+				</div>
+			</section>
 		);
 	}
 	return (
 		<>
-			<ul className="grid gap-2">
-				{data.map((c) => (
-					<ClosureRow key={c.id} closure={c} past={when === "past"} canRemove={canManage(user, c.practitionerId)} onRemove={() => setRemoving(c)} />
-				))}
-			</ul>
+			<section className={FRAME}>
+				<header className={FRAME_HEADER}>
+					<h2 className="flex items-baseline gap-2 text-sm font-medium">
+						{t(`list.${when}`)}
+						<span className="text-muted-foreground tabular-nums">{data.length}</span>
+					</h2>
+				</header>
+				<ul className={cn(SHEET, "divide-y")}>
+					{data.map((c) => (
+						<ClosureRow key={c.id} closure={c} past={when === "past"} canRemove={canManage(user, c.practitionerId)} onRemove={() => setRemoving(c)} />
+					))}
+				</ul>
+			</section>
 			<RemoveDialog closure={removing} onClose={() => setRemoving(null)} />
 		</>
 	);
@@ -168,7 +182,7 @@ function ClosureRow({
 		fmt.date(`${day}T12:00:00`, { weekday: "short", day: "numeric", month: "short", year: withYear ? "numeric" : undefined });
 
 	return (
-		<li className={cn("bg-card flex flex-wrap items-center gap-4 rounded-xl border p-4", past && "opacity-75")}>
+		<li className={cn("flex flex-wrap items-center gap-4 p-4", past && "opacity-75")}>
 			{c.practitionerId ? (
 				<span className="bg-primary/12 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold">
 					{initials(c.practitionerName ?? "?")}
@@ -275,11 +289,14 @@ function UpcomingHolidays({ openHolidays, owner }: { openHolidays: string[]; own
 	const date = (day: string) => fmt.date(`${day}T12:00:00`, { weekday: "short", day: "numeric", month: "short", year: undefined });
 
 	return (
-		<section className="bg-card grid gap-3 rounded-xl border p-4" aria-label={t("title")}>
-			<header className="flex items-center gap-2">
-				<IconFlag className="text-muted-foreground size-4" />
-				<h2 className="text-sm font-semibold">{t("title")}</h2>
+		<section className={FRAME} aria-label={t("title")}>
+			<header className={FRAME_HEADER}>
+				<h2 className="flex items-center gap-2 text-sm font-medium">
+					<IconFlag className="text-muted-foreground size-4" />
+					{t("title")}
+				</h2>
 			</header>
+			<div className={cn(SHEET, "grid gap-3 p-4")}>
 			<p className="text-muted-foreground text-xs">{t("hint")}</p>
 			<ul className="grid gap-2.5">
 				{upcoming.map((h) => (
@@ -307,6 +324,7 @@ function UpcomingHolidays({ openHolidays, owner }: { openHolidays: string[]; own
 					</Link>
 				)}
 			</p>
+			</div>
 		</section>
 	);
 }

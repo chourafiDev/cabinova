@@ -1,5 +1,6 @@
 "use client";
 
+import { Segmented } from "./lab-request-tab";
 import { moroccoDay } from "@cabinova/morocco-time";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -17,6 +18,8 @@ import {
 	IconSettings,
 	IconSignature,
 	IconSpinner,
+	IconUser,
+	IconUsers,
 } from "@/components/icons";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { Badge } from "@/components/ui/badge";
@@ -69,11 +72,15 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 	const [text, setText] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [managing, setManaging] = useState(false);
+	// For someone with the patient (a parent, a spouse…): their name fills the text.
+	const [forCompanion, setForCompanion] = useState(false);
+	const [companionName, setCompanionName] = useState("");
+	const companion = forCompanion ? companionName.trim() || null : null;
 	// The last certificate found by name, offered like a model.
 	const [picked, setPicked] = useState<{ key: string; name: string; body: string } | null>(null);
 
 	const models = useQuery({ queryKey: MODELS_KEY, queryFn: () => api<CertificateModel[]>("/certificate-models") });
-	const body = edited ? text : fillBlanks(template.body, { patient, doctor: user.name, kind, startsOn, endsOn });
+	const body = edited ? text : fillBlanks(template.body, { patient, doctor: user.name, kind, startsOn, endsOn, companion });
 	const days = periodDays(startsOn, endsOn);
 
 	const use = (next: Template, nextKind?: CertificateKind) => {
@@ -90,6 +97,7 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 
 	const save = async () => {
 		if (kind === "period" && !days) return toast.error(t("datesError"));
+		if (forCompanion && !companion) return toast.error(t("companionNameMissing"));
 		setSaving(true);
 		try {
 			const certificate = await api<Certificate>("/certificates", {
@@ -101,6 +109,7 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 					startsOn,
 					endsOn: kind === "period" ? endsOn : null,
 					body,
+					companionName: companion,
 				}),
 			});
 			await queryClient.invalidateQueries({ queryKey: certificatesKey(patient.id) });
@@ -118,6 +127,56 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 		<div className="grid gap-4">
 			<Card icon={IconSignature} title={t("title")}>
 				<div className="grid gap-4">
+					<div className="grid gap-2">
+						<div className="flex flex-wrap items-center gap-2">
+							<span id="certificate-for" className="text-muted-foreground text-sm">
+								{t("for")}
+							</span>
+							<Segmented
+								labelledBy="certificate-for"
+								value={forCompanion ? "companion" : "patient"}
+								onChange={(v) => setForCompanion(v === "companion")}
+								options={[
+									{
+										value: "patient",
+										label: (
+											<>
+												<IconUser className="size-3.5" />
+												<span className="max-w-40 truncate">
+													{patient.firstName} {patient.lastName}
+												</span>
+											</>
+										),
+									},
+									{
+										value: "companion",
+										label: (
+											<>
+												<IconUsers className="size-3.5" /> {t("companion")}
+											</>
+										),
+									},
+								]}
+							/>
+						</div>
+						{forCompanion && (
+							<div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border p-2">
+								<Input
+									value={companionName}
+									onChange={(e) => setCompanionName(e.target.value)}
+									maxLength={120}
+									placeholder={t("companionName")}
+									aria-label={t("companionName")}
+									autoFocus
+									className="bg-background h-9 min-w-56 flex-1"
+								/>
+								<p className="text-muted-foreground basis-full ps-1 text-xs">
+									{t("companionHint", { patient: `${patient.firstName} ${patient.lastName}` })}
+								</p>
+							</div>
+						)}
+					</div>
+
 					<Tabs value={kind} onValueChange={(v) => changeKind(v as CertificateKind)}>
 						<TabsList>
 							<TabsTrigger value="day" className="px-3">
@@ -382,6 +441,7 @@ function ModelChip({ active, onClick, children }: { active: boolean; onClick: ()
 /** The patient's certificates: reprint, or cancel one given by mistake. */
 function CertificateHistory({ patientId }: { patientId: string }) {
 	const t = useTranslations("dossier.certificate");
+	const empty = useTranslations("common.empty");
 	const format = useFormat();
 	const history = useQuery({
 		queryKey: certificatesKey(patientId),
@@ -412,9 +472,15 @@ function CertificateHistory({ patientId }: { patientId: string }) {
 											})
 										: t("daySummary", { date: format.date(c.startsOn) })}
 								</p>
+								{c.companion && (
+									<p className="text-primary flex items-center gap-1 text-xs font-medium">
+										<IconUsers className="size-3" />
+										<span className="truncate">{t("forCompanion", { name: c.companion.name })}</span>
+									</p>
+								)}
 								<p className="text-muted-foreground text-xs">
-									{t("givenOn", { date: format.date(c.createdAt), by: c.practitioner ?? "—" })}
-									{c.cancelledAt && ` · ${t("cancelledOn", { date: format.date(c.cancelledAt), by: c.cancelledBy ?? "—" })}`}
+									{t("givenOn", { date: format.date(c.createdAt), by: c.practitioner ?? empty("unknown") })}
+									{c.cancelledAt && ` · ${t("cancelledOn", { date: format.date(c.cancelledAt), by: c.cancelledBy ?? empty("unknown") })}`}
 								</p>
 							</div>
 							{c.cancelledAt ? (

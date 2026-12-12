@@ -14,7 +14,7 @@ type Format = keyof typeof FORMATS;
 
 export async function generateMetadata({ params }: PageProps<"/certificats/[id]">): Promise<Metadata> {
 	const c = await apiGet<PrintedCertificate>(`/certificates/${(await params).id}/print`);
-	return { title: `Certificat ${c.patient.firstName} ${c.patient.lastName}` };
+	return { title: `Certificat ${c.companion?.name ?? `${c.patient.firstName} ${c.patient.lastName}`}` };
 }
 
 /**

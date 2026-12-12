@@ -89,8 +89,8 @@ A pnpm monorepo (`pnpm@9`, Node 22).
 
 **Patients and consultations**
 - Global search (⌘K / Ctrl+K or `/`): type 2 characters to find a patient of the current space by name, phone, CIN or file number, then open their file. Pages and actions are listed under the results.
-- A floating dock at the bottom centre (search, chat, quick messages), also on the dossier.
-- Quick messages from a doctor to the front desk: 4 one-click messages in the dock's **Accueil**, popping up bottom-left with a sound on the secretaries' screens until acknowledged.
+- Search (⌘K) in the header; one round button in the bottom-right corner unfolds the chat and quick messages (on the dossier, the search too).
+- Quick messages from a doctor to the front desk: 4 one-click messages in the floating **Accueil** button, popping up bottom-left with a sound on the secretaries' screens until acknowledged.
 - Appointment form with an optional **Motif** (why the patient comes), shown in the dossier's Motif section; no Praticien choice when the space has one doctor.
 - Patient form with an optional **Source** (how the patient came to the cabinet), shown in the file's Identité card; the cabinet can add its own sources beside the built-in ones, managed in Paramètres → Sources des patients.
 - Patient files with a dossier, consultations, vitals, prescriptions, certificates and documents (stored on R2).
@@ -230,7 +230,33 @@ Run these from the repo root:
 
 Add new entries at the top, as *date: what changed*.
 
+- **2026-12-12**
+  - **Dossier › Prix consultation in the two-layer card**: title and visit line in the grey frame, acts, mutuelle, réduction, totals and Enregistrer on the white sheet (the Encaissements dialog is unchanged).
+  - **Certificat for « Un accompagnant »** (as the bilan): Pour le patient / Un accompagnant + name; the name fills {patient} (age and CIN left blank), or the new {accompagnant} blank in the présence model; history shows « Pour … ». Tenant migration 0049 (`certificates.companion_name`).
+  - **Patient dossier in the two-layer card**: consultation sections, antécédents, ordonnance, prescription and payment histories, bilan (add + results), and the side panel's sections.
+  - **Paramètres and Congés et absences in the two-layer card** too (SettingsCard: title, description and action in the grey frame; content and footer on the white sheet).
+  - **Titled tables in the same two-layer card** (Encaissements: Visites du jour, Paiements en retard, Mouvements): title and controls in the grey frame, the table on the white sheet. Shared in `components/panel.tsx` (`Panel`, `FRAME`, `FRAME_HEADER`, `SHEET`).
+  - **Statistiques → Patients breakdowns cleaner**: Sexe, Âge, Couverture and Sources in one grid of equal panels; bars are the real share (28 % fills 28 %), thinner; « N nouveaux » as a small badge; Non renseignée listed last.
+  - **Chart and stat panels** (Statistiques, Tableau de bord, Encaissements › Historique) in the school project's two-layer card: a soft grey frame with the title and controls, a white sheet inside with the content.
+  - **Statistiques cards** use the dashboard's KpiCard (as in the school project): coloured icon tile, uppercase title, ⋮ with the explanation, grey panel with the figure, the change and the period; sparklines dropped. KpiCard gains `tone` and `compact`.
+  - **Statistiques → Patients: Sources des patients** — patients seen in the period by their file's source (with how many were new), Non renseignée included; follows the period, space and doctor filters.
+  - **Historique / Clôtures: Période personnalisée** — a du … au … calendar (two months) beside the presets, kept in the URL (`?du=&au=`), cleared with ×.
+  - **Clôtures → Détail**: a sheet with the close (space, who, when), the count against the expected cash (juste / excédent / manque), what was expected per payment method, the note, and that day's payments with their receipts.
+  - **Caisse en retard filters**: search by patient or file number, how late (week / month / 3 months), rien réglé / partiellement réglé, doctor (with several); the header sums what the shown visits owe. The list now holds the 500 latest late visits.
+  - **No more "—" for missing data**: a short muted word instead (Non renseigné, Inconnu, Non noté, Sans motif, Non calculé, Non facturé, Pas de données, Première mesure), in fr and ar.
+  - **Partial payment from the visit's Règlement tab**: a "Montant reçu" field (the full amount by default); a smaller amount is recorded and the rest stays owed, shown in Caisse en retard.
+  - **Encaissements → Caisse en retard** (second tab, for the desk too): visits that still owe something (earlier days, and today's once finished — Patients vus — or partly paid; fully paid ones never), with the amount left, how many days late, and Encaisser.
+  - **Date de naissance** is typed, not picked: JJ / MM / AAAA, digits only, moving to the next part on its own (Backspace goes back; "/" too). An impossible day (31/02, half typed) is refused by the form.
+  - **Nouveau rendez-vous**: "Patient existant / Nouveau patient" tabs as in Patient sans rendez-vous; a new file is created in the same window, then chosen for the appointment (date, time and act kept).
+  - **Mutuelle**: once it's **Oui**, the front desk sees "Oui · indiquée par le médecin" as text (payment window and the visit's Détail) and can't take it back; only a doctor can (the API refuses it too: `MUTUELLE_LOCKED`).
+  - Salle d'attente and Patients vus: the **Médecin** column is replaced by the patient's **Source** (how they came to the cabinet, built-in or the cabinet's own); appointments now carry `patient.source` and `patient.coverage`. The waiting room also shows a **Couverture** column (CNSS, CNOPS…; "Aucune" without one).
+  - Salle d'attente: an **En retard** badge beside the arrival time when the patient came more than 5 minutes after their appointment time (hover: by how many minutes). Never on a walk-in.
+  - Calendrier: visits added with **Patient sans rendez-vous** no longer show on the calendar (they stay in the waiting room, Patient aujourd'hui and Patients vus).
+  - **Patients vus**: a date filter (today by default, back to any past day; kept in the URL as `?jour=`), with an "Aujourd'hui" shortcut back.
+  - The bottom dock is gone: the search (⌘K) is in the header, and one round button in the bottom-right corner unfolds the chat and Accueil (quick message to the front desk), and carries the unread count. On the dossier, which has no app header, the search unfolds with them.
+  - Sidebar: the purple "Besoin d'aide ?" card is now a plain "Contacter le support" link (it also stays as an icon when the sidebar is collapsed).
 - **2026-12-07**
+  - Staging: the landing page is hidden behind a "bientôt disponible" page (not indexed) until the GitHub variable `LANDING_PUBLIC` is set to `true`; console and cabinets are unchanged. `certificate.sh` no longer leaves a cabinet off the certificate when the catalog can't be read.
   - Patient **Source**: a cabinet can add its own answers ("+ Ajouter une source…" at the end of the list, e.g. a neighbourhood pharmacy). They're saved for the whole team (`patient_sources`, migration 0048) and listed after the built-in ones. The responsible doctor renames or removes them in **Paramètres → Sources des patients** (a rename follows on the patient files; a removed source stays on the files that have it).
   - Patient sans rendez-vous: a **Motif** field (optional, like the agenda's), shown at the top of the dossier.
   - A cabinet with a single doctor no longer sees a doctor picker: hidden in Patient sans rendez-vous and in the agenda's filter (the only doctor is used).

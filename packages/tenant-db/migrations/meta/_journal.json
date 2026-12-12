@@ -344,6 +344,13 @@
       "when": 1796635166930,
       "tag": "0048_patient_sources",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1797073777121,
+      "tag": "0049_certificate_companion",
+      "breakpoints": true
     }
   ]
 }

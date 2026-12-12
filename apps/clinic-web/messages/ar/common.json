@@ -17,8 +17,6 @@
   "poweredBy": "بدعم من Cabinova",
   "appDescription": "عيادتكم الطبية عبر الإنترنت.",
   "help": {
-    "title": "هل تحتاج إلى مساعدة؟",
-    "description": "فريق Cabinova يجيب عن أسئلتكم.",
     "action": "الاتصال بالدعم"
   },
   "roles": {
@@ -65,7 +63,8 @@
     "select": "فتح",
     "escape": "Esc",
     "dismiss": "إغلاق",
-    "patients": "المرضى"
+    "patients": "المرضى",
+    "label": "بحث"
   },
   "shortcuts": {
     "title": "اختصارات لوحة المفاتيح",
@@ -247,5 +246,24 @@
     "label": "الأعمدة",
     "title": "الأعمدة المعروضة",
     "hidden": "({count, plural, one {عمود مخفي} two {عمودان مخفيان} few {# أعمدة مخفية} many {# عمودًا مخفيًا} other {# عمود مخفي}})"
+  },
+  "birthDate": {
+    "day": "اليوم",
+    "month": "الشهر",
+    "year": "السنة",
+    "dayPlaceholder": "يي",
+    "monthPlaceholder": "شش",
+    "yearPlaceholder": "سسسس"
+  },
+  "empty": {
+    "notProvided": "غير مُدخل",
+    "unknown": "غير معروف",
+    "notRecorded": "غير مسجَّل",
+    "noReason": "بدون سبب",
+    "notComputed": "غير محسوب",
+    "notBilled": "غير مُفوتر",
+    "noData": "لا بيانات",
+    "firstValue": "أول قياس",
+    "notCollected": "لم يُحصَّل بعد"
   }
 }

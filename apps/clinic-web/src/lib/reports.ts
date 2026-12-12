@@ -51,6 +51,8 @@ export type Report = {
 		sex: { male: number; female: number };
 		age: { key: string; label: string; count: number }[];
 		coverage: { key: string; count: number }[];
+		/** By the file's source (null: not filled), with how many came for the first time. */
+		source: { key: string | null; count: number; newPatients: number }[];
 	};
 	byPractitioner:
 		| { id: string; name: string; appointments: number; completed: number; patients: number; noShowRate: number | null }[]
@@ -139,8 +141,13 @@ export function periodLabel(from: string, to: string, locale = "fr-MA") {
 	return `${start} – ${formatDate(noon(to), { month: sameMonth ? "long" : "short" }, locale)}`;
 }
 
+/** No rate (nothing to count): words, as common.empty.noData says them. */
 export const formatRate = (rate: number | null, locale = "fr-MA") =>
-	rate === null ? "—" : `${rate.toLocaleString(locale, { maximumFractionDigits: 1 })} %`;
+	rate === null
+		? locale.startsWith("ar")
+			? "لا بيانات"
+			: "Pas de données"
+		: `${rate.toLocaleString(locale, { maximumFractionDigits: 1 })} %`;
 
 const MONDAY = Date.UTC(2024, 0, 1);
 

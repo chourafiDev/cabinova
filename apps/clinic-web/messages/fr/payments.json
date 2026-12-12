@@ -3,11 +3,13 @@
   "views": {
     "label": "Vues",
     "caisse": "Caisse du jour",
+    "retard": "Caisse en retard",
     "historique": "Historique",
     "clotures": "Clôtures"
   },
   "subtitle": {
     "caisse": "Encaissez les visites et clôturez la caisse en fin de journée",
+    "retard": "Les visites des jours précédents qui restent à régler",
     "historique": "Tous les paiements, remboursements et annulations",
     "clotures": "Les clôtures de caisse et leurs écarts"
   },
@@ -34,7 +36,11 @@
   },
   "filters": {
     "space": "Espace",
-    "allSpaces": "Tous les espaces"
+    "allSpaces": "Tous les espaces",
+    "range": "Période personnalisée",
+    "rangeStart": "Choisissez le premier jour.",
+    "rangeEnd": "Choisissez le dernier jour.",
+    "clearRange": "Effacer la période"
   },
   "history": {
     "received": "Encaissé",
@@ -69,8 +75,15 @@
     "expected": "Espèces attendues",
     "counted": "Comptées",
     "difference": "Écart",
-    "others": "Carte · chèque · virement",
-    "exact": "Juste"
+    "exact": "Juste",
+    "detail": "Détail",
+    "closedLine": "{space} · clôturée par {by} à {time}",
+    "exactLong": "La caisse est juste",
+    "surplus": "Excédent de {amount}",
+    "shortfall": "Manque de {amount}",
+    "note": "Note de clôture",
+    "movementsCount": "{count, plural, =0 {Aucun paiement} one {# paiement} other {# paiements}}",
+    "countHint": "Espèces comptées à la clôture, comparées à l’attendu"
   },
   "desk": {
     "closedAt": "Caisse clôturée à {time}",
@@ -84,9 +97,11 @@
     "time": "Heure",
     "patient": "Patient",
     "doctor": "Médecin",
+    "cashier": "Caissier",
     "appointment": "Rendez-vous",
     "amount": "Montant",
     "settlement": "Règlement",
+    "rest": "Reste",
     "collect": "Encaisser",
     "view": "Voir",
     "kpi": {
@@ -108,7 +123,10 @@
     "settled": "Réglé",
     "overpaid": "Trop-perçu {amount}",
     "remaining": "Reste {amount}",
-    "toCollect": "À encaisser {amount}"
+    "toCollect": "À encaisser {amount}",
+    "paidAll": "Réglé · {amount}",
+    "paidPart": "Partiel · {amount}",
+    "unpaid": "Non réglé"
   },
   "closing": {
     "countError": "Saisissez le montant compté (0 s’il n’y a pas d’espèces).",
@@ -190,7 +208,8 @@
     "settledNotice": "Visite réglée : les actes et le montant ne se modifient plus. Pour corriger, annulez d’abord le paiement ci-dessous.",
     "mutuelle": "Mutuelle",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "mutuelleByDoctor": "Oui · indiquée par le médecin"
   },
   "movements": {
     "payments": "Paiements",
@@ -215,5 +234,37 @@
     "refundMethod": "Mode de remboursement",
     "refundReason": "Raison du remboursement",
     "print": "Imprimer le reçu"
+  },
+  "late": {
+    "title": "Paiements en retard",
+    "visitDay": "Visite",
+    "total": "Montant",
+    "paid": "Déjà réglé",
+    "balance": "Reste dû",
+    "daysLate": "{count, plural, one {Depuis # jour} other {Depuis # jours}}",
+    "none": "Aucun paiement en retard",
+    "noneHint": "Toutes les visites des jours précédents sont réglées.",
+    "closedHint": "Caisse du jour clôturée : l’encaissement reprendra demain.",
+    "summary": "{count, plural, =0 {Aucune visite} one {# visite} other {# visites}} · {amount} à encaisser",
+    "filters": {
+      "search": "Patient ou n° de dossier",
+      "age": "Ancienneté",
+      "ages": {
+        "all": "Toute ancienneté",
+        "week": "Plus d’une semaine",
+        "month": "Plus d’un mois",
+        "quarter": "Plus de 3 mois"
+      },
+      "state": "Règlement",
+      "states": {
+        "all": "Tous les règlements",
+        "none": "Rien réglé",
+        "partial": "Partiellement réglé"
+      },
+      "allDoctors": "Tous les médecins",
+      "reset": "Effacer",
+      "noMatch": "Aucun paiement en retard ne correspond à ces filtres."
+    },
+    "today": "Aujourd’hui · non soldé"
   }
 }

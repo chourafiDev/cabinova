@@ -1,5 +1,6 @@
 "use client";
 
+import { SHEET } from "@/components/panel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -101,12 +102,18 @@ export function CheckoutPanel({ appointmentId }: { appointmentId: string }) {
 const Inline = createContext(false);
 
 function Head({ children }: { children: React.ReactNode }) {
-	return useContext(Inline) ? <div className="grid gap-1.5">{children}</div> : <DialogHeader>{children}</DialogHeader>;
+	// In the page: the grey frame's header (the two-layer card), the rest on its white sheet (Body).
+	return useContext(Inline) ? <div className="grid gap-0.5 px-2.5 py-1.5">{children}</div> : <DialogHeader>{children}</DialogHeader>;
+}
+
+/** In the page: the white sheet under the frame's header; in a dialog, nothing more. */
+function Body({ children }: { children: React.ReactNode }) {
+	return useContext(Inline) ? <div className={cn(SHEET, "grid gap-5 p-5")}>{children}</div> : <>{children}</>;
 }
 
 function Title({ className, children }: { className?: string; children: React.ReactNode }) {
 	return useContext(Inline) ? (
-		<h2 className={cn("font-heading text-lg leading-snug font-semibold tracking-tight", className)}>{children}</h2>
+		<h2 className={cn("text-sm leading-snug font-medium", className)}>{children}</h2>
 	) : (
 		<DialogTitle className={className}>{children}</DialogTitle>
 	);
@@ -114,7 +121,7 @@ function Title({ className, children }: { className?: string; children: React.Re
 
 function Description({ className, children }: { className?: string; children: React.ReactNode }) {
 	return useContext(Inline) ? (
-		<p className={cn("text-muted-foreground text-sm", className)}>{children}</p>
+		<p className={cn("text-muted-foreground text-xs", className)}>{children}</p>
 	) : (
 		<DialogDescription className={className}>{children}</DialogDescription>
 	);
@@ -395,7 +402,7 @@ function CheckoutForm({
 	const hidden = available.length - suggestions.length;
 
 	return (
-		<div className="grid gap-5">
+		<div className={inline ? "grid gap-1" : "grid gap-5"}>
 			<Head>
 				<Title>{collects ? t("titleFor", { name: patientName }) : t("priceTitle", { name: patientName })}</Title>
 				<Description>
@@ -405,6 +412,7 @@ function CheckoutForm({
 					· {visit.practitioner.name} · {formatFileNumber(visit.patient.fileNumber)}
 				</Description>
 			</Head>
+			<Body>
 
 			{locked && (
 				<p className="bg-muted text-muted-foreground flex items-start gap-2 rounded-lg p-3 text-sm">
@@ -533,7 +541,12 @@ function CheckoutForm({
 			</section>
 
 			{/* Whether the patient sends this visit to their mutuelle (the desk prepares the feuille de soins). */}
-			<MutuelleChoice id="checkout-mutuelle" value={mutuelle} onChange={setMutuelle} />
+			<MutuelleChoice
+				id="checkout-mutuelle"
+				value={mutuelle}
+				onChange={setMutuelle}
+				locked={!medical && account.mutuelle}
+			/>
 
 			{medical && (
 				<section className="grid gap-1.5">
@@ -626,7 +639,7 @@ function CheckoutForm({
 							</button>
 						))}
 					</div>
-					<div className="grid gap-2 sm:grid-cols-2">
+					<div className="grid gap-2">
 						<div className="relative">
 							<Input
 								inputMode="decimal"
@@ -634,9 +647,9 @@ function CheckoutForm({
 								aria-label={t("amountReceived")}
 								aria-invalid={amountText !== "" && amountValue === null}
 								onChange={(e) => setAmount(e.target.value)}
-								className="pe-12 text-end text-base font-medium tabular-nums"
+								className="h-11 w-full pe-14 text-end text-base font-medium tabular-nums"
 							/>
-							<span className="text-muted-foreground pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-sm">
+							<span className="text-muted-foreground pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-sm">
 								MAD
 							</span>
 						</div>
@@ -699,6 +712,7 @@ function CheckoutForm({
 					)}
 				</Footer>
 			)}
+			</Body>
 		</div>
 	);
 }
@@ -1030,13 +1044,27 @@ export function MutuelleChoice({
 	value,
 	onChange,
 	disabled,
+	locked = false,
 }: {
 	id: string;
 	value: boolean;
 	onChange: (value: boolean) => void;
 	disabled?: boolean;
+	/** A Oui the doctor gave, seen by the desk: said as text, not to be changed. */
+	locked?: boolean;
 }) {
 	const t = useTranslations("payments.checkout");
+	if (locked) {
+		return (
+			<section className="grid gap-1.5">
+				<p className="text-sm font-medium">{t("mutuelle")}</p>
+				<p className="border-success/30 bg-success/10 text-success flex w-fit items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium">
+					<IconCheckCircle className="size-4 shrink-0" />
+					{t("mutuelleByDoctor")}
+				</p>
+			</section>
+		);
+	}
 	return (
 		<section className="grid gap-1.5">
 			<p id={id} className="text-sm font-medium">

@@ -17,8 +17,6 @@
   "poweredBy": "Propulsé par Cabinova",
   "appDescription": "Votre cabinet médical en ligne.",
   "help": {
-    "title": "Besoin d’aide ?",
-    "description": "L’équipe Cabinova répond à vos questions.",
     "action": "Contacter le support"
   },
   "roles": {
@@ -65,7 +63,8 @@
     "select": "ouvrir",
     "escape": "Échap",
     "dismiss": "fermer",
-    "patients": "Patients"
+    "patients": "Patients",
+    "label": "Rechercher"
   },
   "shortcuts": {
     "title": "Raccourcis clavier",
@@ -247,5 +246,24 @@
     "label": "Colonnes",
     "title": "Colonnes affichées",
     "hidden": "({count, plural, one {# masquée} other {# masquées}})"
+  },
+  "birthDate": {
+    "day": "Jour",
+    "month": "Mois",
+    "year": "Année",
+    "dayPlaceholder": "JJ",
+    "monthPlaceholder": "MM",
+    "yearPlaceholder": "AAAA"
+  },
+  "empty": {
+    "notProvided": "Non renseigné",
+    "unknown": "Inconnu",
+    "notRecorded": "Non noté",
+    "noReason": "Sans motif",
+    "notComputed": "Non calculé",
+    "notBilled": "Non facturé",
+    "noData": "Pas de données",
+    "firstValue": "Première mesure",
+    "notCollected": "Pas encore encaissé"
   }
 }

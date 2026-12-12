@@ -23,8 +23,10 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api-client";
 import { type Certificate, periodDays } from "@/lib/certificates";
 import { initials } from "@/lib/format";
-import { formatFileNumber } from "@/lib/patients";
-import { type Account, METHODS, type PaymentMethod } from "@/lib/payments";
+import { formatFileNumber, isMedicalRole } from "@/lib/patients";
+import { useCurrentUser } from "@/components/current-user";
+import { type Account, METHODS, type PaymentMethod, parseMad, toInput } from "@/lib/payments";
+import { Input } from "@/components/ui/input";
 import type { Prescription } from "@/lib/prescriptions";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
@@ -146,6 +148,7 @@ function PaymentTab({ account }: { account: Account }) {
 	const [method, setMethod] = useState<PaymentMethod>("cash");
 	const [paying, setPaying] = useState(false);
 	const [savingMutuelle, setSavingMutuelle] = useState(false);
+	const medical = isMedicalRole(useCurrentUser().role);
 
 	const { appointment: visit } = account;
 	const name = `${visit.patient.firstName} ${visit.patient.lastName}`;
@@ -153,9 +156,17 @@ function PaymentTab({ account }: { account: Account }) {
 	const charged = account.chargeId !== null;
 	const due = Math.max(0, account.balance);
 	const payable = charged && due > 0;
+	// What the patient gives now: all of it by default, or a part (the rest stays owed,
+	// in Caisse en retard, to settle on a later visit). null: not typed yet.
+	const [amountText, setAmountText] = useState<string | null>(null);
+	const typed = amountText ?? toInput(due);
+	const amount = parseMad(typed);
+	const amountOk = amount !== null && amount > 0 && amount <= due;
+	const partial = amountOk && amount < due;
 
-	// The rest, in full: the acts stay as the doctor saved them.
+	// The amount given (all or part): the acts stay as the doctor saved them.
 	const markPaid = async () => {
+		if (!amountOk) return;
 		setPaying(true);
 		try {
 			const res = await api<Account>(`/appointments/${visit.id}/checkout`, {
@@ -167,12 +178,13 @@ function PaymentTab({ account }: { account: Account }) {
 						unitPrice,
 						quantity,
 					})),
-					payment: { amount: due, method },
+					payment: { amount, method },
 				}),
 			});
 			queryClient.setQueryData(["account", visit.id], res);
 			await Promise.all(PAYMENT_KEYS.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
-			toast.success(t("paidToast", { amount: mad(due), name }));
+			setAmountText(null);
+			toast.success(t("paidToast", { amount: mad(amount), name }));
 		} catch (err) {
 			toast.error(err instanceof Error ? err.message : t("payError"));
 		} finally {
@@ -244,12 +256,13 @@ function PaymentTab({ account }: { account: Account }) {
 				</section>
 			)}
 
-			{/* Until the visit is paid the desk can change it (Oui or Non, whoever set it); once paid, it's said as text. */}
+			{/* Until the visit is paid it can be changed, except a Oui for the desk (the doctor's); once paid, it's said as text. */}
 			{charged &&
 				(payable && !account.dayClosed ? (
 					<MutuelleChoice
 						id="visit-mutuelle"
 						value={account.mutuelle}
+						locked={!medical && account.mutuelle}
 						disabled={savingMutuelle}
 						onChange={(value) => value !== account.mutuelle && void setMutuelle(value)}
 					/>
@@ -329,11 +342,47 @@ function PaymentTab({ account }: { account: Account }) {
 							))}
 						</div>
 					</div>
+					<div className="grid gap-2">
+						<h3 className="text-sm font-medium">{t("amountReceived")}</h3>
+						<div className="flex flex-wrap items-center gap-2">
+							<div className="relative w-full">
+								<Input
+									inputMode="decimal"
+									value={typed}
+									aria-label={t("amountReceived")}
+									aria-invalid={!amountOk}
+									onChange={(e) => setAmountText(e.target.value)}
+									onFocus={(e) => e.currentTarget.select()}
+									className="h-11 pe-14 text-end text-base font-medium tabular-nums"
+								/>
+								<span className="text-muted-foreground pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-sm">
+									MAD
+								</span>
+							</div>
+							{partial && (
+								<Button type="button" variant="ghost" size="sm" onClick={() => setAmountText(null)}>
+									{t("payAll", { amount: mad(due) })}
+								</Button>
+							)}
+						</div>
+						{amount !== null && amount > due ? (
+							<p role="alert" className="text-destructive text-xs">{t("tooMuch", { amount: mad(due) })}</p>
+						) : !amountOk ? (
+							<p role="alert" className="text-destructive text-xs">{t("amountInvalid")}</p>
+						) : (
+							partial && (
+								<p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+									{t("restLater", { amount: mad(due - amount) })}
+								</p>
+							)
+						)}
+					</div>
 				</section>
 				{/* Always in reach at the foot of the sheet, however long the visit's details (the scroll area's padding is 5). */}
 				<div className="bg-popover sticky -bottom-5 z-10 -mx-5 -mb-5 mt-auto rounded-b-2xl border-t px-5 py-4">
-					<Button onClick={markPaid} disabled={paying} className="w-full">
-						{paying ? <IconSpinner className="animate-spin" /> : <IconCheckCircle />} {t("markPaid", { amount: mad(due) })}
+					<Button onClick={markPaid} disabled={paying || !amountOk} className="w-full">
+						{paying ? <IconSpinner className="animate-spin" /> : <IconCheckCircle />}{" "}
+						{partial ? t("markPartial", { amount: mad(amount) }) : t("markPaid", { amount: mad(due) })}
 					</Button>
 				</div>
 				</>
