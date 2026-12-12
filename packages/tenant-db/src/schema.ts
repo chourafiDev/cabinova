@@ -715,6 +715,8 @@ export const certificates = pgTable(
     endsOn: date('ends_on'),
     /** The text as printed: sanitized HTML from the editor. */
     body: text('body').notNull(),
+    /** Given to someone with the patient (a parent, a spouse…); null: the patient. */
+    companionName: text('companion_name'),
     cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
     cancelledBy: uuid('cancelled_by').references(() => users.id, {
       onDelete: 'set null',

@@ -358,7 +358,7 @@ export class ReportsService {
     });
   }
 
-  /** The patients seen in the period, by sex, age (at its end) and coverage. */
+  /** The patients seen in the period, by sex, age (at its end), coverage and source. */
   private async people(db: Pool, params: unknown[]) {
     const { rows } = await db.query<{
       sex: string;
@@ -381,6 +381,18 @@ export class ReportsService {
         counts.set(keyOf(r), (counts.get(keyOf(r)) ?? 0) + n(r.count));
       return counts;
     };
+    // Where they come from (the file's source): all seen, and those seen for the first time.
+    const sources = await db.query<{ source: string | null; seen: string; first: string }>(
+      `with ${SCOPE}
+       select p.source, count(*) as seen,
+              count(*) filter (where exists (
+                select 1 from a join f on f.id = a.id
+                 where f.first and a.patient_id = p.id)) as first
+         from patients p
+        where p.id in (select patient_id from a where status = 'completed')
+        group by 1`,
+      params,
+    );
     const sex = sum((r) => r.sex);
     const coverage = sum((r) => r.coverage);
     const age = sum((r) =>
@@ -402,6 +414,10 @@ export class ReportsService {
       ],
       coverage: [...coverage]
         .map(([key, count]) => ({ key, count }))
+        .sort((x, y) => y.count - x.count),
+      /** null: not filled in the file. */
+      source: sources.rows
+        .map((r) => ({ key: r.source, count: n(r.seen), newPatients: n(r.first) }))
         .sort((x, y) => y.count - x.count),
     };
   }

@@ -270,7 +270,13 @@
       "day": "Un jour",
       "period": "Période",
       "custom": "Rédiger « {name} » (texte à compléter)"
-    }
+    },
+    "for": "Pour",
+    "companion": "Un accompagnant",
+    "companionName": "Nom et prénom de l’accompagnant",
+    "companionHint": "Son nom remplace celui du patient dans le texte (pour un certificat de présence, il complète le blanc « accompagnant ») ; le certificat reste dans le dossier de {patient}.",
+    "companionNameMissing": "Saisissez le nom de l’accompagnant.",
+    "forCompanion": "Pour {name}"
   },
   "backToPatients": "Liste des patients",
   "payments": {

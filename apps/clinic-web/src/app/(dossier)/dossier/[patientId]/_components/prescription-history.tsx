@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useTranslations } from "next-intl";
 import { IconPill, IconPrinter } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -33,12 +35,14 @@ export function PrescriptionHistory({
 	}
 
 	return (
-		<section className="bg-card grid gap-4 rounded-xl border p-5" aria-label={title ?? t("title")}>
-			<h2 className="flex items-center gap-2 font-semibold">
-				<IconPill className="text-muted-foreground size-4" /> {title ?? t("title")}
-				<span className="text-muted-foreground text-sm font-normal">{written.length}</span>
-			</h2>
-			<ul className="grid gap-3">
+		<section className={FRAME} aria-label={title ?? t("title")}>
+			<header className={FRAME_HEADER}>
+				<h2 className="flex items-center gap-2 text-sm font-medium">
+					<IconPill className="text-muted-foreground size-4" /> {title ?? t("title")}
+					<span className="text-muted-foreground font-normal tabular-nums">{written.length}</span>
+				</h2>
+			</header>
+			<ul className={cn(SHEET, "grid gap-3 p-4")}>
 				{written.map((r) => (
 					<li key={r.id} className="rounded-lg border">
 						<div className="flex items-center gap-3 border-b px-3 py-2">

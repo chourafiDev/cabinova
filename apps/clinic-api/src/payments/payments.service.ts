@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { ClinicUser } from '../auth/auth.types.js';
-import { assertMedical, assertOwner } from '../auth/roles.js';
+import { assertMedical, assertOwner, isMedical } from '../auth/roles.js';
 import { addDays, today } from '../reports/period.js';
 import type { Space } from '../spaces/spaces.service.js';
 import type {
@@ -46,6 +46,13 @@ const PAYMENT_JOINS = `
  * cancellations and refunds, and the daily cash close. Everyone records
  * payments in their space; totals and history are the owner's.
  */
+/** The desk can't undo a Oui the doctor gave (it would drop the feuille de soins). */
+const mutuelleLocked = () =>
+  new ForbiddenException({
+    code: 'MUTUELLE_LOCKED',
+    message: 'La mutuelle a été indiquée par le médecin : seul un médecin peut la retirer.',
+  });
+
 @Injectable()
 export class PaymentsService {
   /** A visit's charge (or null), its acts and payments, and the balance. */
@@ -136,7 +143,21 @@ export class PaymentsService {
    * The visit goes to the patient's mutuelle, or not: only the answer
    * changes, paid or not. Its account, as after a checkout.
    */
-  async setMutuelle(db: Pool, spaceId: string, appointmentId: string, mutuelle: boolean) {
+  async setMutuelle(
+    db: Pool,
+    user: ClinicUser,
+    spaceId: string,
+    appointmentId: string,
+    mutuelle: boolean,
+  ) {
+    if (!mutuelle && !isMedical(user)) {
+      const { rows } = await db.query<{ mutuelle: boolean }>(
+        `select c.mutuelle from charges c join appointments a on a.id = c.appointment_id
+          where a.id = $1 and a.space_id = $2`,
+        [appointmentId, spaceId],
+      );
+      if (rows[0]?.mutuelle) throw mutuelleLocked();
+    }
     const { rowCount } = await db.query(
       `update charges c set mutuelle = $3, updated_at = now()
          from appointments a
@@ -223,7 +244,10 @@ export class PaymentsService {
          values ($1, $2, $3, $4, $5, $6, coalesce($8::boolean, false), $7)
          on conflict (appointment_id) do update
            set total = excluded.total, discount = excluded.discount,
-               mutuelle = coalesce($8::boolean, charges.mutuelle), updated_at = now()
+               -- A Oui stays for the desk: only a doctor takes it back.
+               mutuelle = case when charges.mutuelle and not $9::boolean then true
+                               else coalesce($8::boolean, charges.mutuelle) end,
+               updated_at = now()
          returning id`,
         [
           spaceId,
@@ -234,6 +258,7 @@ export class PaymentsService {
           discount,
           user.id,
           dto.mutuelle ?? null,
+          isMedical(user),
         ],
       );
       const chargeId = charge[0].id;
@@ -508,7 +533,7 @@ export class PaymentsService {
 
   /**
    * The desk's day in a space: today's visits and what each still owes,
-   * older unpaid visits, and whether the cash is closed. The day's figures
+   * older unpaid visits (and today's finished or partly paid ones), and whether the cash is closed. The day's figures
    * (`summary`) only with `withSummary`: the desk counts the cash blind.
    */
   async desk(db: Pool, spaceId: string, withSummary = false) {
@@ -518,7 +543,13 @@ export class PaymentsService {
                 json_build_object('id', pa.id, 'firstName', pa.first_name,
                   'lastName', pa.last_name, 'fileNumber', pa.file_number) as patient,
                 u.name as practitioner, c.id as "chargeId", c.total,
-                (select ${PAID} from payments where charge_id = c.id) as paid
+                (select ${PAID} from payments where charge_id = c.id) as paid,
+                -- Who took the money (each cashier once, first payment first).
+                (select string_agg(name, ', ' order by first_at) from (
+                   select rb.name, min(p.received_at) as first_at
+                     from payments p join users rb on rb.id = p.received_by
+                    where p.charge_id = c.id and p.cancelled_at is null
+                    group by rb.name) cashiers) as cashier
            from appointments a
            join patients pa on pa.id = a.patient_id
            join users u on u.id = a.practitioner_id
@@ -533,14 +564,19 @@ export class PaymentsService {
            select a.id, a.starts_at as "startsAt",
                   json_build_object('id', pa.id, 'firstName', pa.first_name,
                     'lastName', pa.last_name, 'fileNumber', pa.file_number) as patient,
-                  u.name as practitioner, c.total,
+                  u.name as practitioner, c.total, a.status,
                   (select ${PAID} from payments where charge_id = c.id) as paid
              from charges c
              join appointments a on a.id = c.appointment_id
              join patients pa on pa.id = c.patient_id
              join users u on u.id = c.practitioner_id
-            where c.space_id = $1 and (a.starts_at at time zone ${TZ})::date < ${TODAY}) v
-          where total > paid order by "startsAt" desc limit 100`,
+            where c.space_id = $1 and (a.starts_at at time zone ${TZ})::date <= ${TODAY}) v
+          -- Still owing: earlier days; today, once the visit is over (Patients vus:
+          -- the patient left without paying it all) or partly paid.
+          where total > paid
+            and (("startsAt" at time zone ${TZ})::date < ${TODAY}
+                 or status = 'completed' or paid > 0)
+          order by "startsAt" desc limit 500`,
         [spaceId],
       ),
       db.query(
@@ -739,6 +775,7 @@ export class PaymentsService {
       countedCash: number;
     }>(
       `select cc.id, to_char(cc.day, 'YYYY-MM-DD') as day, s.name as space,
+              cc.space_id as "spaceId",
               cc.expected, cc.counted_cash as "countedCash", cc.note,
               u.name as "closedBy", cc.closed_at as "closedAt"
          from cash_closes cc

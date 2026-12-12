@@ -1,5 +1,6 @@
 "use client";
 
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { IconPrinter, IconReceipt, IconWallet } from "@/components/icons";
@@ -37,19 +38,19 @@ export function PaymentHistory({ patientId }: { patientId: string }) {
 	}
 
 	return (
-		<section className="bg-card grid gap-4 rounded-xl border p-5" aria-label={t("title")}>
-			<header className="flex flex-wrap items-baseline justify-between gap-3">
-				<h2 className="flex items-center gap-2 font-semibold">
+		<section className={FRAME} aria-label={t("title")}>
+			<header className={FRAME_HEADER}>
+				<h2 className="flex items-center gap-2 text-sm font-medium">
 					<IconReceipt className="text-muted-foreground size-4" /> {t("title")}
 				</h2>
-				<p className="text-muted-foreground text-sm">
+				<p className="text-muted-foreground text-xs">
 					{account("dueTitle")}{" "}
 					<span className={cn("font-semibold tabular-nums", data.balance > 0 ? "text-amber-700" : "text-foreground")}>
 						{format.mad(data.balance)}
 					</span>
 				</p>
 			</header>
-			<ul className="grid gap-3">
+			<ul className={cn(SHEET, "grid gap-3 p-4")}>
 				{data.visits.map((v) => (
 					<li key={v.appointmentId} className="rounded-lg border">
 						<div className="flex items-start gap-3 p-3">

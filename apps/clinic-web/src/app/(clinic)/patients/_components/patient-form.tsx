@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, type FieldErrors, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
-import { DatePicker } from "@/components/date-picker";
+import { BirthDateInput } from "@/components/birth-date-input";
 import {
 	IconCall,
 	IconChevronDown,
@@ -17,6 +17,7 @@ import {
 	IconShieldCheck,
 	IconSpinner,
 	IconUsers,
+	IconWarning,
 } from "@/components/icons";
 import { useModifierLabel } from "@/components/keyboard-shortcuts";
 import { Badge } from "@/components/ui/badge";
@@ -41,9 +42,6 @@ import {
 } from "@/lib/patients";
 import { cn } from "@/lib/utils";
 import { SourceSelect } from "./source-select";
-
-/** "Today" for the birth date picker (outside render: React Compiler purity). */
-const today = () => new Date().toISOString().slice(0, 10);
 
 
 /** The optional groups, folded until needed. */
@@ -147,7 +145,7 @@ export function PatientForm({
 	const { errors, isDirty, isSubmitting } = form.formState;
 	const modifier = useModifierLabel();
 	const values = useWatch({ control: form.control }) as PatientInput;
-	const age = values.birthDate && !errors.birthDate ? ageOf(values.birthDate) : null;
+	const age = /^\d{4}-\d{2}-\d{2}$/.test(values.birthDate ?? "") && !errors.birthDate ? ageOf(values.birthDate) : null;
 	const [opened, setOpened] = useState<Record<Group, boolean>>(() => ({
 		address: hasValue(defaultValues, "address"),
 		coverage: hasValue(defaultValues, "coverage"),
@@ -313,13 +311,12 @@ export function PatientForm({
 								control={form.control}
 								name="birthDate"
 								render={({ field }) => (
-									<DatePicker
+									// Typed (JJ / MM / AAAA): far quicker than a calendar for a date decades ago.
+									<BirthDateInput
 										id="birthDate"
 										value={field.value ?? ""}
 										onChange={field.onChange}
-										max={today()}
-										years
-										clearable
+										onBlur={field.onBlur}
 										invalid={!!errors.birthDate}
 									/>
 								)}
@@ -502,33 +499,47 @@ function HomonymCard({
 			id="homonyms"
 			aria-live="polite"
 			className={cn(
-				"grid gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-amber-900",
-				error && "ring-destructive/40 ring-3",
+				// The brand plum; everything on it in white.
+				"bg-brand overflow-hidden rounded-xl text-white shadow-sm transition-shadow",
+				error && "ring-destructive ring-2 ring-offset-2",
 			)}
 		>
-			<div className="flex items-start gap-2.5">
-				<span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-100 text-amber-700">
-					<IconUsers className="size-4" />
+			<header className="flex items-start gap-3 px-4 py-3">
+				<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-md bg-white/15">
+					<IconUsers className="size-3.5" />
 				</span>
 				<div className="grid gap-0.5">
-					<p className="text-sm font-semibold">{t("title", { count: patients.length })}</p>
-					<p className="text-xs text-amber-800">{t("hint")}</p>
+					<p className="text-sm font-medium">{t("title", { count: patients.length })}</p>
+					<p className="text-xs text-white/80">{t("hint")}</p>
 				</div>
-			</div>
-			<ul className="grid gap-1.5">
+			</header>
+
+			<ul className="divide-y divide-white/15 border-y border-white/15">
 				{patients.map((p) => {
 					const age = ageOf(p.birthDate);
 					const archived = p.archivedAt !== null;
+					const usable = !editing && !(picking && archived);
 					return (
-						<li key={p.id} className="bg-background text-foreground flex items-center gap-3 rounded-lg border px-3 py-2">
+						<li key={p.id} className="flex items-center gap-3 px-4 py-2.5">
+							<span
+								aria-hidden
+								className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-[11px] font-semibold"
+							>
+								{(p.lastName[0] ?? "").toUpperCase()}
+								{(p.firstName[0] ?? "").toUpperCase()}
+							</span>
 							<div className="min-w-0 flex-1">
-								<p className="flex items-center gap-2 truncate text-sm font-medium">
+								<p className="flex items-center gap-2 text-sm font-medium">
 									<span className="truncate">
 										{p.lastName.toUpperCase()} {p.firstName}
 									</span>
-									{archived && <Badge variant="secondary">{t("archived")}</Badge>}
+									{archived && (
+										<Badge variant="secondary" className="h-4 border-0 bg-white/20 px-1.5 text-[10px] font-normal text-white">
+											{t("archived")}
+										</Badge>
+									)}
 								</p>
-								<p className="text-muted-foreground truncate text-xs tabular-nums">
+								<p className="truncate text-xs text-white/80 tabular-nums">
 									{[
 										formatFileNumber(p.fileNumber),
 										common(`sex.${p.sex}`),
@@ -540,11 +551,12 @@ function HomonymCard({
 										.join(" · ")}
 								</p>
 							</div>
-							{!editing && !(picking && archived) && (
+							{usable && (
 								<Button
 									type="button"
 									size="sm"
-									variant="outline"
+									variant="ghost"
+									className="shrink-0 text-white hover:bg-white/15 hover:text-white"
 									disabled={opening !== null}
 									onClick={() => onUse(p.id)}
 								>
@@ -557,13 +569,22 @@ function HomonymCard({
 					);
 				})}
 			</ul>
-			<label className="flex items-start gap-2 text-sm">
-				<Checkbox checked={confirmed} onCheckedChange={(v) => onConfirm(v === true)} className="mt-0.5 bg-background" />
+
+			<label className="flex cursor-pointer items-center gap-2.5 px-4 py-3 text-sm text-white/85 transition-colors has-data-checked:text-white">
+				<Checkbox
+					checked={confirmed}
+					onCheckedChange={(v) => onConfirm(v === true)}
+					className="border-white/70 bg-transparent data-checked:border-white data-checked:bg-white data-checked:text-brand"
+				/>
 				<span>{editing ? t("confirmEdit") : t("confirm")}</span>
 			</label>
 			{error && (
-				<p role="alert" className="text-destructive text-xs font-medium">
-					{t("required")}
+				<p
+					role="alert"
+					className="text-destructive animate-in fade-in slide-in-from-top-1 mx-4 mb-3 flex items-start gap-2 rounded-lg bg-white px-3 py-2 text-sm font-medium shadow-sm"
+				>
+					<IconWarning className="mt-0.5 size-4 shrink-0" />
+					{editing ? t("requiredEdit") : picking ? t("requiredPick") : t("required")}
 				</p>
 			)}
 		</section>

@@ -1,0 +1,20 @@
+# Until the landing page is released: one static page on <base> and
+# www.<base>, kept out of search engines. Console and cabinets are unchanged.
+server {
+    listen ${LISTEN};
+    server_name ${BASE_DOMAIN} www.${BASE_DOMAIN};
+    include /etc/nginx/cabinova/common.conf;
+    add_header X-Robots-Tag "noindex, nofollow" always;
+
+    location = /robots.txt {
+        default_type text/plain;
+        return 200 "User-agent: *\nDisallow: /\n";
+    }
+
+    location / {
+        root /usr/share/nginx/coming-soon;
+        try_files /index.html =404;
+        add_header X-Robots-Tag "noindex, nofollow" always;
+        add_header Cache-Control "no-store" always;
+    }
+}

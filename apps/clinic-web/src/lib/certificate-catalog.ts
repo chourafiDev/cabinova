@@ -144,7 +144,7 @@ export const CATALOG: CatalogEntry[] = [
 		keywords: "presence accompagnant accompagnement parent justificatif absence",
 		body:
 			title("Certificat de présence") +
-			"<p>Je soussigné(e), {docteur}, certifie que …… a accompagné {patient} en consultation ce jour, le {date}.</p>" +
+			"<p>Je soussigné(e), {docteur}, certifie que {accompagnant} a accompagné {patient} en consultation ce jour, le {date}.</p>" +
 			SIGN_OFF,
 	},
 	{

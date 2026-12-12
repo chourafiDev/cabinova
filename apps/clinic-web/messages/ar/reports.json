@@ -41,7 +41,10 @@
     "women": "نساء",
     "men": "رجال",
     "age": "العمر",
-    "coverage": "التغطية"
+    "coverage": "التغطية",
+    "source": "مصادر المرضى",
+    "noSource": "غير مُدخل",
+    "sourceNew": "{count, plural, one {جديد واحد} other {# جدد}}"
   },
   "ages": {
     "0-14": "0–14 سنة",

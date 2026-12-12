@@ -20,6 +20,8 @@ export type Certificate = {
 	practitioner: string | null;
 	cancelledAt: string | null;
 	cancelledBy: string | null;
+	/** Given to someone with the patient; null: the patient. */
+	companion: { name: string } | null;
 };
 
 /** GET /certificates/:id/print */
@@ -36,7 +38,7 @@ export const certificatesKey = (patientId: string) => ["certificates", patientId
 export const MODELS_KEY = ["certificate-models"];
 
 /** Blanks a model may hold, filled in when it is used. */
-export const BLANKS = ["patient", "age", "cin", "date", "du", "au", "jours", "docteur"] as const;
+export const BLANKS = ["patient", "accompagnant", "age", "cin", "date", "du", "au", "jours", "docteur"] as const;
 export type Blank = (typeof BLANKS)[number];
 
 /**
@@ -73,13 +75,24 @@ export function patientLine(p: { firstName: string; lastName: string; sex: Sex; 
 /** Fills a model's blanks; a blank with nothing to put in stays as typed. */
 export function fillBlanks(
 	html: string,
-	values: { patient: Parameters<typeof patientLine>[0] & { cin: string | null }; doctor: string; kind: CertificateKind; startsOn: string; endsOn: string },
+	values: {
+		patient: Parameters<typeof patientLine>[0] & { cin: string | null };
+		doctor: string;
+		kind: CertificateKind;
+		startsOn: string;
+		endsOn: string;
+		/** For someone with the patient: their name. */
+		companion?: string | null;
+	},
 ) {
-	const { patient, kind, startsOn, endsOn } = values;
+	const { patient, kind, startsOn, endsOn, companion } = values;
+	// A model with {accompagnant} names both (présence); any other is about the companion alone.
+	const forCompanion = !!companion && !html.includes("{accompagnant}");
 	const filled: Record<Blank, string | null> = {
-		patient: patientLine(patient),
-		age: patient.birthDate ? `${differenceInYears(new Date(), parseISO(patient.birthDate))} ans` : null,
-		cin: patient.cin,
+		patient: forCompanion ? companion! : patientLine(patient),
+		accompagnant: companion || "……",
+		age: forCompanion ? "……" : patient.birthDate ? `${differenceInYears(new Date(), parseISO(patient.birthDate))} ans` : null,
+		cin: forCompanion ? "……" : patient.cin,
 		date: day(moroccoDay()),
 		du: startsOn ? day(startsOn) : null,
 		au: kind === "period" && endsOn ? day(endsOn) : startsOn ? day(startsOn) : null,

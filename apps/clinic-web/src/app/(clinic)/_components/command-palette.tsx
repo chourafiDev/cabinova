@@ -20,6 +20,8 @@ import {
 	IconUsers,
 } from "@/components/icons";
 import { Kbd, SHORTCUTS_HELP_EVENT, useModifierLabel } from "@/components/keyboard-shortcuts";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
 	Command,
 	CommandDialog,
@@ -38,6 +40,7 @@ import type { ClinicSession } from "@/lib/session";
 import { spaceLabel, switchSpace } from "@/lib/spaces";
 import { allNavItems, visibleNavItems } from "./nav";
 import { TOUR_REPLAY_HREF } from "./tour/product-tour";
+import { DOCK_SOLID } from "./dock-style";
 
 type Action = { id: string; label: string; icon: AppIcon; keywords?: string; run: () => void };
 
@@ -53,7 +56,16 @@ const fold = (text: string) =>
  * (name, phone, CIN or file number, from 2 characters), jump to a page or
  * run an action — theme, product tour, shortcuts, support, sign out.
  */
-export function CommandPalette({ spaces, role }: { spaces: ClinicSession["spaces"]; role: string }) {
+export function CommandPalette({
+	spaces,
+	role,
+	variant = "bar",
+}: {
+	spaces: ClinicSession["spaces"];
+	role: string;
+	/** "bar": the search field of the header; "icon": a floating button like Inbox and Accueil (the dossier, which has no app header). */
+	variant?: "bar" | "icon";
+}) {
 	const router = useRouter();
 	const pathname = usePathname();
 	const { setTheme } = useTheme();
@@ -138,18 +150,30 @@ export function CommandPalette({ spaces, role }: { spaces: ClinicSession["spaces
 
 	return (
 		<>
-			<button
-				type="button"
-				onClick={() => setOpen(true)}
-				className="text-muted-foreground hover:text-foreground bg-muted/70 hover:bg-muted flex h-10 items-center gap-2.5 rounded-[14px] px-3 text-sm ring-1 ring-black/[0.03] transition-colors ring-inset sm:w-72 dark:ring-white/[0.04]"
-				aria-label={t("open")}
-			>
-				<IconSearch className="size-4 shrink-0" />
-				<span className="hidden flex-1 text-start sm:inline">{t("trigger")}</span>
-				<kbd className="bg-background text-muted-foreground ring-border pointer-events-none hidden h-5 items-center gap-0.5 rounded-md px-1.5 font-sans text-[10px] font-medium shadow-xs ring-1 sm:inline-flex">
-					{modifier} K
-				</kbd>
-			</button>
+			{variant === "icon" ? (
+				<Button
+					onClick={() => setOpen(true)}
+					className={cn(DOCK_SOLID, "bg-gray hover:bg-gray/90 px-4 [&_svg:not([class*='size-'])]:size-5")}
+					aria-label={t("open")}
+					title={`${t("trigger")} (${modifier} K)`}
+				>
+					<IconSearch />
+					<span>{t("label")}</span>
+				</Button>
+			) : (
+				<button
+					type="button"
+					onClick={() => setOpen(true)}
+					className="text-muted-foreground hover:text-foreground bg-muted/60 hover:bg-muted flex h-8 shrink-0 items-center gap-2 rounded-lg border px-2.5 text-sm transition-colors sm:w-48 xl:w-48"
+					aria-label={t("open")}
+				>
+					<IconSearch className="size-4 shrink-0" />
+					<span className="hidden flex-1 truncate text-start sm:inline">{t("trigger")}</span>
+					<kbd className="bg-background text-muted-foreground ring-border pointer-events-none hidden h-5 items-center gap-0.5 rounded-md px-1.5 font-sans text-[10px] font-medium shadow-xs ring-1 sm:inline-flex">
+						{modifier} K
+					</kbd>
+				</button>
+			)}
 
 			<CommandDialog
 				open={open}
@@ -162,7 +186,8 @@ export function CommandPalette({ spaces, role }: { spaces: ClinicSession["spaces
 				}}
 				title={t("title")}
 				description={t("description")}
-				className="sm:max-w-lg"
+				// Near the top (like a search, not a dialog): the list grows downwards without moving the field.
+				className="top-10 translate-y-0 sm:max-w-lg"
 			>
 				<Command shouldFilter={false}>
 					<CommandInput

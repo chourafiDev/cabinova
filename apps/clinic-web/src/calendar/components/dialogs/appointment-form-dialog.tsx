@@ -52,7 +52,10 @@ import { ApiError, api } from "@/lib/api-client";
 import { APPOINTMENTS_KEY, DURATIONS } from "@/lib/appointments";
 import type { Act } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
+import { EMPTY_PATIENT } from "@/lib/patients";
 import { cn } from "@/lib/utils";
+import { PatientForm } from "@/app/(clinic)/patients/_components/patient-form";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const schemaOf = (
 	t: (
@@ -178,6 +181,18 @@ export function AppointmentFormDialog({
 	});
 	/** The practitioner is already booked then: the message, until the user decides. */
 	const [overlap, setOverlap] = useState<string | null>(null);
+	// A new appointment for a patient without a file yet: create it first, as Patient sans rendez-vous does.
+	const canCreatePatient = !event && !patientLocked;
+	const [tab, setTab] = useState<"existing" | "new">("existing");
+	const walkIn = useTranslations("agenda.walkIn");
+	const patientTabs = canCreatePatient && (
+		<Tabs value={tab} onValueChange={(v) => setTab(v as "existing" | "new")}>
+			<TabsList className="w-full">
+				<TabsTrigger value="existing">{walkIn("existing")}</TabsTrigger>
+				<TabsTrigger value="new">{walkIn("new")}</TabsTrigger>
+			</TabsList>
+		</Tabs>
+	);
 	const { errors, isSubmitting } = form.formState;
 	const durations = [
 		...new Set([...DURATIONS, form.getValues("duration")]),
@@ -266,6 +281,41 @@ export function AppointmentFormDialog({
 		return save(values, false);
 	});
 
+	// The new file, in the same window; the appointment's fields keep what was typed.
+	if (tab === "new") {
+		return (
+			<Dialog open={open} onOpenChange={setOpen}>
+				<DialogContent className="flex max-h-[92svh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
+					<DialogHeader className="border-b p-5">
+						<DialogTitle>{t("newTitle")}</DialogTitle>
+						<DialogDescription>{t("newPatientHint")}</DialogDescription>
+					</DialogHeader>
+					<div className="border-b px-5 py-3">{patientTabs}</div>
+					<PatientForm
+						defaultValues={EMPTY_PATIENT}
+						submitLabel={walkIn("createAndContinue")}
+						autoFocus={false}
+						onCancel={() => setTab("existing")}
+						onSaved={(created) => {
+							// Back to the appointment, the new file already chosen.
+							form.setValue(
+								"patient",
+								{
+									id: created.id,
+									firstName: created.firstName,
+									lastName: created.lastName,
+									fileNumber: created.fileNumber,
+								},
+								{ shouldValidate: true },
+							);
+							setTab("existing");
+						}}
+					/>
+				</DialogContent>
+			</Dialog>
+		);
+	}
+
 	return (
 		<Dialog open={open} onOpenChange={setOpen}>
 			<DialogContent
@@ -295,6 +345,7 @@ export function AppointmentFormDialog({
 						</DialogHeader>
 
 						<FieldGroup className="gap-4">
+							{patientTabs}
 							{patientLocked ? (
 								<NoShowNote count={patient?.noShows} />
 							) : (
@@ -316,6 +367,18 @@ export function AppointmentFormDialog({
 										<NoShowNote
 											count={(field.value as PickedPatient | null)?.noShows}
 										/>
+										{canCreatePatient && !field.value && (
+											<p className="text-muted-foreground text-xs">
+												{walkIn("notFound")}{" "}
+												<button
+													type="button"
+													className="text-primary font-medium hover:underline"
+													onClick={() => setTab("new")}
+												>
+													{walkIn("createFile")}
+												</button>
+											</p>
+										)}
 									</Field>
 								)}
 							/>

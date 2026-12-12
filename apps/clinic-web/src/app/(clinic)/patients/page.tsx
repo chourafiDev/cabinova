@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { EmptyValue } from "@/components/empty-value";
 import { IconChevronLeft, IconChevronRight, IconPlus, IconUsers } from "@/components/icons";
 import { NoShowBadge } from "@/components/no-show-badge";
 import { Suspense } from "react";
@@ -171,8 +172,8 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 												{[common(`sex.${p.sex}`), age !== null && common("age", { age }), p.city].filter(Boolean).join(" · ")}
 											</p>
 										</TableCell>
-										<TableCell data-col="phone" className="hidden tabular-nums md:table-cell">{formatPhone(p.phone) || "—"}</TableCell>
-										<TableCell data-col="cin" className="hidden font-mono text-xs lg:table-cell">{p.cin ?? "—"}</TableCell>
+										<TableCell data-col="phone" className="hidden tabular-nums md:table-cell">{formatPhone(p.phone) || <EmptyValue />}</TableCell>
+										<TableCell data-col="cin" className="hidden font-mono text-xs lg:table-cell">{p.cin ?? <EmptyValue className="font-sans" />}</TableCell>
 										<TableCell data-col="coverage" className="hidden lg:table-cell">{common(`coverage.${p.coverage}`)}</TableCell>
 										<TableCell data-col="created" className="text-muted-foreground hidden xl:table-cell">
 											{format.date(p.createdAt, { month: "short" })}

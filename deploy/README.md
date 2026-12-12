@@ -5,7 +5,7 @@ through Session Manager (no SSH). The server is in `../infra` (Terraform).
 
 | Address | App |
 |---|---|
-| `<BASE_DOMAIN>`, `www.` | landing |
+| `<BASE_DOMAIN>`, `www.` | landing, or a "bientôt disponible" page until the repository variable `LANDING_PUBLIC` is `true` (`nginx/coming-soon/`) |
 | `console.<BASE_DOMAIN>` | Super Admin (admin-web, `/api` → admin-api) |
 | `<cabinet>.<BASE_DOMAIN>` | clinic app (clinic-web, `/api` → clinic-api) |
 

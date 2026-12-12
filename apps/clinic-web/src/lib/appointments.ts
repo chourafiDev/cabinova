@@ -1,3 +1,4 @@
+import type { Coverage } from "@/lib/patients";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   addDays,
@@ -76,6 +77,10 @@ export type Appointment = {
 		phone: string | null;
 		birthDate: string | null;
 		sex: "male" | "female";
+		/** How they came to the cabinet: a built-in key or the cabinet's own name (sourceLabel). */
+		source: string | null;
+		/** Health coverage scheme (common.coverage labels); "none" without one. */
+		coverage: Coverage;
 		/** Missed appointments ("Absent"); flagged from NO_SHOW_RISK. */
 		noShows: number;
 	};

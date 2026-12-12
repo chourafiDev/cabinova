@@ -1,5 +1,6 @@
 "use client";
 
+import { EmptyValue } from "@/components/empty-value";
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import {
@@ -623,7 +624,7 @@ function TestDetail({ series }: { series: Series }) {
 											dir="ltr"
 										>
 											{diff === null
-												? "—"
+												? <EmptyValue kind="firstValue" />
 												: diff === 0
 													? "="
 													: `${diff > 0 ? "+" : "−"}${fr(Math.abs(diff))}`}

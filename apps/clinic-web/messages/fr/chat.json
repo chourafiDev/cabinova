@@ -87,6 +87,10 @@
   "dock": {
     "label": "Outils",
     "quick": "Accueil",
-    "quickHint": "Message rapide à l’accueil"
+    "quickHint": "Message rapide à l’accueil",
+    "open": "Messagerie et accueil",
+    "close": "Fermer",
+    "unread": "{count, plural, one {# message non lu} other {# messages non lus}}",
+    "inbox": "Inbox"
   }
 }

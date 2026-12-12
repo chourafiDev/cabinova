@@ -41,7 +41,10 @@
     "women": "Femmes",
     "men": "Hommes",
     "age": "Âge",
-    "coverage": "Couverture"
+    "coverage": "Couverture",
+    "source": "Sources des patients",
+    "noSource": "Non renseignée",
+    "sourceNew": "{count, plural, one {# nouveau} other {# nouveaux}}"
   },
   "ages": {
     "0-14": "0–14 ans",

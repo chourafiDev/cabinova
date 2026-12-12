@@ -24,17 +24,22 @@ cabinets() {
 }
 
 names() {
+  # Assigned first: a catalog that can't be read stops here (set -e)
+  # instead of giving a list without the cabinets.
+  subs=$(cabinets)
   echo "$BASE_DOMAIN www.$BASE_DOMAIN console.$BASE_DOMAIN"
-  for s in $(cabinets); do echo "$s.$BASE_DOMAIN"; done
+  for s in $subs; do echo "$s.$BASE_DOMAIN"; done
 }
 
+# $1: the names, read once (saved as they were certified, not read again).
 issue() {
+  list=$1
   set --
-  for n in $(names); do set -- "$@" -d "$n"; done
+  for n in $list; do set -- "$@" -d "$n"; done
   docker compose run --rm certbot certonly --webroot -w /var/www/acme \
     --cert-name cabinova --expand --non-interactive --agree-tos --no-eff-email \
     ${EMAIL:+--email "$EMAIL"} "$@"
-  names > .cert-names
+  echo "$list" > .cert-names
   # A new certificate: Nginx switches from HTTP to HTTPS on restart.
   docker compose up -d --force-recreate nginx
 }
@@ -46,11 +51,13 @@ case "${1:-}" in
     ;;
   sync)
     [ -f .cert-names ] || exit 0 # no certificate yet: see the first form
-    if [ "$(names)" != "$(cat .cert-names)" ]; then issue; fi
+    current=$(names)
+    if [ "$current" != "$(cat .cert-names)" ]; then issue "$current"; fi
     ;;
   *@*)
     EMAIL=$1
-    issue
+    current=$(names)
+    issue "$current"
     ;;
   *)
     echo "usage: $0 you@example.com | sync | renew" >&2

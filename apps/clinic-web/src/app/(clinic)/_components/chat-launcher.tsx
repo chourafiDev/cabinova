@@ -17,8 +17,8 @@ import { Thread } from "../messages/_components/thread";
 import { DOCK_SOLID } from "./dock-style";
 
 /**
- * The chat from any page: the dock's button, with the unread count,
- * opening the conversations in a panel above it. Not on the Messages page.
+ * The chat from any page: one of the floating buttons (bottom right), with the
+ * unread count, opening the conversations in a panel beside it. Not on the Messages page.
  */
 export function ChatLauncher() {
 	const t = useTranslations("chat");
@@ -59,15 +59,12 @@ export function ChatLauncher() {
 			<Popover open={open} onOpenChange={setOpen}>
 				<PopoverTrigger asChild>
 					<Button
-						size="icon"
 						aria-label={count ? `${t("title")} · ${t("unreadMessages", { count })}` : t("title")}
 						title={t("title")}
-						className={cn(
-							DOCK_SOLID,
-							"text-primary-foreground relative size-10 [&_svg:not([class*='size-'])]:size-5",
-						)}
+						className={cn(DOCK_SOLID, "text-primary-foreground relative px-4 [&_svg:not([class*='size-'])]:size-5")}
 					>
 						<IconChat />
+						<span>{t("dock.inbox")}</span>
 						{count > 0 && (
 							<span
 								aria-hidden
@@ -79,9 +76,9 @@ export function ChatLauncher() {
 					</Button>
 				</PopoverTrigger>
 				<PopoverContent
-					side="top"
-					align="center"
-					sideOffset={14}
+					side="left"
+					align="end"
+					sideOffset={12}
 					className="flex h-[min(600px,calc(100svh-7rem))] w-[min(400px,calc(100vw-2rem))] flex-col overflow-hidden p-0"
 				>
 					{current ? (

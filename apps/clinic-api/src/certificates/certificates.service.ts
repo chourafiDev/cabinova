@@ -18,7 +18,9 @@ const CERTIFICATE = `
   to_char(c.ends_on, 'YYYY-MM-DD') as "endsOn", c.body,
   c.appointment_id as "appointmentId", c.created_at as "createdAt",
   c.practitioner_id as "practitionerId", u.name as practitioner,
-  c.cancelled_at as "cancelledAt", cu.name as "cancelledBy"`;
+  c.cancelled_at as "cancelledAt", cu.name as "cancelledBy",
+  case when c.companion_name is null then null
+    else json_build_object('name', c.companion_name) end as companion`;
 const FROM = `certificates c
   join patients p on p.id = c.patient_id
   left join users u on u.id = c.practitioner_id
@@ -89,9 +91,18 @@ export class CertificatesService {
     }
     const { rows } = await db.query<{ id: string }>(
       `insert into certificates
-         (patient_id, appointment_id, practitioner_id, kind, starts_on, ends_on, body)
-       values ($1, $2, $3, $4, $5, $6, $7) returning id`,
-      [dto.patientId, dto.appointmentId ?? null, userId, dto.kind, dto.startsOn, endsOn, body],
+         (patient_id, appointment_id, practitioner_id, kind, starts_on, ends_on, body, companion_name)
+       values ($1, $2, $3, $4, $5, $6, $7, $8) returning id`,
+      [
+        dto.patientId,
+        dto.appointmentId ?? null,
+        userId,
+        dto.kind,
+        dto.startsOn,
+        endsOn,
+        body,
+        dto.companionName || null,
+      ],
     );
     return this.get(db, spaceId, rows[0].id);
   }

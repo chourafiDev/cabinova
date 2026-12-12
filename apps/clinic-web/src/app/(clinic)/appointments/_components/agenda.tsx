@@ -81,6 +81,8 @@ export function Agenda({
 	const events = useMemo(() => {
 		const acts = new Set(acte.map((a) => a.toLowerCase()));
 		return (data ?? [])
+			// Walk-ins (Patient sans rendez-vous) live in the waiting room and Patients vus, not on the calendar.
+			.filter((a) => !a.walkIn)
 			.filter((a) => statut.length === 0 || statut.includes(a.status))
 			.filter((a) => acts.size === 0 || (!!a.reason && acts.has(a.reason.toLowerCase())))
 			.map(toEvent);

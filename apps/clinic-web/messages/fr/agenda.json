@@ -51,6 +51,7 @@
     "saveError": "Enregistrement impossible",
     "editTitle": "Modifier le rendez-vous",
     "newTitle": "Nouveau rendez-vous",
+    "newPatientHint": "Créez le dossier du patient : il est choisi pour le rendez-vous, sans perdre la date ni l’heure.",
     "slotHint": "Le créneau doit être libre pour le praticien choisi.",
     "noPractitioner": "Aucun praticien : attribuez le rôle « Médecin » à un membre de l’équipe.",
     "patient": "Patient",
@@ -102,6 +103,10 @@
     "arrived": "Arrivé(e) à",
     "wait": "Attente",
     "practitioner": "Médecin",
+    "source": "Source",
+    "noSource": "Non renseignée",
+    "coverage": "Couverture",
+    "noCoverage": "Aucune",
     "reason": "Acte",
     "actions": "Actions",
     "justNow": "À l’instant",
@@ -121,7 +126,9 @@
     "backToast": "{patient} est de retour en salle d’attente",
     "undo": "Annuler",
     "resume": "Reprendre la consultation",
-    "since": "depuis {duration}"
+    "since": "depuis {duration}",
+    "late": "En retard",
+    "lateBy": "Arrivé(e) {minutes} min après l’heure du rendez-vous"
   },
   "walkIn": {
     "title": "Patient sans rendez-vous",
@@ -143,14 +150,20 @@
   },
   "seen": {
     "count": "{count, plural, =0 {Aucun patient vu aujourd’hui} one {# patient vu aujourd’hui} other {# patients vus aujourd’hui}}",
+    "today": "Aujourd’hui",
+    "countOn": "{count, plural, =0 {Aucun patient vu ce jour-là} one {# patient vu ce jour-là} other {# patients vus ce jour-là}}",
+    "emptyOn": "Aucun patient vu le {date}",
     "empty": "Aucun patient vu pour le moment",
     "emptyHint": "Quand le médecin termine une consultation, le patient apparaît ici pour être encaissé.",
     "finishedAt": "Fin",
     "patient": "Patient",
     "practitioner": "Médecin",
+    "source": "Source",
+    "noSource": "Non renseignée",
     "reason": "Acte",
     "duration": "Durée",
     "payment": "Règlement",
+    "rest": "Reste",
     "mutuelle": "Mutuelle",
     "mutuelleYes": "Oui",
     "mutuelleNo": "Non",
@@ -196,8 +209,22 @@
       "mutuelleYes": "Mutuelle : oui",
       "mutuelleNo": "Mutuelle : non",
       "mutuelleSaved": "Mutuelle enregistrée",
-      "mutuelleError": "Enregistrement impossible"
-    }
+      "mutuelleError": "Enregistrement impossible",
+      "amountReceived": "Montant reçu",
+      "payAll": "Tout encaisser ({amount})",
+      "markPartial": "Encaisser {amount}",
+      "restLater": "Paiement partiel : il restera {amount} à régler plus tard (dans Encaissements › Caisse en retard).",
+      "tooMuch": "Le patient ne doit que {amount}.",
+      "amountInvalid": "Saisissez un montant."
+    },
+    "totals": {
+      "billed": "Total facturé",
+      "collected": "Total réglé",
+      "rest": "Total restant"
+    },
+    "paidAmount": "Réglé · {amount}",
+    "partialAmount": "Partiel · {amount}",
+    "unpaid": "Non réglé"
   },
   "statusFilter": {
     "label": "Filtrer par statut",

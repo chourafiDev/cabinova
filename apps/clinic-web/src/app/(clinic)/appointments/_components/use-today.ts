@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { addDays, startOfDay } from "date-fns";
+import { addDays, parseISO, startOfDay } from "date-fns";
 import { api } from "@/lib/api-client";
 import { type Appointment, APPOINTMENTS_KEY } from "@/lib/appointments";
 
@@ -8,22 +8,23 @@ import { type Appointment, APPOINTMENTS_KEY } from "@/lib/appointments";
  * refreshed often: other desks check patients in too. Under the agenda's
  * key, so a status change shows on both.
  */
-export function useToday() {
-	const from = startOfDay(new Date());
+export function useToday(day?: string) {
+	// A past day ("YYYY-MM-DD", Patients vus) doesn't change: no polling.
+	const from = startOfDay(day ? parseISO(day) : new Date());
 	const to = addDays(from, 1);
 	const range = { from: from.toISOString(), to: to.toISOString() };
 	return useQuery({
 		queryKey: [...APPOINTMENTS_KEY, range.from, range.to, "with-cancelled"],
 		queryFn: () => api<Appointment[]>(`/appointments?${new URLSearchParams({ ...range, includeCancelled: "true" })}`),
-		refetchInterval: 30_000,
+		refetchInterval: day ? false : 30_000,
 	});
 }
 
 const byArrival = (a: Appointment, b: Appointment) => (a.arrivedAt ?? "").localeCompare(b.arrivedAt ?? "");
 
 /** The waiting room today: who waits (arrival order), who is with a doctor, who was seen, who left unseen. */
-export function useWaiting() {
-	const query = useToday();
+export function useWaiting(day?: string) {
+	const query = useToday(day);
 	const today = query.data ?? [];
 	return {
 		...query,

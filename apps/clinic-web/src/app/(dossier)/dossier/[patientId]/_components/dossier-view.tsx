@@ -1,5 +1,6 @@
 "use client";
 
+import { FRAME } from "@/components/panel";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -331,7 +332,7 @@ export function DossierView({
 						{visitId ? (
 							withVisit(
 								appointment && (
-									<div className="bg-card rounded-xl border p-5">
+									<div className={FRAME}>
 										<CheckoutPanel appointmentId={appointment.id} />
 									</div>
 								),

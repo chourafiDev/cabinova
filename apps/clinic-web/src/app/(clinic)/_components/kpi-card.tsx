@@ -15,6 +15,14 @@ import { cn } from "@/lib/utils";
 
 export type KpiAction = { label: string; href: string };
 
+/** Icon tile colours: a tint of a chart colour (globals.css --chart-*), the icon in that colour. */
+const TONES = {
+	1: "bg-[color-mix(in_oklab,var(--chart-1)_14%,transparent)] text-[var(--chart-1)]",
+	2: "bg-[color-mix(in_oklab,var(--chart-2)_12%,transparent)] text-[var(--chart-2)]",
+	3: "bg-[color-mix(in_oklab,var(--chart-3)_16%,transparent)] text-[var(--chart-3)]",
+	4: "bg-[color-mix(in_oklab,var(--destructive)_12%,transparent)] text-destructive",
+} as const;
+
 /**
  * Change vs. the previous period, e.g. 12 → "+12 %", -3 (pts) → "-3 pts".
  * null = nothing to compare with. `invert` when a rise is bad (losses, delays).
@@ -54,8 +62,12 @@ export function KpiCard({
 	period,
 	hint,
 	actions = [],
+	tone,
+	compact,
 }: {
 	icon: AppIcon;
+	/** Palette colour of the icon tile; neutral when absent. */
+	tone?: keyof typeof TONES;
 	title: string;
 	value: React.ReactNode;
 	/** Colour of the value, e.g. "text-red-700" for a worrying figure. */
@@ -71,14 +83,28 @@ export function KpiCard({
 	/** What the number means (shown in the ⋮ menu). */
 	hint?: string;
 	actions?: KpiAction[];
+	/** Many cards in one row: a smaller title and value. */
+	compact?: boolean;
 }) {
 	return (
-		<div className="bg-card rounded-xl border p-1.5">
-			<div className="flex items-center gap-2.5 py-1.5 ps-2 pe-0.5">
-				<span className="bg-muted text-foreground flex size-7 shrink-0 items-center justify-center rounded-md">
+		// A column: the grey panel fills the card when a neighbour in the row is taller.
+		<div className="bg-card flex flex-col rounded-xl border p-1.5">
+			<div className={cn("flex items-center py-1.5 ps-2 pe-0.5", compact ? "gap-2" : "gap-2.5")}>
+				<span
+					className={cn(
+						"flex shrink-0 items-center justify-center rounded-md",
+						compact ? "size-6" : "size-7",
+						tone ? TONES[tone] : "bg-muted text-foreground",
+					)}
+				>
 					<Icon className="size-3.5" />
 				</span>
-				<h3 className="min-w-0 flex-1 truncate text-sm font-semibold tracking-wide uppercase">{title}</h3>
+				<h3
+					className={cn("min-w-0 flex-1 truncate font-semibold tracking-wide uppercase", compact ? "text-[11px] tracking-normal" : "text-sm")}
+					title={title}
+				>
+					{title}
+				</h3>
 				{(hint || actions.length > 0) && (
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
@@ -103,17 +129,18 @@ export function KpiCard({
 					</DropdownMenu>
 				)}
 			</div>
-			<div className="bg-muted/70 rounded-lg px-3.5 pt-3 pb-3">
+			<div className="bg-muted/70 flex flex-1 flex-col justify-between rounded-lg px-3.5 pt-3 pb-3">
 				<p
 					className={cn(
-						"flex items-baseline gap-1.5 text-[28px] leading-tight font-medium tracking-tight tabular-nums",
+						"flex items-baseline gap-1.5 leading-tight font-medium tracking-tight tabular-nums",
+						compact ? "text-2xl" : "text-[28px]",
 						valueClassName,
 					)}
 				>
 					{value}
 					{suffix && <span className="text-muted-foreground text-sm font-normal">{suffix}</span>}
 				</p>
-				<div className="mt-3 flex items-center justify-between gap-2 text-[11px]">
+				<div className="mt-3 flex min-h-4 items-center justify-between gap-2 text-[11px]">
 					{change === undefined ? <span /> : <Change value={change} unit={changeUnit} invert={invert} />}
 					<span className="text-muted-foreground truncate">{period}</span>
 				</div>

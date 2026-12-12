@@ -127,6 +127,8 @@ export type Desk = {
 		status: string;
 		patient: DeskPatient;
 		practitioner: string;
+		/** Who took the payment(s); null while nothing is paid. */
+		cashier: string | null;
 		chargeId: string | null;
 		total: number | null;
 		paid: number;
@@ -182,6 +184,7 @@ export type CashClose = {
 	id: string;
 	day: string;
 	space: string;
+	spaceId: string;
 	expected: Record<PaymentMethod, number>;
 	countedCash: number;
 	difference: number;

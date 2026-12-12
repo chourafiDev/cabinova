@@ -70,9 +70,13 @@ services:
     image: nginx:1.28-alpine
     environment:
       BASE_DOMAIN: ${BASE_DOMAIN}
+      LANDING_PUBLIC: ${LANDING_PUBLIC:-false}
     ports: ["80:80", "443:443"]
     volumes:
       - ./nginx/sites.conf.template:/etc/nginx/cabinova/sites.conf.template:ro
+      - ./nginx/landing.conf.template:/etc/nginx/cabinova/landing.conf.template:ro
+      - ./nginx/coming-soon.conf.template:/etc/nginx/cabinova/coming-soon.conf.template:ro
+      - ./nginx/coming-soon:/usr/share/nginx/coming-soon:ro
       - ./nginx/http.conf.template:/etc/nginx/cabinova/http.conf.template:ro
       - ./nginx/https.conf.template:/etc/nginx/cabinova/https.conf.template:ro
       - ./nginx/common.conf:/etc/nginx/cabinova/common.conf:ro

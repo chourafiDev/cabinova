@@ -1,5 +1,6 @@
 "use client";
 
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQueryClient } from "@tanstack/react-query";
 import { intervalToDuration, parseISO } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -240,13 +241,13 @@ export function Card({
 	children: React.ReactNode;
 }) {
 	return (
-		<section className="bg-card grid grid-cols-1 gap-3 rounded-xl border p-4">
-			<header className="flex items-center gap-2">
+		<section className={FRAME}>
+			<header className={cn(FRAME_HEADER, "justify-start gap-2")}>
 				<Icon className="text-muted-foreground size-4" />
-				<h2 className="text-sm font-semibold">{title}</h2>
+				<h2 className="text-sm font-medium">{title}</h2>
 				<span className="ms-auto">{aside}</span>
 			</header>
-			{children}
+			<div className={cn(SHEET, "grid grid-cols-1 gap-3 p-4")}>{children}</div>
 		</section>
 	);
 }
