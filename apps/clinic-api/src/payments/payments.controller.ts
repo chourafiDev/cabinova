@@ -63,16 +63,20 @@ export class PaymentsController {
     return this.payments.checkout(db, user, space.id, id, dto);
   }
 
-  /** Mutuelle Oui / Non on a charged visit, even once paid (the feuille de soins comes later). */
+  /**
+   * Mutuelle Oui / Non on a charged visit, even once paid (the feuille de
+   * soins comes later). A Oui is the doctor's to take back.
+   */
   @Activity('payment.mutuelle', 'appointment')
   @Put('appointments/:id/mutuelle')
   setMutuelle(
     @Clinic() { db }: ClinicContext,
+    @CurrentUser() user: ClinicUser,
     @CurrentSpace() space: Space,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: MutuelleDto,
   ) {
-    return this.payments.setMutuelle(db, space.id, id, dto.mutuelle);
+    return this.payments.setMutuelle(db, user, space.id, id, dto.mutuelle);
   }
 
   @Get('patients/:id/account')

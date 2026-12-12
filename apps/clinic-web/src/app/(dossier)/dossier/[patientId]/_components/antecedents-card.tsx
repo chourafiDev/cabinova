@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -103,12 +105,12 @@ export function PatientNoteCard({ patient, field }: { patient: PatientFile; fiel
 
 	const Icon = note.icon;
 	return (
-		<section className="bg-card rounded-xl border">
-			<header className="flex items-center gap-2 px-4 pt-4 pb-3">
-				<span className="bg-primary/10 text-primary flex size-7 items-center justify-center rounded-lg">
-					<Icon className="size-4" />
+		<section className={FRAME}>
+			<header className={cn(FRAME_HEADER, "justify-start gap-2")}>
+				<span className="bg-primary/10 text-primary flex size-6 items-center justify-center rounded-md">
+					<Icon className="size-3.5" />
 				</span>
-				<h2 className="text-sm font-semibold">{t(note.title)}</h2>
+				<h2 className="text-sm font-medium">{t(note.title)}</h2>
 				<span className="ms-auto flex items-center gap-2">
 					<SaveStatus state={state} />
 					{note.phrases && (
@@ -121,7 +123,7 @@ export function PatientNoteCard({ patient, field }: { patient: PatientFile; fiel
 					)}
 				</span>
 			</header>
-			<div className="grid gap-1.5 px-4 pb-4">
+			<div className={cn(SHEET, "grid gap-1.5 p-4")}>
 				<RichTextEditor
 					id={`patient-${field}`}
 					value={value}

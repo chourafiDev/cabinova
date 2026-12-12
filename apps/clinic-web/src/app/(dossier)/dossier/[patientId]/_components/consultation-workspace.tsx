@@ -1,5 +1,7 @@
 "use client";
 
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
+import { EmptyValue } from "@/components/empty-value";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -326,15 +328,15 @@ function Section({
 	children: React.ReactNode;
 }) {
 	return (
-		<section className="bg-card rounded-xl border">
-			<header className="flex items-center gap-2 px-4 pt-4 pb-3">
-				<span className="bg-primary/10 text-primary flex size-7 items-center justify-center rounded-lg">
-					<Icon className="size-4" />
+		<section className={FRAME}>
+			<header className={cn(FRAME_HEADER, "justify-start gap-2")}>
+				<span className="bg-primary/10 text-primary flex size-6 items-center justify-center rounded-md">
+					<Icon className="size-3.5" />
 				</span>
-				<h2 className="text-sm font-semibold">{title}</h2>
+				<h2 className="text-sm font-medium">{title}</h2>
 				<span className="ms-auto">{aside}</span>
 			</header>
-			<div className="px-4 pb-4">{children}</div>
+			<div className={cn(SHEET, "p-4")}>{children}</div>
 		</section>
 	);
 }
@@ -437,7 +439,7 @@ function Vitals({
 							bmi === null && "text-muted-foreground",
 						)}
 					>
-						<span className="font-semibold tabular-nums">{bmi ?? "—"}</span>
+						<span className="font-semibold tabular-nums">{bmi ?? <EmptyValue kind="notComputed" />}</span>
 						{bmi !== null && (
 							<span
 								className={cn(

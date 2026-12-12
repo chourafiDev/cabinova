@@ -1,5 +1,6 @@
 "use client";
 
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { moroccoDay } from "@cabinova/morocco-time";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -58,20 +59,22 @@ export function BilanTab({ patientId, appointmentId }: { patientId: string; appo
 	return (
 		// grid-cols-1 (minmax(0,1fr)): a wide results table scrolls inside its box instead of widening the tab.
 		<div className="grid grid-cols-1 gap-4">
-			<section className="bg-card grid grid-cols-1 gap-3 rounded-xl border p-4">
-				<header className="flex items-center gap-2">
-					<span className="bg-primary/10 text-primary flex size-7 items-center justify-center rounded-lg">
-						<IconLab className="size-4" />
+			<section className={FRAME}>
+				<header className={cn(FRAME_HEADER, "justify-start gap-2")}>
+					<span className="bg-primary/10 text-primary flex size-6 items-center justify-center rounded-md">
+						<IconLab className="size-3.5" />
 					</span>
-					<h2 className="text-sm font-semibold">{t("add")}</h2>
+					<h2 className="text-sm font-medium">{t("add")}</h2>
 				</header>
-				<AddResult patientId={patientId} appointmentId={appointmentId} />
+				<div className={cn(SHEET, "grid grid-cols-1 p-4")}>
+					<AddResult patientId={patientId} appointmentId={appointmentId} />
+				</div>
 			</section>
 
-			<section className="bg-card grid grid-cols-1 gap-3 rounded-xl border p-4" aria-label={t("title")}>
-				<Tabs value={view} onValueChange={(v) => setView(v as View)} className="min-w-0 gap-3">
-				<div className="flex items-center justify-between gap-3">
-					<h2 className="flex items-center gap-2 text-sm font-semibold">
+			<section className={cn(FRAME, "grid grid-cols-1")} aria-label={t("title")}>
+				<Tabs value={view} onValueChange={(v) => setView(v as View)} className="min-w-0 gap-1">
+				<div className={FRAME_HEADER}>
+					<h2 className="flex items-center gap-2 text-sm font-medium">
 						{t("title")}
 						{!!results.data?.length && (
 							<span className="text-muted-foreground font-normal tabular-nums">{results.data.length}</span>
@@ -89,9 +92,9 @@ export function BilanTab({ patientId, appointmentId }: { patientId: string; appo
 				{results.isPending ? (
 					<Skeleton className="h-32 rounded-lg" />
 				) : results.isError ? (
-					<p className="text-destructive text-sm">{t("loadError")}</p>
+					<p className={cn(SHEET, "text-destructive p-4 text-sm")}>{t("loadError")}</p>
 				) : results.data.length === 0 ? (
-					<p className="text-muted-foreground py-6 text-center text-sm">{t("empty")}</p>
+					<p className={cn(SHEET, "text-muted-foreground py-8 text-center text-sm")}>{t("empty")}</p>
 				) : (
 					<>
 						<TabsContent value="table">

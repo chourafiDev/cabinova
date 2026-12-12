@@ -1,19 +1,9 @@
-# The three sites, by host. /api/* goes straight to the API (prefix removed),
+# Console and the cabinets, by host. /api/* goes straight to the API (prefix removed),
 # the rest to the Next.js app. ${LISTEN} is "80" before the certificate,
 # "443 ssl" after.
 
-# Landing page: <base> and www.<base>.
-server {
-    listen ${LISTEN};
-    server_name ${BASE_DOMAIN} www.${BASE_DOMAIN};
-    include /etc/nginx/cabinova/common.conf;
-
-    location / {
-        include /etc/nginx/cabinova/proxy.conf;
-        set $web landing:3000;
-        proxy_pass http://$web;
-    }
-}
+# <base> and www.<base>: landing.conf.template or, until it's released,
+# coming-soon.conf.template (select-config.sh picks one).
 
 # Super Admin: console.<base>.
 server {

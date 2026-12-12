@@ -1,9 +1,9 @@
 import { moroccoDay } from "@cabinova/morocco-time";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { IconChart } from "@/components/icons";
+import { IconCalendarRemove, IconChart, IconStethoscope, IconUserAdd, IconUsers, IconWallet } from "@/components/icons";
 import { pageTitle } from "@/i18n/titles";
-import { COVERAGE_LABELS, type Coverage } from "@/lib/patients";
+import { COVERAGE_LABELS, type Coverage, sourceLabel } from "@/lib/patients";
 import { getFormat } from "@/lib/get-format";
 import {
 	DEFAULT_PRESET,
@@ -23,7 +23,7 @@ import { ReportsShell } from "./_components/reports-shell";
 import { ReportsTabs } from "./_components/reports-tabs";
 import { RevenueChart, RevenueTable } from "./_components/revenue-chart";
 import { SeriesChart, SeriesTable } from "./_components/series-chart";
-import { StatCard } from "./_components/stat-card";
+import { KpiCard } from "../_components/kpi-card";
 import { cn } from "@/lib/utils";
 
 export const generateMetadata = () => pageTitle("reports");
@@ -72,6 +72,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 	const common = await getTranslations("common");
 	const methods = await getTranslations("payments.methods");
 	const format = await getFormat();
+	// Under every card: the period its figure covers.
+	const periodText = format.period(report.period.from, report.period.to);
 	const { mad, rate: formatRate } = format;
 	const weekdays = format.weekdays("short");
 	const days = (count: number) => m("overview.days", { count });
@@ -204,7 +206,8 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 							/>
 						}
 					/>
-					<div className="grid items-start gap-4 lg:grid-cols-3">
+					{/* Four equal panels: who the patients are, and where they come from. */}
+					<div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
 						<Panel title={m("patients.sex")}>
 							<Bars
 								rows={[
@@ -229,6 +232,24 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 									label: c.key in COVERAGE_LABELS ? common(`coverage.${c.key as Coverage}`) : c.key,
 									value: c.count,
 								}))}
+								total={seenTotal}
+							/>
+						</Panel>
+						{/* Where the patients come from: all seen, and how many were new; "Non renseignée" last. */}
+						<Panel title={m("patients.source")}>
+							<Bars
+								rows={[...patients.source]
+									.sort((x, y) => Number(x.key === null) - Number(y.key === null))
+									.map((s) => ({
+										key: s.key ?? "none",
+										label: s.key ? (
+											sourceLabel(s.key, common)
+										) : (
+											<span className="text-muted-foreground italic">{m("patients.noSource")}</span>
+										),
+										value: s.count,
+										detail: s.newPatients > 0 ? m("patients.sourceNew", { count: s.newPatients }) : undefined,
+									}))}
 								total={seenTotal}
 							/>
 						</Panel>
@@ -319,45 +340,60 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 			</header>
 
 			<ReportsShell filters={<ReportsFilters preset={preset} report={report} userId={user.id} />}>
-				<div className="flex flex-wrap gap-3">
+				<div className={cn("grid gap-3 sm:grid-cols-2", revenue ? "xl:grid-cols-5" : "xl:grid-cols-4")}>
 					{revenue && (
-						<StatCard
-							label={m("cards.received")}
+						<KpiCard
+							compact
+							tone={1}
+							icon={IconWallet}
+							title={m("cards.received")}
 							value={mad(revenue.totals.net)}
 							change={revenue.change}
+							period={periodText}
 							hint={m("cards.receivedHint")}
-							trend={revenue.series.map((d) => d.net)}
 						/>
 					)}
-					<StatCard
-						label={m("cards.consultations")}
+					<KpiCard
+						compact
+						tone={2}
+						icon={IconStethoscope}
+						title={m("cards.consultations")}
 						value={t.completed}
 						change={activity.change.completed}
+						period={periodText}
 						hint={m("cards.consultationsHint")}
-						trend={series.map((d) => d.completed)}
 					/>
-					<StatCard
-						label={m("cards.seen")}
+					<KpiCard
+						compact
+						tone={3}
+						icon={IconUsers}
+						title={m("cards.seen")}
 						value={t.patients}
 						change={activity.change.patients}
+						period={periodText}
 						hint={m("cards.seenHint")}
-						trend={series.map((d) => d.newPatients + d.returningPatients)}
 					/>
-					<StatCard
-						label={m("cards.newPatients")}
+					<KpiCard
+						compact
+						tone={1}
+						icon={IconUserAdd}
+						title={m("cards.newPatients")}
 						value={t.newPatients}
 						change={activity.change.newPatients}
+						period={periodText}
 						hint={m("cards.newPatientsHint")}
-						trend={series.map((d) => d.newPatients)}
 					/>
-					<StatCard
-						label={m("cards.noShowRate")}
+					<KpiCard
+						compact
+						tone={4}
+						icon={IconCalendarRemove}
+						title={m("cards.noShowRate")}
 						value={formatRate(t.noShowRate)}
 						change={points(t.noShowRate, activity.previous.noShowRate)}
-						unit="pts"
+						changeUnit="pts"
 						invert
+						period={periodText}
 						hint={m("cards.noShowHint")}
-						trend={series.map((d) => (d.completed + d.noShow ? (d.noShow / (d.completed + d.noShow)) * 100 : 0))}
 					/>
 				</div>
 

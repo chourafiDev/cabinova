@@ -18,7 +18,7 @@ import {
 import { directionOf } from "@/i18n/config";
 import type { ClinicSession } from "@/lib/session";
 import { ChatBadge } from "./chat-badge";
-import { HelpCard } from "./help-card";
+import { HelpLink } from "./help-link";
 import { SpaceSwitcher } from "./space-switcher";
 import { findNavItem, navGroups, visibleNavItems } from "./nav";
 
@@ -94,7 +94,7 @@ export function AppSidebar({
 			</SidebarContent>
 
 			<SidebarFooter>
-				<HelpCard />
+				<HelpLink />
 			</SidebarFooter>
 		</Sidebar>
 	);

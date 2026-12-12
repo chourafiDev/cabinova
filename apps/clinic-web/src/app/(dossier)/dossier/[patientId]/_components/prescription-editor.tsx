@@ -1,5 +1,7 @@
 "use client";
 
+import { cn } from "@/lib/utils";
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
@@ -311,12 +313,12 @@ export function PrescriptionEditor({
 	const linesChanged = draft.body !== null && basis !== null && basis !== composed(draft);
 
 	return (
-		<section className="bg-card rounded-xl border">
-			<header className="flex flex-wrap items-center gap-2 px-4 pt-4 pb-3">
-				<span className="bg-primary/10 text-primary flex size-7 items-center justify-center rounded-lg">
-					<IconPill className="size-4" />
+		<section className={FRAME}>
+			<header className={cn(FRAME_HEADER, "justify-start gap-2")}>
+				<span className="bg-primary/10 text-primary flex size-6 items-center justify-center rounded-md">
+					<IconPill className="size-3.5" />
 				</span>
-				<h2 className="text-sm font-semibold">{t("title")}</h2>
+				<h2 className="text-sm font-medium">{t("title")}</h2>
 				<div className="ms-auto flex flex-wrap items-center gap-2">
 					{previous && (
 						<Button type="button" variant="outline" size="sm" onClick={() => void renew()}>
@@ -329,7 +331,7 @@ export function PrescriptionEditor({
 				</div>
 			</header>
 
-			<div className="grid gap-4 px-4 pb-4">
+			<div className={cn(SHEET, "grid gap-4 p-4")}>
 				{/* The one form: Enregistrer adds the medicine below and clears it for the next. */}
 				<div className="bg-muted/30 grid gap-2 rounded-lg border p-3">
 					<MedicationInput

@@ -85,6 +85,8 @@ jobs:
         env:
           INSTANCE_ID: ${{ vars.AWS_INSTANCE_ID }}
           BASE_DOMAIN: ${{ vars.BASE_DOMAIN }}
+          # "true" once the landing page is finished; until then a "coming soon" page.
+          LANDING_PUBLIC: ${{ vars.LANDING_PUBLIC }}
           GHCR_USER: ${{ github.actor }}
           # Only lives as long as this job: the server logs out after pulling.
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}

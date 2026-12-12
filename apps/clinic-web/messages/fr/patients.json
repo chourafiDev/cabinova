@@ -180,13 +180,15 @@
     "create": "Créer le dossier",
     "homonym": {
       "title": "{count, plural, one {Un patient porte déjà ce nom} other {# patients portent déjà ce nom}}",
-      "hint": "Vérifiez qu’il ne s’agit pas de la même personne avant de créer un nouveau dossier.",
-      "open": "Ouvrir sa fiche",
-      "pick": "Choisir ce patient",
+      "hint": "Vérifiez qu’il ne s’agit pas de la même personne.",
+      "open": "Ouvrir",
+      "pick": "Choisir",
       "archived": "Archivé",
-      "confirm": "C’est une autre personne (homonyme) : créer un nouveau dossier",
+      "confirm": "C’est une autre personne, créer un nouveau dossier",
       "confirmEdit": "C’est une autre personne (homonyme)",
-      "required": "Ouvrez sa fiche, ou confirmez qu’il s’agit d’une autre personne."
+      "required": "Ouvrez sa fiche, ou cochez « C’est une autre personne » pour créer le dossier.",
+      "requiredPick": "Choisissez l’un de ces patients, ou cochez « C’est une autre personne » pour créer le dossier.",
+      "requiredEdit": "Cochez « C’est une autre personne » pour enregistrer ce nom."
     }
   },
   "errors": {

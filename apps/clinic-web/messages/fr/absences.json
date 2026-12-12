@@ -57,5 +57,9 @@
     "saved": "Absence enregistrée",
     "saveError": "Enregistrement impossible."
   },
-  "closed": "Fermé"
+  "closed": "Fermé",
+  "list": {
+    "upcoming": "Absences à venir",
+    "past": "Absences passées"
+  }
 }

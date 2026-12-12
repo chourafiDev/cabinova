@@ -13,6 +13,7 @@ export function WaitingRoom({ appointments }: { appointments: NonNullable<Dashbo
 		.filter((a) => a.status === "arrived")
 		.sort((a, b) => (a.arrivedAt ?? "").localeCompare(b.arrivedAt ?? ""));
 	const t = useTranslations("dashboard.waitingRoom");
+	const empty = useTranslations("common.empty");
 	const format = useFormat();
 
 	return (
@@ -55,7 +56,7 @@ export function WaitingRoom({ appointments }: { appointments: NonNullable<Dashbo
 											<NoShowBadge count={a.patient.noShows} />
 										</p>
 										<p className="truncate text-xs text-muted-foreground">
-											{t("arrivedAt", { time: a.arrivedAt ? format.clock(a.arrivedAt) : "—" })} ·{" "}
+											{t("arrivedAt", { time: a.arrivedAt ? format.clock(a.arrivedAt) : empty("notRecorded") })} ·{" "}
 											{a.walkIn ? t("walkIn") : t("appointmentAt", { time: format.clock(a.startsAt) })}
 										</p>
 									</div>

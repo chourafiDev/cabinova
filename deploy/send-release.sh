@@ -8,6 +8,7 @@ repo=${GITHUB_REPOSITORY,,}
 files=$(tar -C deploy -czf - docker-compose.yml nginx certificate.sh release.sh | base64 -w0)
 
 params=$(jq -n --arg files "$files" --arg domain "$BASE_DOMAIN" --arg repo "$repo" \
+  --arg landing "${LANDING_PUBLIC:-false}" \
   --arg tag "$RELEASE_SHA" --arg user "$GHCR_USER" --arg token "$GHCR_TOKEN" '{
   executionTimeout: ["1200"],
   commands: [
@@ -15,7 +16,7 @@ params=$(jq -n --arg files "$files" --arg domain "$BASE_DOMAIN" --arg repo "$rep
     "mkdir -p /opt/cabinova && cd /opt/cabinova",
     "echo \($files | @sh) | base64 -d | tar -xzf -",
     "chmod +x certificate.sh release.sh nginx/select-config.sh",
-    "printf \"BASE_DOMAIN=%s\\nIMAGE_PREFIX=ghcr.io/%s\\nTAG=%s\\n\" \($domain | @sh) \($repo | @sh) \($tag | @sh) > .env",
+    "printf \"BASE_DOMAIN=%s\\nIMAGE_PREFIX=ghcr.io/%s\\nTAG=%s\\nLANDING_PUBLIC=%s\\n\" \($domain | @sh) \($repo | @sh) \($tag | @sh) \($landing | @sh) > .env",
     "echo \($token | @sh) | docker login ghcr.io -u \($user | @sh) --password-stdin",
     "bash release.sh"
   ]
