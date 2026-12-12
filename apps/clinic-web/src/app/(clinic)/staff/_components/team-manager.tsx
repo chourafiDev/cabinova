@@ -55,6 +55,8 @@ import { cn } from "@/lib/utils";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { LinkDialog } from "./link-dialog";
 import { MemberDialog } from "./member-dialog";
+import { PermissionsDialog } from "./permissions-dialog";
+import { useCurrentUser } from "@/components/current-user";
 
 const STATUS_BADGE: Record<MemberStatus, string> = {
 	active: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
@@ -68,6 +70,7 @@ type Confirm = { kind: "deactivate" | "delete" | "reset2fa"; member: Member };
 /** Équipe: the owner's view of the staff, with the offer's seats. */
 export function TeamManager({ team, plan }: { team: Team; plan: string | null }) {
 	const [editing, setEditing] = useState<Member | "new" | null>(null);
+	const [permissionsOf, setPermissionsOf] = useState<Member | null>(null);
 	const [link, setLink] = useState<{ member: Member; link: MemberLink } | null>(null);
 	const [confirm, setConfirm] = useState<Confirm | null>(null);
 	const t = useTranslations("team");
@@ -80,6 +83,7 @@ export function TeamManager({ team, plan }: { team: Team; plan: string | null })
 	const rowProps = {
 		spaces: team.spaces,
 		onEdit: (m: Member) => setEditing(m),
+		onPermissions: setPermissionsOf,
 		onLink: (member: Member, l: MemberLink) => setLink({ member, link: l }),
 		onConfirm: setConfirm,
 	};
@@ -152,6 +156,7 @@ export function TeamManager({ team, plan }: { team: Team; plan: string | null })
 				onOpenChange={(o) => !o && setEditing(null)}
 				onInvited={(member, l) => setLink({ member, link: l })}
 			/>
+			<PermissionsDialog member={permissionsOf} onOpenChange={(o) => !o && setPermissionsOf(null)} />
 			<LinkDialog value={link} onOpenChange={(o) => !o && setLink(null)} />
 			<ConfirmDialog value={confirm} onOpenChange={(o) => !o && setConfirm(null)} />
 		</div>
@@ -251,12 +256,14 @@ function MemberRow({
 	member: m,
 	spaces,
 	onEdit,
+	onPermissions,
 	onLink,
 	onConfirm,
 }: {
 	member: Member;
 	spaces: Team["spaces"];
 	onEdit: (m: Member) => void;
+	onPermissions: (m: Member) => void;
 	onLink: (m: Member, link: MemberLink) => void;
 	onConfirm: (c: Confirm) => void;
 }) {
@@ -266,6 +273,9 @@ function MemberRow({
 	const common = useTranslations("common");
 	const format = useFormat();
 	const owner = m.role === "owner";
+	// No menu on the owner's account, nor on your own unless you are the owner (the API refuses too).
+	const viewer = useCurrentUser();
+	const locked = owner || (viewer.role !== "owner" && m.id === viewer.id);
 	// Invited people get the invitation again; members a password link.
 	const joined = m.status === "active";
 	const memberSpaces = spaces.filter((s) => m.spaceIds.includes(s.id));
@@ -313,6 +323,11 @@ function MemberRow({
 					<Badge variant="outline" className="font-normal">
 						{common(`roles.${m.role}`)}
 					</Badge>
+					{m.customPermissions?.length > 0 && (
+						<Badge variant="outline" className="bg-brand/10 text-brand border-transparent font-normal">
+							{t("customPermissions", { count: m.customPermissions.length })}
+						</Badge>
+					)}
 					{m.twoFactor && (
 						<Badge variant="outline" className="gap-1 border-transparent bg-emerald-50 font-normal text-emerald-700">
 							<IconShieldCheck className="size-3" /> 2FA
@@ -357,7 +372,7 @@ function MemberRow({
 				</p>
 			</div>
 
-			{!owner &&
+			{!locked &&
 				(m.status === "disabled" ? (
 					<Button variant="outline" size="sm" disabled={pending} onClick={reactivate}>
 						{pending ? <IconSpinner className="animate-spin" /> : <IconUserCheck />} {t("row.reactivate")}
@@ -372,6 +387,9 @@ function MemberRow({
 						<DropdownMenuContent align="end" className="min-w-72">
 							<DropdownMenuItem onSelect={() => onEdit(m)}>
 								<IconEdit /> {t("row.edit")}
+							</DropdownMenuItem>
+							<DropdownMenuItem onSelect={() => onPermissions(m)}>
+								<IconShieldCheck /> {t("row.permissions")}
 							</DropdownMenuItem>
 							<DropdownMenuItem onSelect={issueLink}>
 								{joined ? (

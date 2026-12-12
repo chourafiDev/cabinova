@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { ClinicUser } from '../auth/auth.types.js';
-import { assertOwner } from '../auth/roles.js';
+import { assertCan } from '../auth/roles.js';
 import {
   type OpeningHours,
   parseOpeningHours,
@@ -88,7 +88,7 @@ export class SpacesService {
 
   /** Owner only: a new space (branch); the owner switches to it. */
   async create(db: Pool, user: ClinicUser, dto: SpaceFields) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     const { rows } = await db.query<{ id: string }>(
       `insert into spaces (name, city, address, phone) values ($1, $2, $3, $4) returning id`,
       [dto.name, dto.city ?? null, dto.address ?? null, dto.phone ?? null],
@@ -101,7 +101,7 @@ export class SpacesService {
    * with what each holds.
    */
   async manage(db: Pool, user: ClinicUser) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     const { rows } = await db.query<
       Space & {
         active: boolean;
@@ -124,7 +124,7 @@ export class SpacesService {
   }
 
   async update(db: Pool, user: ClinicUser, id: string, dto: SpaceFields) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     const { rowCount } = await db.query(
       `update spaces set name = $2, city = $3, address = $4, phone = $5,
               updated_at = now() where id = $1`,
@@ -140,7 +140,7 @@ export class SpacesService {
     id: string,
     openingHours: unknown,
   ) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     const { rowCount } = await db.query(
       `update spaces set opening_hours = $2, updated_at = now() where id = $1`,
       [id, JSON.stringify(parseOpeningHours(openingHours))],
@@ -154,7 +154,7 @@ export class SpacesService {
    * it land in their next space). A cabinet always keeps one open space.
    */
   async setActive(db: Pool, user: ClinicUser, id: string, active: boolean) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     const client = await db.connect();
     try {
       await client.query('begin');

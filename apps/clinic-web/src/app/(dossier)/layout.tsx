@@ -16,10 +16,10 @@ export default async function DossierLayout({ children }: { children: React.Reac
 	if (session.user.twoFactorSetupRequired) redirect("/securite");
 
 	return (
-		<CurrentUserProvider user={{ id: session.user.id, name: session.user.name, role: session.user.role }}>
+		<CurrentUserProvider user={{ id: session.user.id, name: session.user.name, role: session.user.role, permissions: session.user.permissions }}>
 			{/* Bottom padding: room for the floating buttons. */}
 			<div className="bg-muted/30 min-h-svh pb-20">{children}</div>
-			<Dock spaces={session.spaces} role={session.user.role} withSearch />
+			<Dock spaces={session.spaces} withSearch />
 		</CurrentUserProvider>
 	);
 }

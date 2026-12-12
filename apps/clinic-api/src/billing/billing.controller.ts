@@ -9,6 +9,7 @@ import {
   Post,
   Req,
 } from '@nestjs/common';
+import { can } from '../auth/roles.js';
 import type { Request } from 'express';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators.js';
@@ -51,11 +52,11 @@ type Row = {
 };
 
 const assertOwner = (user: ClinicUser) => {
-  if (user.role !== 'owner') {
+  if (!can(user, 'billing')) {
     throw new ForbiddenException({
       code: 'OWNER_ONLY',
       key: 'OWNER_ONLY_BILLING',
-      message: 'Seul le médecin responsable gère l’abonnement.',
+      message: 'Le médecin responsable ne vous a pas donné accès à l’abonnement.',
     });
   }
 };

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import type { Practitioner } from "@/lib/appointments";
-import { isMedicalRole, patientHref } from "@/lib/patients";
+import { patientHref } from "@/lib/patients";
 import { apiGet } from "@/lib/server-api";
 import { getClinicState } from "@/lib/session";
 import { type AgendaSettings, DEFAULT_OPENING_HOURS } from "@/lib/settings";
 import { DossierView } from "./_components/dossier-view";
+import { can } from "@/lib/permissions";
 
 export async function generateMetadata(): Promise<Metadata> {
 	const t = await getTranslations("dossier");
@@ -26,7 +27,7 @@ export default async function DossierPage({
 	searchParams: Promise<{ visit?: string }>;
 }) {
 	const [{ patientId }, { visit }, state] = await Promise.all([params, searchParams, getClinicState()]);
-	if (state.status !== "signed-in" || !isMedicalRole(state.session.user.role)) redirect(patientHref(patientId));
+	if (state.status !== "signed-in" || !can(state.session.user, "medical")) redirect(patientHref(patientId));
 	// What the "Rendez-vous" dialog needs, as on the agenda page.
 	const [practitioners, agenda] = await Promise.all([
 		apiGet<Practitioner[]>("/appointments/practitioners"),

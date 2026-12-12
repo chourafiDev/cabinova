@@ -14,7 +14,7 @@ import {
 import { Activity } from '../activity/activity.decorator.js';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators.js';
-import { assertMedical, isMedical } from '../auth/roles.js';
+import { assertCan, assertMedical, isMedical } from '../auth/roles.js';
 import { CurrentSpace, SpaceGuard } from '../spaces/space.guard.js';
 import type { Space } from '../spaces/spaces.service.js';
 import { Clinic } from '../tenancy/decorators.js';
@@ -81,17 +81,20 @@ export class PatientsController {
     @CurrentUser() user: ClinicUser,
     @Body() dto: PatientDto,
   ) {
+    assertCan(user, 'patients');
     return this.patients.create(db, space.id, dto, user.id);
   }
 
   @Activity('patient.update', 'patient')
   @Put(':id')
   update(
+    @CurrentUser() user: ClinicUser,
     @Clinic() { db }: ClinicContext,
     @CurrentSpace() space: Space,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: PatientDto,
   ) {
+    assertCan(user, 'patients');
     return this.patients.update(db, space.id, id, dto);
   }
 
@@ -100,10 +103,12 @@ export class PatientsController {
   @Post(':id/archive')
   @HttpCode(200)
   archive(
+    @CurrentUser() user: ClinicUser,
     @Clinic() { db }: ClinicContext,
     @CurrentSpace() space: Space,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
+    assertCan(user, 'patients');
     return this.patients.setArchived(db, space.id, id, true);
   }
 
@@ -111,10 +116,12 @@ export class PatientsController {
   @Post(':id/restore')
   @HttpCode(200)
   restore(
+    @CurrentUser() user: ClinicUser,
     @Clinic() { db }: ClinicContext,
     @CurrentSpace() space: Space,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
+    assertCan(user, 'patients');
     return this.patients.setArchived(db, space.id, id, false);
   }
 

@@ -21,19 +21,18 @@ import { ChatBadge } from "./chat-badge";
 import { HelpLink } from "./help-link";
 import { SpaceSwitcher } from "./space-switcher";
 import { findNavItem, navGroups, visibleNavItems } from "./nav";
+import { useCurrentUser } from "@/components/current-user";
 
 export function AppSidebar({
 	cabinet,
 	spaces,
 	subscription,
-	role,
 }: {
 	cabinet: ClinicSession["cabinet"];
 	spaces: ClinicSession["spaces"];
 	subscription: ClinicSession["subscription"];
-	role: string;
 }) {
-	const isOwner = role === "owner";
+	const user = useCurrentUser();
 	const pathname = usePathname();
 	const active = findNavItem(pathname, useSearchParams());
 	const t = useTranslations("nav");
@@ -42,7 +41,7 @@ export function AppSidebar({
 		<Sidebar collapsible="icon" variant="inset" side={directionOf(useLocale()) === "rtl" ? "right" : "left"}>
 			<SidebarHeader>
 				{spaces ? (
-					<SpaceSwitcher cabinet={cabinet} spaces={spaces} subscription={subscription} isOwner={isOwner} />
+					<SpaceSwitcher cabinet={cabinet} spaces={spaces} subscription={subscription} />
 				) : (
 					<SidebarMenu>
 						<SidebarMenuItem>
@@ -69,7 +68,7 @@ export function AppSidebar({
 					<SidebarGroup key={group.key}>
 						<SidebarGroupLabel>{t(`groups.${group.key}`)}</SidebarGroupLabel>
 						<SidebarMenu>
-							{visibleNavItems(group.items, role).map((item) => (
+							{visibleNavItems(group.items, user).map((item) => (
 								<SidebarMenuItem key={item.href}>
 									<SidebarMenuButton asChild isActive={active?.href === item.href} tooltip={t(`items.${item.key}`)}>
 										<Link href={item.href}>

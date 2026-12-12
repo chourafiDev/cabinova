@@ -351,6 +351,13 @@
       "when": 1797073777121,
       "tag": "0049_certificate_companion",
       "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1797088858917,
+      "tag": "0050_member_permissions",
+      "breakpoints": true
     }
   ]
 }

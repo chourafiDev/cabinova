@@ -85,6 +85,11 @@ export const users = pgTable(
     passwordHash: text('password_hash'),
     /** "owner" for the responsible doctor; staff roles come with the clinic app. */
     role: text('role').notNull(),
+    /**
+     * Rights the responsible doctor gave or took away from this member, on top
+     * of their role's defaults ({ "reports": true, "medical": false }…).
+     */
+    permissions: jsonb('permissions').$type<Record<string, boolean>>().notNull().default({}),
     active: boolean('active').notNull().default(true),
     /** SHA-256 of the invitation token; cleared once the password is set. */
     inviteTokenHash: text('invite_token_hash').unique(),

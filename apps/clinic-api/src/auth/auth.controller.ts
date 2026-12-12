@@ -32,7 +32,7 @@ import {
   TwoFactorChallengeDto,
   TwoFactorCodeDto,
 } from './dto.js';
-import { ROLE_LABELS } from './roles.js';
+import { effectivePermissions, ROLE_LABELS } from './roles.js';
 import { TwoFactorService } from './two-factor.service.js';
 import { TeamService } from '../team/team.service.js';
 import { ActivityService } from '../activity/activity.service.js';
@@ -265,6 +265,7 @@ export class AuthController {
         email: user.email,
         role: user.role,
         roleLabel: ROLE_LABELS[user.role] ?? user.role,
+        permissions: effectivePermissions(user),
         twoFactorSetupRequired: user.twoFactorSetupRequired,
         locale,
       },

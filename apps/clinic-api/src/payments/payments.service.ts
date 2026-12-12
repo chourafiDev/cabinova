@@ -7,7 +7,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { ClinicUser } from '../auth/auth.types.js';
-import { assertMedical, assertOwner, isMedical } from '../auth/roles.js';
+import { assertCan, can } from '../auth/roles.js';
 import { addDays, today } from '../reports/period.js';
 import type { Space } from '../spaces/spaces.service.js';
 import type {
@@ -150,7 +150,7 @@ export class PaymentsService {
     appointmentId: string,
     mutuelle: boolean,
   ) {
-    if (!mutuelle && !isMedical(user)) {
+    if (!mutuelle && !can(user, 'pricing')) {
       const { rows } = await db.query<{ mutuelle: boolean }>(
         `select c.mutuelle from charges c join appointments a on a.id = c.appointment_id
           where a.id = $1 and a.space_id = $2`,
@@ -258,7 +258,7 @@ export class PaymentsService {
           discount,
           user.id,
           dto.mutuelle ?? null,
-          isMedical(user),
+          can(user, 'pricing'),
         ],
       );
       const chargeId = charge[0].id;
@@ -339,7 +339,7 @@ export class PaymentsService {
     if (requested === undefined || requested === current) {
       return Math.min(current, subtotal);
     }
-    assertMedical(user);
+    assertCan(user, 'pricing');
     if (requested > subtotal) {
       throw new BadRequestException({
         code: 'DISCOUNT_TOO_HIGH',
@@ -402,7 +402,7 @@ export class PaymentsService {
     chargeId: string,
     dto: RefundDto,
   ) {
-    assertOwner(user);
+    assertCan(user, 'refunds');
     const appointmentId = await this.tx(db, async (client) => {
       const { rows } = await client.query<{
         patient_id: string;
@@ -676,7 +676,7 @@ export class PaymentsService {
     });
     return {
       closedAt: close.closedAt,
-      ...(user.role === 'owner' && {
+      ...(can(user, 'cashReports') && {
         expected: close.expected,
         countedCash: dto.countedCash,
         difference: dto.countedCash - close.expected.cash,
@@ -691,7 +691,7 @@ export class PaymentsService {
     accessible: Space[],
     query: PaymentsQuery,
   ) {
-    assertOwner(user);
+    assertCan(user, 'cashReports');
     const { from, to, spaceIds } = this.scope(accessible, query);
     const params = [from, to, spaceIds, query.method ?? null];
     const where = `p.space_id = any($3::uuid[])
@@ -768,7 +768,7 @@ export class PaymentsService {
     accessible: Space[],
     query: PaymentsQuery,
   ) {
-    assertOwner(user);
+    assertCan(user, 'cashReports');
     const { from, to, spaceIds } = this.scope(accessible, query);
     const { rows } = await db.query<{
       expected: Record<PaymentMethod, number>;

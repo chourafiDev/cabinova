@@ -42,6 +42,8 @@ import type { ClinicSession, Space } from "@/lib/session";
 import { spaceLabel, switchSpace } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 import { SubscriptionDialog } from "./billing/subscription-dialog";
+import { can } from "@/lib/permissions";
+import { useCurrentUser } from "@/components/current-user";
 
 const initial = (name: string) => name.replace(/^(cabinet|espace)\s+/i, "").charAt(0).toUpperCase();
 
@@ -63,12 +65,10 @@ export function SpaceSwitcher({
 	cabinet,
 	spaces,
 	subscription,
-	isOwner,
 }: {
 	cabinet: ClinicSession["cabinet"];
 	spaces: NonNullable<ClinicSession["spaces"]>;
 	subscription: ClinicSession["subscription"];
-	isOwner: boolean;
 }) {
 	const router = useRouter();
 	const pathname = usePathname();
@@ -79,7 +79,11 @@ export function SpaceSwitcher({
 	const { current } = spaces;
 	const status = STATUS[subscription.status as keyof typeof STATUS];
 	// Staff don't see the cabinet's billing: what the cabinet is, instead.
-	const offerLine = isOwner
+	const viewer = useCurrentUser();
+	const canBilling = can(viewer, "billing");
+	const canTeam = can(viewer, "team");
+	const canSettings = can(viewer, "settings");
+	const offerLine = canBilling
 		? [subscription.plan ? t("offer", { plan: subscription.plan }) : t("noOffer"), status && t(status)]
 				.filter(Boolean)
 				.join(" · ")
@@ -132,7 +136,7 @@ export function SpaceSwitcher({
 								<p className="truncate font-semibold">{cabinet.name}</p>
 								<div className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
 									<span className="truncate">{offerLine}</span>
-									{isOwner && (
+									{canBilling && (
 										<>
 											<span aria-hidden>·</span>
 											<DropdownMenuItem
@@ -151,13 +155,13 @@ export function SpaceSwitcher({
 							</div>
 						</div>
 
-						<div className={cn("grid gap-2 px-2 pt-1 pb-3", isOwner && "grid-cols-2")}>
+						<div className={cn("grid gap-2 px-2 pt-1 pb-3", canTeam && "grid-cols-2")}>
 							<DropdownMenuItem asChild className="h-9 justify-center gap-2 rounded-lg border">
 								<Link href="/settings">
 									<IconSettings className="size-4" /> {t("settings")}
 								</Link>
 							</DropdownMenuItem>
-							{isOwner && (
+							{canTeam && (
 								<DropdownMenuItem asChild className="h-9 justify-center gap-2 rounded-lg border">
 									<Link href="/staff">
 										<IconUsers className="size-4" /> {t("team")}
@@ -185,7 +189,7 @@ export function SpaceSwitcher({
 							</DropdownMenuItem>
 						))}
 
-						{isOwner && (
+						{canSettings && (
 							<>
 								<DropdownMenuSeparator />
 								<DropdownMenuLabel className="text-muted-foreground px-2 text-xs font-normal">{t("manageTitle")}</DropdownMenuLabel>
@@ -208,8 +212,8 @@ export function SpaceSwitcher({
 						)}
 					</DropdownMenuContent>
 				</DropdownMenu>
-				{isOwner && <NewSpaceDialog open={creating} onOpenChange={setCreating} />}
-				{isOwner && <SubscriptionDialog open={billing} onOpenChange={setBilling} />}
+				{canSettings && <NewSpaceDialog open={creating} onOpenChange={setCreating} />}
+				{canBilling && <SubscriptionDialog open={billing} onOpenChange={setBilling} />}
 			</SidebarMenuItem>
 		</SidebarMenu>
 	);

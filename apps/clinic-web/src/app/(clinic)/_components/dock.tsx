@@ -13,13 +13,14 @@ import {
 } from "@/components/ui/popover";
 import { api } from "@/lib/api-client";
 import { BADGE_POLL_MS, UNREAD_KEY } from "@/lib/chat";
-import { isMedicalRole } from "@/lib/patients";
 import type { ClinicSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { QuickMessages } from "../messages/_components/quick-messages";
 import { ChatLauncher } from "./chat-launcher";
 import { CommandPalette } from "./command-palette";
 import { DOCK_SOLID } from "./dock-style";
+import { useCurrentUser } from "@/components/current-user";
+import { can } from "@/lib/permissions";
 
 /**
  * One round button in the bottom-right corner, on every page: a click
@@ -29,11 +30,9 @@ import { DOCK_SOLID } from "./dock-style";
  */
 export function Dock({
 	spaces,
-	role,
 	withSearch = false,
 }: {
 	spaces: ClinicSession["spaces"];
-	role: string;
 	/** The search as a round button too (pages without the app header). */
 	withSearch?: boolean;
 }) {
@@ -46,8 +45,9 @@ export function Dock({
 		refetchInterval: BADGE_POLL_MS,
 	});
 	const count = unread.data?.count ?? 0;
+	const medical = can(useCurrentUser(), "medical");
 	// On the Messages page the chat button steps aside: nothing left for a secretary.
-	const empty = usePathname().startsWith("/messages") && !isMedicalRole(role) && !withSearch;
+	const empty = usePathname().startsWith("/messages") && !medical && !withSearch;
 
 	// Folds on Escape or a click elsewhere; not from inside the chat or
 	// Accueil panels (portalled, outside this element).
@@ -79,8 +79,8 @@ export function Dock({
 		>
 			{open && (
 				<div className="animate-in fade-in slide-in-from-bottom-2 flex flex-col items-end gap-2 duration-200">
-					{withSearch && <CommandPalette spaces={spaces} role={role} variant="icon" />}
-					{isMedicalRole(role) && <QuickActions />}
+					{withSearch && <CommandPalette spaces={spaces} variant="icon" />}
+					{medical && <QuickActions />}
 					<ChatLauncher />
 				</div>
 			)}

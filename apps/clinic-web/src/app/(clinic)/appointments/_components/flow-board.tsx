@@ -38,13 +38,14 @@ import {
 	patchAppointment,
 	type Practitioner,
 } from "@/lib/appointments";
-import { dossierHref, formatFileNumber, fullName, isMedicalRole, patientHref } from "@/lib/patients";
+import { dossierHref, formatFileNumber, fullName, patientHref } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
 import { useToday } from "./use-today";
 import { WalkInSheet } from "./walk-in-sheet";
+import { can } from "@/lib/permissions";
 
 const COLUMNS = ["scheduled", "confirmed", "arrived", "in_consultation", "completed"] as const;
 type Column = (typeof COLUMNS)[number];
@@ -110,7 +111,7 @@ export function FlowBoard({ practitioners }: { practitioners: Practitioner[] }) 
 	const panel = useTranslations("agenda.panel");
 	const queryClient = useQueryClient();
 	const router = useRouter();
-	const doctor = isMedicalRole(useCurrentUser().role);
+	const doctor = can(useCurrentUser(), "medical");
 	const { data, isPending, isError } = useToday();
 	const [search, setSearch] = useState("");
 	const [practitioner, setPractitioner] = useState("all");

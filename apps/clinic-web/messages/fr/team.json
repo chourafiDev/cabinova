@@ -42,7 +42,8 @@
     "resend": "Renvoyer l’invitation",
     "reset2fa": "Réinitialiser la double authentification",
     "deactivate": "Désactiver",
-    "deleteInvite": "Supprimer l’invitation"
+    "deleteInvite": "Supprimer l’invitation",
+    "permissions": "Permissions"
   },
   "status": {
     "active": "Actif",
@@ -109,5 +110,99 @@
     "validity": "Valable jusqu’au {date}, une seule fois. Ne le transmettez qu’à {name} : il donne accès au cabinet.",
     "whatsapp": "Envoyer par WhatsApp",
     "done": "Terminé"
-  }
+  },
+  "permissions": {
+    "title": "Permissions",
+    "hint": "Les permissions du rôle {role} sont cochées. Cochez ou décochez n’importe laquelle pour cette personne seulement.",
+    "granted": "Accordé",
+    "denied": "Retiré",
+    "yes": "oui",
+    "no": "non",
+    "reset": "Revenir au rôle ({value})",
+    "ownerOnly": "Toujours réservé au médecin responsable, lié à son compte : {list}.",
+    "ownerOnlyItems": {
+      "integrations": "la connexion à l’agenda Google",
+      "meetings": "l’organisation des réunions d’équipe"
+    },
+    "items": {
+      "agenda": {
+        "label": "Agenda et rendez-vous",
+        "hint": "Créer, déplacer et annuler les rendez-vous, accueillir un patient sans rendez-vous."
+      },
+      "patients": {
+        "label": "Dossiers administratifs",
+        "hint": "Créer, modifier et archiver les fiches des patients (identité, contact, couverture)."
+      },
+      "collect": {
+        "label": "Encaisser",
+        "hint": "Recevoir un paiement à l’accueil, en totalité ou en partie."
+      },
+      "cashClose": {
+        "label": "Clôturer la caisse",
+        "hint": "Compter la caisse et clôturer la journée."
+      },
+      "medical": {
+        "label": "Dossiers médicaux",
+        "hint": "Antécédents, consultations, ordonnances, certificats, bilans et lettres."
+      },
+      "reports": {
+        "label": "Statistiques",
+        "hint": "Activité, patients et affluence du cabinet."
+      },
+      "pricing": {
+        "label": "Réduction et mutuelle",
+        "hint": "Accorder une réduction, retirer une visite de la mutuelle."
+      },
+      "cashReports": {
+        "label": "Historique et clôtures",
+        "hint": "Encaissements : historique, clôtures avec leurs écarts, chiffres du jour."
+      },
+      "refunds": {
+        "label": "Remboursements",
+        "hint": "Rembourser un paiement déjà encaissé."
+      },
+      "tarifs": {
+        "label": "Tarifs",
+        "hint": "Créer, modifier et archiver les tarifs du cabinet."
+      },
+      "settings": {
+        "label": "Paramètres du cabinet",
+        "hint": "Informations du cabinet, espaces, horaires, jours fériés et sources des patients."
+      },
+      "team": {
+        "label": "Équipe",
+        "hint": "Inviter, modifier et désactiver les membres, gérer leurs permissions et leurs appareils."
+      },
+      "billing": {
+        "label": "Abonnement",
+        "hint": "Voir l’offre, les devis et les factures, changer d’offre."
+      },
+      "activity": {
+        "label": "Journal d’activité",
+        "hint": "Qui a consulté ou modifié quoi dans le cabinet."
+      }
+    },
+    "dialogTitle": "Permissions de {name}",
+    "save": "Enregistrer",
+    "saved": "Permissions de {name} enregistrées",
+    "saveError": "Enregistrement impossible",
+    "resetAll": "Tout remettre comme le rôle",
+    "asRole": "Comme son rôle",
+    "columns": {
+      "permission": "Permission",
+      "role": "Rôle {role}",
+      "member": "Cette personne"
+    },
+    "included": "Inclus",
+    "notIncluded": "Non",
+    "canRemove": "Une personne avec « Équipe » ne peut pas modifier son propre compte ni celui du médecin responsable.",
+    "groups": {
+      "reception": "Accueil",
+      "care": "Soins",
+      "money": "Encaissements et tarifs",
+      "admin": "Administration du cabinet"
+    },
+    "cancel": "Annuler"
+  },
+  "customPermissions": "{count, plural, one {# permission modifiée} other {# permissions modifiées}}"
 }

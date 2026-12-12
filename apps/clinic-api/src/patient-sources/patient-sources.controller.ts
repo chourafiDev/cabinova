@@ -15,7 +15,7 @@ import { Transform } from 'class-transformer';
 import { IsString, MaxLength, MinLength } from 'class-validator';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators.js';
-import { assertOwner } from '../auth/roles.js';
+import { assertCan } from '../auth/roles.js';
 import { PATIENT_SOURCES, SOURCE_NAME_MAX } from '../patients/dto.js';
 import { Clinic } from '../tenancy/decorators.js';
 import type { ClinicContext } from '../tenancy/tenancy.service.js';
@@ -75,7 +75,7 @@ export class PatientSourcesController {
     @Clinic() { db }: ClinicContext,
     @CurrentUser() user: ClinicUser,
   ) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     const { rows } = await db.query(
       `select s.id, s.name,
               (select count(*)::int from patients p where p.source = s.name) as patients
@@ -116,7 +116,7 @@ export class PatientSourcesController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: PatientSourceDto,
   ) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     assertNotBuiltIn(dto.name);
     try {
       // One statement: the list and the files change together.
@@ -150,7 +150,7 @@ export class PatientSourcesController {
     @CurrentUser() user: ClinicUser,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     const { rowCount } = await db.query(
       'delete from patient_sources where id = $1',
       [id],

@@ -6,13 +6,14 @@ import type { AgendaSettings, ManagedSpace } from "@/lib/settings";
 import { DefaultDurationCard } from "./_components/default-duration-card";
 import { HolidaysCard } from "./_components/holidays-card";
 import { OpeningHoursEditor } from "./_components/opening-hours-editor";
+import { can } from "@/lib/permissions";
 
 export const generateMetadata = () => settingsTitle("hours");
 
 /** Opening hours of one space (?espace=, default: the current one), the cabinet's booking default and its public holidays. */
 export default async function HoursSettingsPage({ searchParams }: { searchParams: Promise<{ espace?: string }> }) {
 	const state = await getClinicState();
-	if (state.status !== "signed-in" || state.session.user.role !== "owner") notFound();
+	if (state.status !== "signed-in" || !can(state.session.user, "settings")) notFound();
 	const [all, agenda, { espace }] = await Promise.all([
 		apiGet<ManagedSpace[]>("/spaces/manage"),
 		apiGet<AgendaSettings>("/settings/agenda"),

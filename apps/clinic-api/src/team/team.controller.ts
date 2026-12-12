@@ -16,7 +16,7 @@ import { Activity } from '../activity/activity.decorator.js';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { AuthService } from '../auth/auth.service.js';
 import { CurrentUser } from '../auth/decorators.js';
-import { assertOwner } from '../auth/roles.js';
+import { assertCan } from '../auth/roles.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import { Clinic } from '../tenancy/decorators.js';
 import type { ClinicContext } from '../tenancy/tenancy.service.js';
@@ -56,7 +56,7 @@ export class TeamController {
   /** Sessions actives: every signed-in device of the cabinet. */
   @Get('sessions')
   sessions(@Clinic() { db }: ClinicContext, @CurrentUser() user: ClinicUser) {
-    assertOwner(user);
+    assertCan(user, 'team');
     return this.auth.listTeamSessions(db, user);
   }
 
@@ -68,7 +68,7 @@ export class TeamController {
     @CurrentUser() user: ClinicUser,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    assertOwner(user);
+    assertCan(user, 'team');
     if (!(await this.auth.revokeTeamSession(db, user, id))) {
       throw new NotFoundException({
         code: 'SESSION_NOT_FOUND',
@@ -86,7 +86,7 @@ export class TeamController {
     @CurrentUser() user: ClinicUser,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    assertOwner(user);
+    assertCan(user, 'team');
     if (id === user.id) {
       throw new ConflictException({
         code: 'OWN_SESSIONS',

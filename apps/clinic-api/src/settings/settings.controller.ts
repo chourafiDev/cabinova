@@ -17,7 +17,7 @@ import { AuthService } from '../auth/auth.service.js';
 import { Activity } from '../activity/activity.decorator.js';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { AllowBeforeTwoFactor, CurrentUser } from '../auth/decorators.js';
-import { assertOwner } from '../auth/roles.js';
+import { assertCan } from '../auth/roles.js';
 import { Clinic } from '../tenancy/decorators.js';
 import type { ClinicContext } from '../tenancy/tenancy.service.js';
 import { CabinetService } from './cabinet.service.js';
@@ -138,7 +138,7 @@ export class SettingsController {
     @Clinic() { tenant }: ClinicContext,
     @CurrentUser() user: ClinicUser,
   ) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     return this.cabinet.get(tenant.id);
   }
 
@@ -150,7 +150,7 @@ export class SettingsController {
     @Body() dto: UpdateCabinetDto,
     @Req() req: Request,
   ) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     return this.cabinet.update(tenant.id, db, user, dto, req.ip);
   }
 
@@ -179,7 +179,7 @@ export class SettingsController {
     @CurrentUser() user: ClinicUser,
     @Body() dto: UpdateHolidaysDto,
   ) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     await db.query(
       `update clinic_settings set open_holidays = $1, updated_at = now()
         where id = 1`,
@@ -195,7 +195,7 @@ export class SettingsController {
     @CurrentUser() user: ClinicUser,
     @Body() dto: UpdateAgendaSettingsDto,
   ) {
-    assertOwner(user);
+    assertCan(user, 'settings');
     await db.query(
       `update clinic_settings set default_appointment_minutes = $1,
               updated_at = now() where id = 1`,

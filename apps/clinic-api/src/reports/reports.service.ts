@@ -6,7 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { ClinicUser } from '../auth/auth.types.js';
-import { assertMedical } from '../auth/roles.js';
+import { assertCan } from '../auth/roles.js';
 import { percentChange } from '../dashboard/change.js';
 import { SpacesService } from '../spaces/spaces.service.js';
 import type { ReportsQuery } from './dto.js';
@@ -86,7 +86,7 @@ export class ReportsService {
   constructor(private readonly spaces: SpacesService) {}
 
   async report(db: Pool, user: ClinicUser, query: ReportsQuery) {
-    assertMedical(user);
+    assertCan(user, 'reports');
     const owner = user.role === 'owner';
     const to = query.to ?? today();
     const from = query.from ?? addDays(to, -29);

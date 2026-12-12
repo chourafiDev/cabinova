@@ -13,7 +13,7 @@ import {
 import { Activity } from '../activity/activity.decorator.js';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators.js';
-import { isMedical } from '../auth/roles.js';
+import { assertCan, isMedical } from '../auth/roles.js';
 import { CurrentSpace, SpaceGuard } from '../spaces/space.guard.js';
 import type { Space } from '../spaces/spaces.service.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -58,6 +58,7 @@ export class AppointmentsController {
     @CurrentUser() user: ClinicUser,
     @Body() dto: AppointmentDto,
   ) {
+    assertCan(user, 'agenda');
     return this.appointments.create(db, space.id, dto, user.id);
   }
 
@@ -70,6 +71,7 @@ export class AppointmentsController {
     @CurrentUser() user: ClinicUser,
     @Body() dto: WalkInDto,
   ) {
+    assertCan(user, 'agenda');
     const appointment = await this.appointments.walkIn(
       db,
       space.id,
@@ -89,11 +91,13 @@ export class AppointmentsController {
   @Activity('appointment.update', 'appointment')
   @Put(':id')
   update(
+    @CurrentUser() user: ClinicUser,
     @Clinic() { db }: ClinicContext,
     @CurrentSpace() space: Space,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: AppointmentDto,
   ) {
+    assertCan(user, 'agenda');
     return this.appointments.update(db, space.id, id, dto);
   }
 
@@ -109,6 +113,10 @@ export class AppointmentsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateStatusDto,
   ) {
+    // Cancelling or marking absent is managing the agenda; the visit's own steps aren't.
+    if (dto.status === 'cancelled' || dto.status === 'no_show') {
+      assertCan(user, 'agenda');
+    }
     const appointment = await this.appointments.setStatus(
       db,
       space.id,

@@ -1,7 +1,7 @@
 import { Controller, Get, Query } from '@nestjs/common';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators.js';
-import { assertOwner } from '../auth/roles.js';
+import { assertCan } from '../auth/roles.js';
 import { Clinic } from '../tenancy/decorators.js';
 import type { ClinicContext } from '../tenancy/tenancy.service.js';
 import { ActivityService } from './activity.service.js';
@@ -18,7 +18,7 @@ export class ActivityController {
     @CurrentUser() user: ClinicUser,
     @Query() query: ListActivityQuery,
   ) {
-    assertOwner(user);
+    assertCan(user, 'activity');
     return this.activity.list(db, query);
   }
 }

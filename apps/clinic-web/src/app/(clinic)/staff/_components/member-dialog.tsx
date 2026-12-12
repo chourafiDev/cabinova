@@ -39,7 +39,7 @@ export function MemberDialog({
 }) {
 	return (
 		<Dialog open={open} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-lg">
+			<DialogContent className="sm:max-w-2xl">
 				{/* Remounted per opening: the fields start from this member. */}
 				{open && (
 					<MemberForm
@@ -109,6 +109,7 @@ function MemberForm({
 
 		setSaving(true);
 		try {
+			// The permissions aren't sent: kept as set in their own dialog.
 			const body = { name, role, spaceIds };
 			if (editing) {
 				await api(`/team/${member.id}`, { method: "PUT", body: JSON.stringify(body) });
@@ -274,3 +275,4 @@ function MemberForm({
 		</form>
 	);
 }
+

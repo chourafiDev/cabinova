@@ -3,14 +3,17 @@ import { IconSettings } from "@/components/icons";
 import { getClinicState } from "@/lib/session";
 import { SETTINGS_SECTIONS } from "@/lib/settings";
 import { SettingsNav } from "./_components/settings-nav";
+import { can } from "@/lib/permissions";
 
 /** Paramètres: a section list beside the current section (one page each). */
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
 	const state = await getClinicState();
-	const role = state.status === "signed-in" ? state.session.user.role : null;
-	const isOwner = role === "owner";
-	const isMedical = role === "owner" || role === "doctor";
-	const sections = SETTINGS_SECTIONS.filter((s) => (isOwner || !s.ownerOnly) && (isMedical || !s.medicalOnly));
+	const user = state.status === "signed-in" ? state.session.user : { role: "" };
+	const isOwner = user.role === "owner";
+	const isMedical = can(user, "medical");
+	const sections = SETTINGS_SECTIONS.filter(
+		(s) => (isOwner || !s.ownerOnly) && (isMedical || !s.medicalOnly) && (!s.permission || can(user, s.permission)),
+	);
 	const t = await getTranslations("settings");
 
 	return (

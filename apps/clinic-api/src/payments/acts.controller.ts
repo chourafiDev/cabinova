@@ -16,7 +16,7 @@ import type { Pool } from '@neondatabase/serverless';
 import { Activity } from '../activity/activity.decorator.js';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators.js';
-import { assertOwner } from '../auth/roles.js';
+import { assertCan, can } from '../auth/roles.js';
 import { Clinic } from '../tenancy/decorators.js';
 import type { ClinicContext } from '../tenancy/tenancy.service.js';
 import { ACT_COLORS, ActDto, ActsQuery } from './dto.js';
@@ -43,7 +43,7 @@ export class ActsController {
     @CurrentUser() user: ClinicUser,
     @Query() query: ActsQuery,
   ) {
-    const all = query.archived && user.role === 'owner';
+    const all = query.archived && can(user, 'tarifs');
     const { rows } = await db.query(
       `select ${COLUMNS} from acts ${all ? '' : 'where active'}
         order by active desc, lower(name)`,
@@ -58,7 +58,7 @@ export class ActsController {
     @CurrentUser() user: ClinicUser,
     @Body() dto: ActDto,
   ) {
-    assertOwner(user);
+    assertCan(user, 'tarifs');
     return unique(() =>
       db
         .query(
@@ -85,7 +85,7 @@ export class ActsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: ActDto,
   ) {
-    assertOwner(user);
+    assertCan(user, 'tarifs');
     return unique(() =>
       setOne(
         db,
@@ -105,7 +105,7 @@ export class ActsController {
     @CurrentUser() user: ClinicUser,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    assertOwner(user);
+    assertCan(user, 'tarifs');
     return setOne(
       db,
       `update acts set active = false, updated_at = now() where id = $1 returning ${COLUMNS}`,
@@ -124,7 +124,7 @@ export class ActsController {
     @CurrentUser() user: ClinicUser,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    assertOwner(user);
+    assertCan(user, 'tarifs');
     const { rows } = await db.query(
       `delete from acts where id = $1
           and not exists (select 1 from charge_items where act_id = $1)
@@ -148,7 +148,7 @@ export class ActsController {
     @CurrentUser() user: ClinicUser,
     @Param('id', ParseUUIDPipe) id: string,
   ) {
-    assertOwner(user);
+    assertCan(user, 'tarifs');
     return unique(() =>
       setOne(
         db,

@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { type Unavailable, serverApi, unavailableFrom } from "./server-api";
+import type { Permission } from "./permissions";
 
 export type ClinicSession = {
 	user: {
@@ -9,6 +10,8 @@ export type ClinicSession = {
 		email: string;
 		role: string;
 		roleLabel: string;
+		/** Every right with its value (role + the owner's choices). */
+		permissions: Record<Permission, boolean>;
 		/** The cabinet requires 2FA and this account hasn't set it up. */
 		twoFactorSetupRequired: boolean;
 		/** Their own language, else the cabinet's. */

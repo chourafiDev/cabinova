@@ -48,7 +48,7 @@ export function SiteHeader({ user, spaces }: { user: ClinicSession["user"]; spac
 				</div>
 				<div className="h-6 w-px bg-border mx-3" />
 				{/* The search (⌘K), beside the notifications. */}
-				<CommandPalette spaces={spaces} role={user.role} />
+				<CommandPalette spaces={spaces} />
 				<NotificationBell />
 				<span data-tour="account" className="flex items-center gap-2">
 					<ThemeToggle />

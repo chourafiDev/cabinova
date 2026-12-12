@@ -6,6 +6,8 @@ import {
   IsBoolean,
   IsEmail,
   IsIn,
+  IsObject,
+  IsOptional,
   IsString,
   IsUUID,
   MaxLength,
@@ -35,6 +37,14 @@ export class UpdateMemberDto {
   @ArrayMaxSize(50)
   @IsUUID('all', { each: true })
   spaceIds: string[];
+
+  /**
+   * Rights given or taken away on top of the role ({ "reports": true }…);
+   * unknown keys are dropped. Left out: kept as they are.
+   */
+  @IsOptional()
+  @IsObject()
+  permissions?: Record<string, boolean>;
 }
 
 export class InviteMemberDto extends UpdateMemberDto {

@@ -7,6 +7,7 @@ import { type AgendaSettings, DEFAULT_OPENING_HOURS } from "@/lib/settings";
 import { spaceLabel } from "@/lib/spaces";
 import { Agenda } from "./_components/agenda";
 import { AppointmentsTabs } from "./_components/appointments-tabs";
+import { can } from "@/lib/permissions";
 
 export const generateMetadata = () => pageTitle("appointments");
 
@@ -32,7 +33,7 @@ export default async function AppointmentsPage() {
 					)}
 					<Agenda
 						practitioners={practitioners}
-						canWrite
+						canWrite={state.status === "signed-in" && can(state.session.user, "agenda")}
 						openingHours={space?.openingHours ?? DEFAULT_OPENING_HOURS}
 						defaultDuration={agenda.defaultAppointmentMinutes}
 						openHolidays={agenda.openHolidays}

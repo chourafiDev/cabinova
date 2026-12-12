@@ -79,7 +79,7 @@ export class AuthService {
   /** The session's user, or null if unknown, expired or the account disabled. */
   async validateSession(db: Pool, token: string): Promise<ClinicUser | null> {
     const { rows } = await db.query<ClinicUser & { stale: boolean }>(
-      `select s.id as "sessionId", u.id, u.name, u.email, u.role,
+      `select s.id as "sessionId", u.id, u.name, u.email, u.role, u.permissions,
               s.last_seen_at < now() - make_interval(mins => ${LAST_SEEN_EVERY_MINUTES}) as stale,
               u.totp_enabled_at is null and coalesce(
                 (select require_two_factor from clinic_settings where id = 1), false
