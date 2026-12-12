@@ -41,6 +41,7 @@ import { spaceLabel, switchSpace } from "@/lib/spaces";
 import { allNavItems, visibleNavItems } from "./nav";
 import { TOUR_REPLAY_HREF } from "./tour/product-tour";
 import { DOCK_SOLID } from "./dock-style";
+import { useCurrentUser } from "@/components/current-user";
 
 type Action = { id: string; label: string; icon: AppIcon; keywords?: string; run: () => void };
 
@@ -58,15 +59,14 @@ const fold = (text: string) =>
  */
 export function CommandPalette({
 	spaces,
-	role,
 	variant = "bar",
 }: {
 	spaces: ClinicSession["spaces"];
-	role: string;
 	/** "bar": the search field of the header; "icon": a floating button like Inbox and Accueil (the dossier, which has no app header). */
 	variant?: "bar" | "icon";
 }) {
 	const router = useRouter();
+	const user = useCurrentUser();
 	const pathname = usePathname();
 	const { setTheme } = useTheme();
 	const modifier = useModifierLabel();
@@ -145,7 +145,7 @@ export function CommandPalette({
 	});
 	const patients = searching && input.trim().length >= 2 ? (found?.data ?? []) : [];
 	const term = fold(input.trim());
-	const pages = visibleNavItems(allNavItems, role).filter((item) => !term || fold(tn(item.key)).includes(term));
+	const pages = visibleNavItems(allNavItems, user).filter((item) => !term || fold(tn(item.key)).includes(term));
 	const visibleActions = actions.filter((a) => !term || fold(`${a.label} ${a.keywords ?? ""}`).includes(term));
 
 	return (

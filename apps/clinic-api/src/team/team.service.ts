@@ -10,7 +10,15 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { ClinicUser } from '../auth/auth.types.js';
-import { assertOwner, ROLE_LABELS } from '../auth/roles.js';
+import {
+  assertCan,
+  effectivePermissions,
+  overridesFor,
+  type Permission,
+  PERMISSIONS,
+  ROLE_LABELS,
+  ROLE_PERMISSIONS,
+} from '../auth/roles.js';
 import { hashToken, newToken } from '../auth/tokens.js';
 import { TwoFactorService } from '../auth/two-factor.service.js';
 import type { Env } from '../config/env.js';
@@ -47,11 +55,19 @@ export type Member = {
   /** Appointments to come with them as the doctor. */
   upcomingAppointments: number;
   twoFactor: boolean;
+  /** Every right with its value for this member (role + owner's choices). */
+  permissions: Record<Permission, boolean>;
+  /** The rights set apart from the role's defaults. */
+  customPermissions: Permission[];
 };
 
-type MemberRow = Omit<Member, 'roleLabel' | 'status'> & {
+type MemberRow = Omit<
+  Member,
+  'roleLabel' | 'status' | 'permissions' | 'customPermissions'
+> & {
   active: boolean;
   hasPassword: boolean;
+  overrides: Record<string, boolean>;
 };
 
 /** Doctors (the owner included) and secretaries count against the offer separately. */
@@ -60,6 +76,8 @@ const groupOf = (role: string) =>
 
 const MEMBERS = `
   select u.id, u.name, u.email, u.role, u.active,
+         -- Missing before migration 0050: the roles' defaults (as in auth.service).
+         coalesce(to_jsonb(u) -> 'permissions', '{}'::jsonb) as overrides,
          u.password_hash is not null as "hasPassword",
          u.totp_enabled_at is not null as "twoFactor",
          u.invite_expires_at as "inviteExpiresAt",
@@ -92,7 +110,7 @@ export class TeamService {
 
   /** Everyone, the owner first; with the offer's limits and the open spaces. */
   async list({ tenant, db }: ClinicContext, user: ClinicUser) {
-    assertOwner(user);
+    assertCan(user, 'team');
     const [{ rows }, limits, spaces, settings] = await Promise.all([
       db.query<MemberRow>(
         `${MEMBERS} group by u.id
@@ -111,6 +129,8 @@ export class TeamService {
       limits,
       spaces: spaces.rows,
       requireTwoFactor: settings.rows[0].required,
+      // What each role gets by default, for Équipe › Permissions.
+      roleDefaults: { owner: PERMISSIONS, ...ROLE_PERMISSIONS },
     };
   }
 
@@ -119,7 +139,7 @@ export class TeamService {
     user: ClinicUser,
     dto: InviteMemberDto,
   ) {
-    assertOwner(user);
+    assertCan(user, 'team');
     const token = newToken();
     const expiresAt = new Date(Date.now() + LINK_TTL_MS);
     const id = await this.tx(db, async (client) => {
@@ -139,9 +159,16 @@ export class TeamService {
       await this.assertSpaces(client, dto.spaceIds);
       await this.assertRoom(client, tenant.id, dto.role);
       const { rows } = await client.query<{ id: string }>(
-        `insert into users (name, email, role, invite_token_hash, invite_expires_at)
-         values ($1, $2, $3, $4, $5) returning id`,
-        [dto.name, dto.email, dto.role, hashToken(token), expiresAt],
+        `insert into users (name, email, role, invite_token_hash, invite_expires_at, permissions)
+         values ($1, $2, $3, $4, $5, $6) returning id`,
+        [
+          dto.name,
+          dto.email,
+          dto.role,
+          hashToken(token),
+          expiresAt,
+          JSON.stringify(overridesFor(dto.role, dto.permissions)),
+        ],
       );
       await this.setSpaces(client, rows[0].id, dto.spaceIds);
       return rows[0].id;
@@ -169,7 +196,8 @@ export class TeamService {
     id: string,
     dto: UpdateMemberDto,
   ) {
-    assertOwner(user);
+    assertCan(user, 'team');
+    this.notSelf(user, id);
     await this.tx(db, async (client) => {
       const target = await this.staff(client, id);
       if (target.role !== dto.role) {
@@ -184,8 +212,18 @@ export class TeamService {
       }
       await this.assertSpaces(client, dto.spaceIds);
       await client.query(
-        'update users set name = $2, role = $3, updated_at = now() where id = $1',
-        [id, dto.name, dto.role],
+        `update users set name = $2, role = $3, permissions = $4, updated_at = now()
+          where id = $1`,
+        [
+          id,
+          dto.name,
+          dto.role,
+          // The owner's choices (absolute values); left out, the stored ones.
+          // Either way, a choice equal to the role's default is dropped.
+          JSON.stringify(
+            overridesFor(dto.role, dto.permissions ?? target.overrides),
+          ),
+        ],
       );
       await this.setSpaces(client, id, dto.spaceIds);
     });
@@ -198,7 +236,8 @@ export class TeamService {
    * valid until a new one is chosen.
    */
   async issueLink({ tenant, db }: ClinicContext, user: ClinicUser, id: string) {
-    assertOwner(user);
+    assertCan(user, 'team');
+    this.notSelf(user, id);
     const target = await this.staff(db, id);
     if (!target.active) {
       throw new ConflictException({
@@ -250,7 +289,8 @@ export class TeamService {
     id: string,
     active: boolean,
   ) {
-    assertOwner(user);
+    assertCan(user, 'team');
+    this.notSelf(user, id);
     await this.tx(db, async (client) => {
       const target = await this.staff(client, id);
       if (active === target.active) return;
@@ -323,7 +363,8 @@ export class TeamService {
 
   /** Lost phone: turns off a member's 2FA; they're told by e-mail. */
   async resetTwoFactor(clinic: ClinicContext, user: ClinicUser, id: string) {
-    assertOwner(user);
+    assertCan(user, 'team');
+    this.notSelf(user, id);
     const member = await this.find(clinic.db, id);
     if (member.role === 'owner') {
       throw new ForbiddenException({
@@ -344,7 +385,8 @@ export class TeamService {
 
   /** Only an invitation nobody accepted; members who joined are deactivated. */
   async remove(db: Pool, user: ClinicUser, id: string) {
-    assertOwner(user);
+    assertCan(user, 'team');
+    this.notSelf(user, id);
     const target = await this.staff(db, id);
     if (target.hasPassword) {
       throw new ConflictException({
@@ -442,6 +484,20 @@ export class TeamService {
     );
   }
 
+  /**
+   * A member given Équipe doesn't change their own account (role, rights,
+   * access): only the responsible doctor does, so no one widens their own rights.
+   */
+  private notSelf(user: ClinicUser, id: string) {
+    if (user.role !== 'owner' && user.id === id) {
+      throw new ForbiddenException({
+        code: 'SELF_LOCKED',
+        message:
+          'Votre propre compte est modifié par le médecin responsable du cabinet.',
+      });
+    }
+  }
+
   /** A doctor or secretary (never the owner), with what the rules need. */
   private async staff(db: Pool | PoolClient, id: string) {
     const { rows } = await db.query<MemberRow>(
@@ -501,7 +557,12 @@ export class TeamService {
   }
 }
 
-function toMember({ active, hasPassword, ...row }: MemberRow): Member {
+function toMember({
+  active,
+  hasPassword,
+  overrides,
+  ...row
+}: MemberRow): Member {
   const status: MemberStatus = !active
     ? 'disabled'
     : hasPassword
@@ -513,6 +574,10 @@ function toMember({ active, hasPassword, ...row }: MemberRow): Member {
     ...row,
     roleLabel: ROLE_LABELS[row.role] ?? row.role,
     status,
+    permissions: effectivePermissions({ role: row.role, permissions: overrides }),
+    customPermissions: Object.keys(
+      overridesFor(row.role, overrides),
+    ) as Permission[],
     // A password link sent to a member isn't an invitation.
     inviteExpiresAt: hasPassword ? null : row.inviteExpiresAt,
   };

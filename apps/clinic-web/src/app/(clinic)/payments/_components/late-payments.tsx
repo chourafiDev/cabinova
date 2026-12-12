@@ -16,6 +16,8 @@ import { formatFileNumber } from "@/lib/patients";
 import type { Desk } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
 import { CheckoutDialog } from "./checkout-dialog";
+import { can } from "@/lib/permissions";
+import { useCurrentUser } from "@/components/current-user";
 
 /** Whole days since the visit (outside render: React Compiler purity). */
 const daysLate = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
@@ -34,6 +36,7 @@ const fold = (v: string) => v.normalize("NFD").replace(/\p{M}/gu, "").toLowerCas
  * comes back. Collecting goes into today's cash, so not once it is closed.
  */
 export function LatePayments() {
+	const mayCollect = can(useCurrentUser(), "collect");
 	const desk = useQuery({ queryKey: ["desk"], queryFn: () => api<Desk>("/cashier/today") });
 	const [checkout, setCheckout] = useState<string | null>(null);
 	const [query, setQuery] = useState("");
@@ -204,7 +207,7 @@ export function LatePayments() {
 									<TableCell data-col="paid" className="text-muted-foreground hidden text-end tabular-nums lg:table-cell">{mad(v.paid)}</TableCell>
 									<TableCell className="text-destructive text-end font-medium tabular-nums">{mad(v.balance)}</TableCell>
 									<TableCell className="text-end">
-										<Button size="sm" disabled={!!closed} onClick={() => setCheckout(v.id)}>
+										<Button size="sm" disabled={!!closed || !mayCollect} onClick={() => setCheckout(v.id)}>
 											<IconReceipt /> {desk_t("collect")}
 										</Button>
 									</TableCell>

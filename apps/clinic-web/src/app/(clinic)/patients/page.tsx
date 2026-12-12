@@ -11,7 +11,6 @@ import { TableColumns } from "@/components/table-columns";
 import { getFormat } from "@/lib/get-format";
 import {
 	ageOf,
-	isMedicalRole,
 	formatFileNumber,
 	formatPhone,
 	fullName,
@@ -23,6 +22,7 @@ import { spaceLabel } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 import { PatientSheet } from "./_components/patient-sheet";
 import { PatientsSearch } from "./_components/patients-search";
+import { can } from "@/lib/permissions";
 
 export const generateMetadata = () => pageTitle("patients");
 
@@ -45,7 +45,8 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 		getClinicState(),
 	]);
 	const space = state.status === "signed-in" ? state.session.spaces?.current : undefined;
-	const medical = state.status === "signed-in" && isMedicalRole(state.session.user.role);
+	const medical = state.status === "signed-in" && can(state.session.user, "medical");
+	const canCreate = state.status === "signed-in" && can(state.session.user, "patients");
 	const t = await getTranslations("patients");
 	const common = await getTranslations("common");
 	const format = await getFormat();
@@ -78,11 +79,13 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 						</p>
 					</div>
 				</div>
-				<Button asChild>
-					<Link href={href({ nouveau: "1" })} scroll={false}>
-						<IconPlus /> {t("new")}
-					</Link>
-				</Button>
+				{canCreate && (
+					<Button asChild>
+						<Link href={href({ nouveau: "1" })} scroll={false}>
+							<IconPlus /> {t("new")}
+						</Link>
+					</Button>
+				)}
 			</header>
 
 			<div className="flex flex-wrap items-center justify-between gap-3">
@@ -129,7 +132,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 						<p className="text-muted-foreground max-w-sm text-sm">
 							{t(search ? "empty.searchHint" : `empty.${status}Hint`)}
 						</p>
-						{!search && status === "active" && (
+						{!search && status === "active" && canCreate && (
 							<Button asChild size="sm" className="mt-2">
 								<Link href={href({ nouveau: "1" })} scroll={false}>
 									<IconPlus /> {t("new")}

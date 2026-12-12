@@ -30,7 +30,7 @@ export function LinkDialog({
 }) {
 	return (
 		<Dialog open={value !== null} onOpenChange={onOpenChange}>
-			<DialogContent className="sm:max-w-md">
+			<DialogContent className="sm:max-w-xl">
 				{value && <LinkContent {...value} onDone={() => onOpenChange(false)} />}
 			</DialogContent>
 		</Dialog>

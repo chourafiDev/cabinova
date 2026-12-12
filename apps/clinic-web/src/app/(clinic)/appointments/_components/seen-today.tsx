@@ -15,11 +15,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableColumns } from "@/components/table-columns";
 import type { Appointment } from "@/lib/appointments";
-import { dossierHref, formatFileNumber, fullName, isMedicalRole, patientHref, sourceLabel } from "@/lib/patients";
+import { dossierHref, formatFileNumber, fullName, patientHref, sourceLabel } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { VisitSheet } from "./visit-sheet";
 import { useWaiting } from "./use-today";
+import { can } from "@/lib/permissions";
 
 /** What is left to pay on a visit: null when settled. */
 const dueOf = (a: Appointment) => (a.charge ? Math.max(0, a.charge.total - a.charge.paid) : null);
@@ -52,7 +53,7 @@ export function SeenToday() {
 		router.replace(`${pathname}?${query}`, { scroll: false });
 	};
 	const { seen, isPending, isError } = useWaiting(isToday ? undefined : day);
-	const doctor = isMedicalRole(useCurrentUser().role);
+	const doctor = can(useCurrentUser(), "medical");
 	const [detail, setDetail] = useState<string | null>(null);
 	const toCheckOut = seen.filter((a) => !settled(a)).length;
 

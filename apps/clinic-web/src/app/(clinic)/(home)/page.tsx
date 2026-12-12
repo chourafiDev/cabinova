@@ -15,6 +15,7 @@ import { WaitingRoom } from "../_components/dashboard/waiting-room";
 import { WeekActivityChart } from "../_components/dashboard/week-activity-chart";
 import { WelcomeBanner } from "../_components/dashboard/welcome-banner";
 import { KpiCard } from "../_components/kpi-card";
+import { can } from "@/lib/permissions";
 
 export const generateMetadata = () => pageTitle("dashboard");
 
@@ -124,7 +125,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
 					<WeekActivityChart series={data.series} bucket={data.period.bucket} />
 				</div>
 				<div data-tour="subscription" className="h-full">
-					<SubscriptionCard subscription={session.subscription} canManage={session.user.role === "owner"} />
+					<SubscriptionCard subscription={session.subscription} canManage={can(session.user, "billing")} />
 				</div>
 			</section>
 		</>

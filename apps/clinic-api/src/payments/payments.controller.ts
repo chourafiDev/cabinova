@@ -10,6 +10,7 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { assertCan, can } from '../auth/roles.js';
 import { Activity } from '../activity/activity.decorator.js';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators.js';
@@ -60,6 +61,8 @@ export class PaymentsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: CheckoutDto,
   ) {
+    // The acts alone (the dossier's Prix tab) need no right to take money.
+    if (dto.payment) assertCan(user, 'collect');
     return this.payments.checkout(db, user, space.id, id, dto);
   }
 
@@ -130,7 +133,7 @@ export class PaymentsController {
     @CurrentSpace() space: Space,
   ) {
     // The day's figures: the responsible doctor only (the desk counts the cash blind).
-    return this.payments.desk(db, space.id, user.role === 'owner');
+    return this.payments.desk(db, space.id, can(user, 'cashReports'));
   }
 
   @Activity('cashier.close')
@@ -142,6 +145,7 @@ export class PaymentsController {
     @CurrentSpace() space: Space,
     @Body() dto: CashCloseDto,
   ) {
+    assertCan(user, 'cashClose');
     return this.payments.close(db, user, space.id, dto);
   }
 

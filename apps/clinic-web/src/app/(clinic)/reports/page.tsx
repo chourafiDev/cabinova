@@ -25,6 +25,7 @@ import { RevenueChart, RevenueTable } from "./_components/revenue-chart";
 import { SeriesChart, SeriesTable } from "./_components/series-chart";
 import { KpiCard } from "../_components/kpi-card";
 import { cn } from "@/lib/utils";
+import { can } from "@/lib/permissions";
 
 export const generateMetadata = () => pageTitle("reports");
 
@@ -52,7 +53,7 @@ function periodOf(params: Record<string, string | string[] | undefined>) {
 /** Statistiques: what the agenda says about a period, for the responsible doctor and the doctors. */
 export default async function ReportsPage({ searchParams }: PageProps<"/reports">) {
 	const state = await getClinicState();
-	if (state.status !== "signed-in" || !["owner", "doctor"].includes(state.session.user.role)) notFound();
+	if (state.status !== "signed-in" || !can(state.session.user, "reports")) notFound();
 	const { user } = state.session;
 	const params = await searchParams;
 	const { preset, from, to } = periodOf(params);

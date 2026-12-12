@@ -6,10 +6,11 @@ import { useTranslations } from "next-intl";
 import { useCurrentUser } from "@/components/current-user";
 import { IconArrowRight, IconClock, IconStethoscope } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { dossierHref, fullName, isMedicalRole } from "@/lib/patients";
+import { dossierHref, fullName } from "@/lib/patients";
 import { useNow } from "@/lib/use-now";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
 import { useWaiting } from "../appointments/_components/use-today";
+import { can } from "@/lib/permissions";
 
 const PILL = "h-8 rounded-full border !shadow-none";
 
@@ -20,7 +21,7 @@ const PILL = "h-8 rounded-full border !shadow-none";
  */
 export function VisitChips() {
 	const user = useCurrentUser();
-	const doctor = isMedicalRole(user.role);
+	const doctor = can(user, "medical");
 	const { waiting, inConsultation } = useWaiting();
 	const actions = useWaitingActions();
 	const now = useNow();

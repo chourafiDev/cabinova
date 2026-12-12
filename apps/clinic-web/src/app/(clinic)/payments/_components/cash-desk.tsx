@@ -45,6 +45,7 @@ import { type Desk, type PaymentMethod, parseMad } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { CheckoutDialog } from "./checkout-dialog";
+import { can } from "@/lib/permissions";
 
 /** How a visit stands: nothing billed yet, settled, partly paid, owed. */
 function Settlement({ total, paid, balance }: { total: number | null; paid: number; balance: number | null }) {
@@ -82,6 +83,7 @@ function Rest({ balance }: { balance: number | null }) {
  */
 export function CashDesk({ spaceName }: { spaceName: string | null }) {
 	const user = useCurrentUser();
+	const mayCollect = can(user, "collect");
 	const desk = useQuery({ queryKey: ["desk"], queryFn: () => api<Desk>("/cashier/today") });
 	const [checkout, setCheckout] = useState<string | null>(null);
 	const [viewing, setViewing] = useState<string | null>(null);
@@ -120,9 +122,11 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 						<IconLock className="size-3" /> {t("closed")}
 					</Badge>
 				) : (
-					<Button variant="outline" onClick={() => setClosing(true)}>
-						<IconLock /> {t("close")}
-					</Button>
+					can(user, "cashClose") && (
+						<Button variant="outline" onClick={() => setClosing(true)}>
+							<IconLock /> {t("close")}
+						</Button>
+					)
 				)}
 			</div>
 
@@ -213,11 +217,11 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 										<TableCell className="text-end">
 											<Button
 													size="sm"
-													variant={owed && !closed ? "default" : "outline"}
+													variant={owed && !closed && mayCollect ? "default" : "outline"}
 													// Voir: the visit's details, read only; only Encaisser opens the checkout.
-													onClick={() => (owed && !closed ? setCheckout(v.id) : setViewing(v.id))}
+													onClick={() => (owed && !closed && mayCollect ? setCheckout(v.id) : setViewing(v.id))}
 												>
-												{owed && !closed ? (
+												{owed && !closed && mayCollect ? (
 													<>
 														<IconReceipt /> {t("collect")}
 													</>
@@ -237,7 +241,7 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 
 			<CheckoutDialog appointmentId={checkout} onOpenChange={(o) => !o && setCheckout(null)} />
 			<VisitSheet appointmentId={viewing} onOpenChange={(o) => !o && setViewing(null)} />
-			<CloseDialog open={closing} onOpenChange={setClosing} owner={user.role === "owner"} />
+			<CloseDialog open={closing} onOpenChange={setClosing} owner={can(user, "cashReports")} />
 		</div>
 	);
 }

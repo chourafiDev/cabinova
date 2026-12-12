@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { NEW_PATIENT_HREF } from "@/lib/patients";
 import type { ClinicSession } from "@/lib/session";
 import { useFormat } from "@/lib/use-format";
+import { can } from "@/lib/permissions";
 
 /** Greeting, today's date and the two most frequent actions. */
 export function WelcomeBanner({
@@ -30,16 +31,20 @@ export function WelcomeBanner({
 					{upcoming > 0 ? t("upcoming", { count: upcoming, cabinet }) : t("none", { cabinet })}
 				</p>
 				<div className="mt-4 flex flex-wrap gap-2">
-					<Button asChild size="sm" className="bg-white text-black hover:bg-white/90">
-						<Link href="/appointments?view=day">
-							<IconCalendarAdd /> {t("newAppointment")}
-						</Link>
-					</Button>
-					<Button asChild size="sm" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
-						<Link href={NEW_PATIENT_HREF}>
-							<IconUserAdd /> {t("newPatient")}
-						</Link>
-					</Button>
+					{can(session.user, "agenda") && (
+						<Button asChild size="sm" className="bg-white text-black hover:bg-white/90">
+							<Link href="/appointments?view=day">
+								<IconCalendarAdd /> {t("newAppointment")}
+							</Link>
+						</Button>
+					)}
+					{can(session.user, "patients") && (
+						<Button asChild size="sm" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">
+							<Link href={NEW_PATIENT_HREF}>
+								<IconUserAdd /> {t("newPatient")}
+							</Link>
+						</Button>
+					)}
 				</div>
 			</div>
 

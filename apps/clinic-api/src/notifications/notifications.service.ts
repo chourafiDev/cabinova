@@ -1,4 +1,5 @@
 import type { Pool } from '@neondatabase/serverless';
+import { can } from '../auth/roles.js';
 import { Injectable, Logger } from '@nestjs/common';
 import { CatalogService } from '../database/catalog.module.js';
 
@@ -36,10 +37,14 @@ export class NotificationsService {
 
   constructor(private readonly catalog: CatalogService) {}
 
-  async list(db: Pool, tenantId: string, user: { id: string; role: string }) {
+  async list(
+    db: Pool,
+    tenantId: string,
+    user: { id: string; role: string; permissions?: Record<string, boolean> },
+  ) {
     // Independent: the billing copy only touches the current devis/factures.
     await Promise.all([
-      user.role === 'owner' && this.syncBilling(db, tenantId, user.id),
+      can(user, 'billing') && this.syncBilling(db, tenantId, user.id),
       db.query(
         `delete from notifications
           where user_id = $1 and created_at < now() - make_interval(days => $2)`,

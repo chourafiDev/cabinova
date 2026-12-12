@@ -1,5 +1,7 @@
 // Types and helpers of Équipe (clinic-api src/team).
 
+import type { Permission } from "./permissions";
+
 export type StaffRole = "doctor" | "secretary";
 
 export type MemberStatus = "active" | "invited" | "expired" | "disabled";
@@ -20,6 +22,10 @@ export type Member = {
 	/** Appointments to come with them as the doctor. */
 	upcomingAppointments: number;
 	twoFactor: boolean;
+	/** Every right with its value for this member (role + the owner's choices). */
+	permissions: Record<Permission, boolean>;
+	/** The rights set apart from the role's defaults. */
+	customPermissions: Permission[];
 };
 
 export type Quota = { used: number; max: number | null };

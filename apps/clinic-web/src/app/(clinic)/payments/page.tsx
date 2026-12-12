@@ -34,6 +34,7 @@ import { HistoryFilters } from "./_components/history-filters";
 import { LatePayments } from "./_components/late-payments";
 import { CloseDetailButton } from "./_components/close-sheet";
 import { PrintLink } from "@/components/print-dialog";
+import { can } from "@/lib/permissions";
 
 export const generateMetadata = () => pageTitle("payments");
 
@@ -64,7 +65,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/payment
 	const state = await getClinicState();
 	if (state.status !== "signed-in") notFound();
 	const { user, spaces } = state.session;
-	const owner = user.role === "owner";
+	const owner = can(user, "cashReports");
 	const params = await searchParams;
 	const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 	const views = owner ? VIEWS : VIEWS.filter((v) => DESK_VIEWS.includes(v));

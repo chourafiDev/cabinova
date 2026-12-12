@@ -56,12 +56,12 @@ import {
   ageOf,
   formatFileNumber,
   formatPhone,
-  isMedicalRole,
   type PatientFile,
   patientHref,
 } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
+import { can } from "@/lib/permissions";
 
 /**
  * The usual next step: the desk checks patients in, the doctor calls them
@@ -140,7 +140,7 @@ export function AppointmentPanel() {
 function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }) {
   const { canWrite } = useCalendar();
   const { openEdit } = useAppointmentDialogs();
-  const { role } = useCurrentUser();
+  const user = useCurrentUser();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [checkout, setCheckout] = useState(false);
@@ -153,7 +153,7 @@ function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }
   const patientId = event.patient.id;
   const start = parseISO(event.startDate);
   const end = parseISO(event.endDate);
-  const doctor = isMedicalRole(role);
+  const doctor = can(user, "medical");
   const step = NEXT_STEP[event.status];
   const next = step && (doctor || !DOCTOR_STATUSES.includes(step.status)) ? step : undefined;
   const lockedForDesk = !doctor && DOCTOR_STATUSES.includes(event.status);

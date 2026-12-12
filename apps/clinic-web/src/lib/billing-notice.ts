@@ -1,4 +1,5 @@
 import type { ClinicSession } from "./session";
+import { can } from "./permissions";
 
 const DAY = 86_400_000;
 /** From this many days left, the trial banner turns amber. */
@@ -17,7 +18,7 @@ export type BillingNotice =
  * the trial countdown, the unpaid devis, then any invoice waiting. Staff never see billing.
  */
 export function billingNotice(session: ClinicSession, now: Date): BillingNotice | null {
-	if (session.user.role !== "owner") return null;
+	if (!can(session.user, "billing")) return null;
 	const { status, trialEndsAt, quotePending, invoiceDueAt } = session.subscription;
 	if (status === "past_due") return { kind: quotePending ? "quote-due" : "past-due", tone: "danger" };
 	// Issued before the period ends: the plan still runs, payment is expected.

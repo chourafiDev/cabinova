@@ -32,7 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
-import { formatFileNumber, isMedicalRole } from "@/lib/patients";
+import { formatFileNumber } from "@/lib/patients";
 import {
 	type Account,
 	type Act,
@@ -45,6 +45,7 @@ import {
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { PrintLink } from "@/components/print-dialog";
+import { can } from "@/lib/permissions";
 
 /** Queries a checkout refreshes (desk, patient file, visit). */
 // Appointments carry their account too (Patients vus: réglé or not).
@@ -181,9 +182,10 @@ function CheckoutForm({
 	const queryClient = useQueryClient();
 	const inline = useContext(Inline);
 	const { appointment: visit } = account;
-	const owner = user.role === "owner";
-	// The réduction is the doctor’s; the desk sees it, never changes it.
-	const medical = isMedicalRole(user.role);
+	// Adds a tarif to the price list from here; the others type a free line.
+	const owner = can(user, "tarifs");
+	// The réduction and the mutuelle's Non: the doctors' by default (Équipe › Permissions).
+	const medical = can(user, "pricing");
 	// The dossier records the acts; money is taken at the desk.
 	const collects = !inline;
 	const [rows, setRows] = useState<Row[]>(() => account.items.map(rowOf));
@@ -686,7 +688,7 @@ function CheckoutForm({
 				</Footer>
 			) : (
 				<Footer className="gap-2">
-					{!locked && remaining > 0 ? (
+					{!locked && remaining > 0 && can(user, "collect") ? (
 						<>
 							<Button type="button" variant="outline" disabled={saving || !changed} onClick={() => save(false)}>
 								{t("saveOnly")}
@@ -830,7 +832,7 @@ function Movements({
 	const format = useFormat();
 	const { mad, clock: time } = format;
 	const owner = user.role === "owner";
-	const canRefund = owner && !account.dayClosed && account.paid > 0 && account.chargeId;
+	const canRefund = can(user, "refunds") && !account.dayClosed && account.paid > 0 && account.chargeId;
 
 	return (
 		<section className="grid gap-2">

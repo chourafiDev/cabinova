@@ -14,13 +14,14 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TableColumns } from "@/components/table-columns";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Appointment, Practitioner } from "@/lib/appointments";
-import { dossierHref, formatFileNumber, fullName, isMedicalRole, patientHref, sourceLabel } from "@/lib/patients";
+import { dossierHref, formatFileNumber, fullName, patientHref, sourceLabel } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { useNow } from "@/lib/use-now";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
 import { cn } from "@/lib/utils";
 import { useWaiting } from "./use-today";
 import { WalkInSheet } from "./walk-in-sheet";
+import { can } from "@/lib/permissions";
 
 /** Past this, an arrival after the appointment time is late. */
 const LATE_AFTER_MINUTES = 5;
@@ -47,7 +48,7 @@ export function WaitingRoom({ practitioners }: { practitioners: Practitioner[] }
 	const t = useTranslations("agenda.waiting");
 	const { waiting, inConsultation, left, isPending, isError } = useWaiting();
 	const actions = useWaitingActions();
-	const doctor = isMedicalRole(useCurrentUser().role);
+	const doctor = can(useCurrentUser(), "medical");
 
 	return (
 		<div className="grid gap-4">

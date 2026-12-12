@@ -37,6 +37,7 @@ export default async function ClinicLayout({ children }: LayoutProps<'/'>) {
         id: session.user.id,
         name: session.user.name,
         role: session.user.role,
+        permissions: session.user.permissions,
       }}
     >
       <SidebarProvider defaultOpen={defaultOpen}>
@@ -44,7 +45,6 @@ export default async function ClinicLayout({ children }: LayoutProps<'/'>) {
           cabinet={session.cabinet}
           spaces={session.spaces}
           subscription={session.subscription}
-          role={session.user.role}
         />
         {/* Inset panel: fixed frame on desktop, the page scrolls inside it. */}
         <SidebarInset className="min-w-0 md:h-[calc(100svh-1rem)] md:overflow-y-auto md:border md:border-black/5 dark:md:border-white/5">
@@ -53,7 +53,7 @@ export default async function ClinicLayout({ children }: LayoutProps<'/'>) {
           {notice && <BillingBanner notice={notice} />}
           <div className="flex min-w-0 flex-1 flex-col p-4">{children}</div>
           <SiteFooter />
-          <Dock spaces={session.spaces} role={session.user.role} />
+          <Dock spaces={session.spaces} />
           <StaffAlerts />
           <KeyboardShortcuts
             navigation={allNavItems

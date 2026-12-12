@@ -1,5 +1,6 @@
 // Types and helpers of Paramètres (clinic-api src/settings and spaces).
 import type { OpeningHours, Space } from "./session";
+import type { Permission } from "./permissions";
 
 export type { OpeningHours };
 
@@ -59,19 +60,21 @@ export type SettingsSection = {
 	ownerOnly?: boolean;
 	/** Doctors only (owner included): their own medical settings. */
 	medicalOnly?: boolean;
+	/** Shown to members with this right (Équipe › Permissions). */
+	permission?: Permission;
 };
 
 export const SETTINGS_SECTIONS: SettingsSection[] = [
 	{ href: "/settings/profile", key: "profile" },
 	{ href: "/settings/medications", key: "medications", medicalOnly: true },
-	{ href: "/settings/cabinet", key: "cabinet", ownerOnly: true },
-	{ href: "/settings/spaces", key: "spaces", ownerOnly: true },
-	{ href: "/settings/hours", key: "hours", ownerOnly: true },
-	{ href: "/settings/tarifs", key: "tarifs", ownerOnly: true },
-	{ href: "/settings/sources", key: "sources", ownerOnly: true },
+	{ href: "/settings/cabinet", key: "cabinet", permission: "settings" },
+	{ href: "/settings/spaces", key: "spaces", permission: "settings" },
+	{ href: "/settings/hours", key: "hours", permission: "settings" },
+	{ href: "/settings/tarifs", key: "tarifs", permission: "tarifs" },
+	{ href: "/settings/sources", key: "sources", permission: "settings" },
 	{ href: "/settings/integrations", key: "integrations", ownerOnly: true },
-	{ href: "/settings/sessions", key: "sessions", ownerOnly: true },
-	{ href: "/settings/activity", key: "activity", ownerOnly: true },
+	{ href: "/settings/sessions", key: "sessions", permission: "team" },
+	{ href: "/settings/activity", key: "activity", permission: "activity" },
 ];
 
 /** Days in the order a French week is read (Monday first), as OpeningHours keys. */

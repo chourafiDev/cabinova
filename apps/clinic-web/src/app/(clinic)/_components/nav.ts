@@ -14,6 +14,7 @@ import {
 	IconVideo,
 	IconWallet,
 } from "@/components/icons";
+import { can, type Permission, type Viewer } from "@/lib/permissions";
 
 export type NavItem = {
 	/** In messages/<locale>/nav.json, under items. */
@@ -24,6 +25,8 @@ export type NavItem = {
 	shortcut?: string;
 	/** Only these roles see it (everyone when absent). */
 	roles?: string[];
+	/** Only members with this right see it (Équipe › Permissions). */
+	permission?: Permission;
 };
 
 export const navGroups: { key: string; items: NavItem[] }[] = [
@@ -75,14 +78,14 @@ export const navGroups: { key: string; items: NavItem[] }[] = [
 				key: "reports",
 				href: "/reports",
 				icon: IconChart,
-				roles: ["owner", "doctor"],
+				permission: "reports",
 			},
 		],
 	},
 	{
 		key: "administration",
 		items: [
-			{ key: "staff", href: "/staff", icon: IconIdCard, roles: ["owner"] },
+			{ key: "staff", href: "/staff", icon: IconIdCard, permission: "team" },
 			{ key: "settings", href: "/settings", icon: IconSettings },
 		],
 	},
@@ -91,8 +94,8 @@ export const navGroups: { key: string; items: NavItem[] }[] = [
 export const allNavItems = navGroups.flatMap((g) => g.items);
 
 /** What this person sees in the sidebar and the command palette. */
-export const visibleNavItems = (items: NavItem[], role: string) =>
-	items.filter((i) => !i.roles || i.roles.includes(role));
+export const visibleNavItems = (items: NavItem[], user: Viewer) =>
+	items.filter((i) => (!i.roles || i.roles.includes(user.role)) && (!i.permission || can(user, i.permission)));
 
 /**
  * The Agenda page's open tab, as the page decides it: the one in the URL,

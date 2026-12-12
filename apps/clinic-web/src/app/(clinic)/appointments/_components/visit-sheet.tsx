@@ -23,7 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api-client";
 import { type Certificate, periodDays } from "@/lib/certificates";
 import { initials } from "@/lib/format";
-import { formatFileNumber, isMedicalRole } from "@/lib/patients";
+import { formatFileNumber } from "@/lib/patients";
 import { useCurrentUser } from "@/components/current-user";
 import { type Account, METHODS, type PaymentMethod, parseMad, toInput } from "@/lib/payments";
 import { Input } from "@/components/ui/input";
@@ -31,6 +31,7 @@ import type { Prescription } from "@/lib/prescriptions";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { PrintLink } from "@/components/print-dialog";
+import { can } from "@/lib/permissions";
 
 /**
  * A finished visit, for the front desk: what to take from the patient (and
@@ -148,7 +149,9 @@ function PaymentTab({ account }: { account: Account }) {
 	const [method, setMethod] = useState<PaymentMethod>("cash");
 	const [paying, setPaying] = useState(false);
 	const [savingMutuelle, setSavingMutuelle] = useState(false);
-	const medical = isMedicalRole(useCurrentUser().role);
+	const viewer = useCurrentUser();
+	const medical = can(viewer, "medical");
+	const mayCollect = can(viewer, "collect");
 
 	const { appointment: visit } = account;
 	const name = `${visit.patient.firstName} ${visit.patient.lastName}`;
@@ -317,7 +320,7 @@ function PaymentTab({ account }: { account: Account }) {
 				</p>
 			)}
 
-			{payable && !account.dayClosed && (
+			{payable && !account.dayClosed && mayCollect && (
 				<>
 				<section className="grid gap-3">
 					<div className="grid gap-2">

@@ -19,6 +19,7 @@ import { getClinicState } from "@/lib/session";
 import { useFormat } from "@/lib/use-format";
 import { SettingsCard } from "../_components/settings-card";
 import { ActivityFilters } from "./_components/activity-filters";
+import { can } from "@/lib/permissions";
 
 export const generateMetadata = () => settingsTitle("activity");
 
@@ -62,7 +63,7 @@ function Entry({ entry }: { entry: ActivityEntry }) {
 /** The cabinet's journal, for the responsible doctor: a year of who did what. */
 export default async function ActivityPage({ searchParams }: PageProps<"/settings/activity">) {
 	const state = await getClinicState();
-	if (state.status !== "signed-in" || state.session.user.role !== "owner") notFound();
+	if (state.status !== "signed-in" || !can(state.session.user, "activity")) notFound();
 	const params = await searchParams;
 	const one = (v: string | string[] | undefined) => (typeof v === "string" && v ? v : undefined);
 	const category = ACTIVITY_CATEGORIES.some((c) => c === params.categorie) ? one(params.categorie) : undefined;

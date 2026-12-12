@@ -1,8 +1,9 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { Permission } from "@/lib/permissions";
 
-export type CurrentUser = { id: string; name: string; role: string };
+export type CurrentUser = { id: string; name: string; role: string; permissions: Record<Permission, boolean> };
 
 const CurrentUserContext = createContext<CurrentUser | null>(null);
 
