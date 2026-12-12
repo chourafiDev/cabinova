@@ -14,7 +14,7 @@ import { type ManagedSpace, type OpeningHours, WEEK, openingHoursErrors, toMinut
 import { spaceLabel } from "@/lib/spaces";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
-import { SettingsCard } from "../../_components/settings-card";
+import { SettingsCard, SHEET_LIST } from "../../_components/settings-card";
 
 type Day = keyof OpeningHours;
 const MAX_PERIODS = 3;
@@ -119,13 +119,13 @@ export function OpeningHoursEditor({ space, spaces }: { space: ManagedSpace; spa
 				</>
 			}
 		>
-			<ul className="divide-y rounded-lg border">
+			<ul className={SHEET_LIST}>
 				{WEEK.map((key, day) => {
 					const label = dayNames[day];
 					const periods = hours[key];
 					const open = periods.length > 0;
 					return (
-						<li key={key} className="grid gap-2 px-3 py-2.5 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-start">
+						<li key={key} className="grid gap-2 px-5 py-2.5 sm:grid-cols-[150px_minmax(0,1fr)] sm:items-start">
 							<label className="flex h-8 items-center gap-3">
 								<Switch
 									checked={open}

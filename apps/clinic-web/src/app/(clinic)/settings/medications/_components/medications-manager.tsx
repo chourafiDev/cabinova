@@ -40,7 +40,7 @@ import {
 	medicationSearchKey,
 } from "@/lib/medications";
 import { cn } from "@/lib/utils";
-import { SettingsCard } from "../../_components/settings-card";
+import { SettingsCard, SHEET_LIST } from "../../_components/settings-card";
 
 const fold = (text: string) =>
 	text
@@ -138,11 +138,11 @@ export function MedicationsManager() {
 						{q ? t("noMatch") : t("ammps.empty")}
 					</p>
 				) : (
-					<ul className="divide-y rounded-lg border">
+					<ul className={SHEET_LIST}>
 						{shownOverrides.map((o) => {
 							const shown = nameOf(o.ammps?.name ?? o.baseName, o.ammps?.dosage ?? o.baseDosage);
 							return (
-								<li key={o.ammpsId} className={cn("flex items-start gap-3 px-3 py-2.5", o.isHidden && "opacity-60")}>
+								<li key={o.ammpsId} className={cn("flex items-start gap-3 px-5 py-2.5", o.isHidden && "opacity-60")}>
 									<span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
 										{o.isFavorite && <IconStar className="size-4 text-amber-500" aria-label={t("favorite")} />}
 										{o.isHidden && <IconEyeOff className="text-muted-foreground size-4" aria-label={t("hidden")} />}
@@ -223,9 +223,9 @@ export function MedicationsManager() {
 						{q ? t("noMatch") : t("custom.empty")}
 					</p>
 				) : (
-					<ul className="divide-y rounded-lg border">
+					<ul className={SHEET_LIST}>
 						{shownCustoms.map((c) => (
-							<li key={c.id} className="flex items-start gap-3 px-3 py-2.5">
+							<li key={c.id} className="flex items-start gap-3 px-5 py-2.5">
 								<span className="mt-0.5 flex size-4 shrink-0 items-center justify-center">
 									{c.isFavorite && <IconStar className="size-4 text-amber-500" aria-label={t("favorite")} />}
 								</span>

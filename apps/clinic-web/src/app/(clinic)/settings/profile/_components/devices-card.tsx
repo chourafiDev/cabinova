@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api-client";
 import { type DeviceSession, describeDevice } from "@/lib/settings";
 import { useFormat } from "@/lib/use-format";
-import { SettingsCard } from "../../_components/settings-card";
+import { SettingsCard, SHEET_LIST } from "../../_components/settings-card";
 
 /** Where this person is signed in; any other device can be signed out. */
 export function DevicesCard({ sessions }: { sessions: DeviceSession[] }) {
@@ -46,12 +46,12 @@ export function DevicesCard({ sessions }: { sessions: DeviceSession[] }) {
 				)
 			}
 		>
-			<ul className="divide-y rounded-lg border">
+			<ul className={SHEET_LIST}>
 				{sessions.map((s) => {
 					const device = describeDevice(s.userAgent, { unknown: common("unknownDevice"), browser: common("browser") });
 					const Icon = device.mobile ? IconMobile : IconMonitor;
 					return (
-						<li key={s.id} className="flex items-center gap-3 px-3 py-2.5">
+						<li key={s.id} className="flex items-center gap-3 px-5 py-2.5">
 							<span className="bg-muted text-muted-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
 								<Icon className="size-4" />
 							</span>
