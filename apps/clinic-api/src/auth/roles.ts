@@ -37,6 +37,8 @@ export const PERMISSIONS = [
   'refunds',
   /** Paramètres › Tarifs. */
   'tarifs',
+  /** Charges du cabinet (loyer, salaires…), recurring ones and their types; Statistiques › Résultat. */
+  'expenses',
   /** Paramètres du cabinet: cabinet, espaces, horaires, jours fériés, sources des patients. */
   'settings',
   /** Équipe: invite, edit, deactivate members (never the owner, never themself), their sessions. */

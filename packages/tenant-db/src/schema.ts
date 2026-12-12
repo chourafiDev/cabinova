@@ -1316,3 +1316,87 @@ export const patientSources = pgTable(
   // The same source twice (case aside) is a mistake.
   (t) => [uniqueIndex('patient_sources_name_idx').on(sql`lower(${t.name})`)],
 );
+
+/**
+ * Charges du cabinet (what the cabinet spends: loyer, salaires, CNSS, eau…),
+ * named "expenses" here: `charges` are what a visit costs the patient.
+ * Types: one list for the whole cabinet, each with its usual amount.
+ */
+export const expenseTypes = pgTable(
+  'expense_types',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    /** Its usual amount in centimes, offered when a charge of this type is entered. */
+    defaultAmount: integer('default_amount'),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('expense_types_name_idx').on(sql`lower(${t.name})`),
+    check('expense_types_amount_positive', sql`${t.defaultAmount} is null or ${t.defaultAmount} > 0`),
+  ],
+);
+
+/** A charge that comes back every month (Loyer, 8 000 MAD, le 5): each month due waits to be recorded. */
+export const recurringExpenses = pgTable(
+  'recurring_expenses',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    spaceId: uuid('space_id')
+      .notNull()
+      .references(() => spaces.id, { onDelete: 'restrict' }),
+    typeId: uuid('type_id')
+      .notNull()
+      .references(() => expenseTypes.id, { onDelete: 'restrict' }),
+    /** Who is paid. */
+    payee: text('payee').notNull(),
+    amount: integer('amount').notNull(),
+    /** Day of the month it is due (1–31; the month's last day when shorter). */
+    day: smallint('day').notNull(),
+    /** First day of the first month it is due. */
+    startsOn: date('starts_on').notNull(),
+    note: text('note'),
+    /** Stopped: no longer due (its recorded charges stay). */
+    active: boolean('active').notNull().default(true),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    ...timestamps,
+  },
+  (t) => [
+    check('recurring_expenses_amount_positive', sql`${t.amount} > 0`),
+    check('recurring_expenses_day_range', sql`${t.day} between 1 and 31`),
+    index('recurring_expenses_space_idx').on(t.spaceId, t.active),
+  ],
+);
+
+/** One charge paid by the cabinet, in a space, on a day. Deleted ones are kept (deleted_at). */
+export const expenses = pgTable(
+  'expenses',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    spaceId: uuid('space_id')
+      .notNull()
+      .references(() => spaces.id, { onDelete: 'restrict' }),
+    typeId: uuid('type_id')
+      .notNull()
+      .references(() => expenseTypes.id, { onDelete: 'restrict' }),
+    /** Who was paid. */
+    payee: text('payee').notNull(),
+    amount: integer('amount').notNull(),
+    paidOn: date('paid_on').notNull(),
+    note: text('note'),
+    /** Recorded for a recurring charge: which one, and the due day it settles. */
+    recurringId: uuid('recurring_id').references(() => recurringExpenses.id, { onDelete: 'set null' }),
+    dueOn: date('due_on'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+    ...timestamps,
+  },
+  (t) => [
+    check('expenses_amount_positive', sql`${t.amount} > 0`),
+    index('expenses_space_day_idx').on(t.spaceId, t.paidOn),
+    // One record per month of a recurring charge.
+    uniqueIndex('expenses_recurring_due_idx')
+      .on(t.recurringId, t.dueOn)
+      .where(sql`${t.deletedAt} is null and ${t.recurringId} is not null`),
+  ],
+);

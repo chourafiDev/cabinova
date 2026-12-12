@@ -13,6 +13,7 @@ export const PERMISSIONS = [
 	"cashReports",
 	"refunds",
 	"tarifs",
+	"expenses",
 	"settings",
 	"team",
 	"billing",
@@ -31,7 +32,7 @@ export const ROLE_PERMISSIONS: Record<string, readonly Permission[]> = {
 export const PERMISSION_GROUPS: { key: string; items: Permission[] }[] = [
 	{ key: "reception", items: ["agenda", "patients", "collect", "cashClose"] },
 	{ key: "care", items: ["medical", "reports"] },
-	{ key: "money", items: ["pricing", "cashReports", "refunds", "tarifs"] },
+	{ key: "money", items: ["pricing", "cashReports", "refunds", "tarifs", "expenses"] },
 	{ key: "admin", items: ["settings", "team", "billing", "activity"] },
 ];
 

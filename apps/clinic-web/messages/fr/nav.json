@@ -3,6 +3,7 @@
     "cabinet": "Cabinet",
     "agenda": "Agenda",
     "management": "Gestion",
+    "expenses": "Charges",
     "administration": "Administration"
   },
   "items": {
@@ -13,6 +14,9 @@
     "meetings": "Réunions",
     "messages": "Messages",
     "payments": "Encaissements",
+    "expenses": "Charges",
+    "recurringExpenses": "Charges récurrentes",
+    "expenseTypes": "Types de charges",
     "reports": "Statistiques",
     "staff": "Équipe",
     "settings": "Paramètres",

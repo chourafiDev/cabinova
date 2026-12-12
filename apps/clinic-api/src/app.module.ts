@@ -3,6 +3,8 @@ import {
   Module,
   type NestModule,
 } from '@nestjs/common';
+import { ExpensesController } from './expenses/expenses.controller.js';
+import { ExpensesService } from './expenses/expenses.service.js';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ActivityController } from './activity/activity.controller.js';
@@ -128,6 +130,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     ReportsController,
     ActsController,
     PaymentsController,
+    ExpensesController,
     MeetingsController,
     IntegrationsController,
   ],
@@ -144,6 +147,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     LabResultsService,
     SpacesService,
     SpaceGuard,
+    ExpensesService,
     AppointmentsService,
     ClosuresService,
     ConsultationsService,

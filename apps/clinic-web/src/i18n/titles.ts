@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 
-type Page = "dashboard" | "appointments" | "patients" | "payments" | "reports" | "staff" | "meetings" | "absences" | "messages";
+type Page = "dashboard" | "appointments" | "patients" | "payments" | "expenses" | "recurringExpenses" | "expenseTypes" | "reports" | "staff" | "meetings" | "absences" | "messages";
 type SettingsPage = "medications" | "activity" | "tarifs" | "sources" | "spaces" | "sessions" | "cabinet" | "profile" | "hours" | "integrations";
 
 /** The browser tab of a page, named like its menu entry. */
