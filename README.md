@@ -231,6 +231,8 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-12**
+  - **Settings lists on one white area**: medication lists (AMMPS, own medicines), patient sources, devices and opening hours sit straight on the card's sheet, no box inside the box (`SHEET_LIST`).
+  - **Équipe: seat cards (Médecins, Secrétaires) in the two-layer card**: title and count in the grey frame, bar and message on the white sheet.
   - **Dossier › Prix consultation in the two-layer card**: title and visit line in the grey frame, acts, mutuelle, réduction, totals and Enregistrer on the white sheet (the Encaissements dialog is unchanged).
   - **Certificat for « Un accompagnant »** (as the bilan): Pour le patient / Un accompagnant + name; the name fills {patient} (age and CIN left blank), or the new {accompagnant} blank in the présence model; history shows « Pour … ». Tenant migration 0049 (`certificates.companion_name`).
   - **Patient dossier in the two-layer card**: consultation sections, antécédents, ordonnance, prescription and payment histories, bilan (add + results), and the side panel's sections.

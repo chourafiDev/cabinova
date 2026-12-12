@@ -27,7 +27,7 @@ import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api-client";
 import { type CustomSource, type ManagedSource, PATIENT_SOURCES, PATIENT_SOURCES_KEY, SOURCE_NAME_MAX } from "@/lib/patients";
-import { SettingsCard } from "../../_components/settings-card";
+import { SettingsCard, SHEET_LIST } from "../../_components/settings-card";
 
 /** Owner: the Source answers the cabinet added, then the built-in ones for reference. */
 export function SourcesManager({ sources }: { sources: ManagedSource[] }) {
@@ -56,9 +56,9 @@ export function SourcesManager({ sources }: { sources: ManagedSource[] }) {
 				{sources.length === 0 ? (
 					<p className="text-muted-foreground rounded-lg border border-dashed p-4 text-center text-sm">{t("empty")}</p>
 				) : (
-					<ul className="divide-y rounded-lg border">
+					<ul className={SHEET_LIST}>
 						{sources.map((s) => (
-							<li key={s.id} className="flex items-center gap-3 px-3 py-2">
+							<li key={s.id} className="flex items-center gap-3 px-5 py-2">
 								<span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
 								<span className="text-muted-foreground shrink-0 text-xs">{t("patients", { count: s.patients })}</span>
 								<DropdownMenu>

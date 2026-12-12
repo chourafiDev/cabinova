@@ -52,6 +52,7 @@ import {
 } from "@/lib/team";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { LinkDialog } from "./link-dialog";
 import { MemberDialog } from "./member-dialog";
 
@@ -206,8 +207,8 @@ function QuotaCard({ label, hint, quota, plan }: { label: string; hint?: string;
 	const full = isFull(quota);
 	const t = useTranslations("team.quota");
 	return (
-		<div className="bg-card grid gap-2 rounded-xl border p-4">
-			<div className="flex items-baseline justify-between gap-2">
+		<div className={FRAME}>
+			<div className={FRAME_HEADER}>
 				<span className="text-sm font-medium">
 					{label}
 					{hint && <span className="text-muted-foreground font-normal"> · {hint}</span>}
@@ -217,6 +218,7 @@ function QuotaCard({ label, hint, quota, plan }: { label: string; hint?: string;
 					<span className="text-muted-foreground"> / {max ?? t("unlimited")}</span>
 				</span>
 			</div>
+			<div className={cn(SHEET, "grid gap-2.5 p-4")}>
 			{max !== null && max > 0 && (
 				<div className="bg-muted h-1.5 overflow-hidden rounded-full">
 					<div
@@ -240,6 +242,7 @@ function QuotaCard({ label, hint, quota, plan }: { label: string; hint?: string;
 								? t("left", { count: max - used, plan })
 								: t("leftShort", { count: max - used })}
 			</p>
+			</div>
 		</div>
 	);
 }
@@ -366,7 +369,7 @@ function MemberRow({
 								{pending ? <IconSpinner className="animate-spin" /> : <IconMore />}
 							</Button>
 						</DropdownMenuTrigger>
-						<DropdownMenuContent align="end" className="min-w-56">
+						<DropdownMenuContent align="end" className="min-w-72">
 							<DropdownMenuItem onSelect={() => onEdit(m)}>
 								<IconEdit /> {t("row.edit")}
 							</DropdownMenuItem>
