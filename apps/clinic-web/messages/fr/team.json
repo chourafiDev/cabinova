@@ -165,6 +165,10 @@
         "label": "Tarifs",
         "hint": "Créer, modifier et archiver les tarifs du cabinet."
       },
+      "expenses": {
+        "label": "Charges",
+        "hint": "Enregistrer les dépenses du cabinet (loyer, salaires…), les charges récurrentes et voir le résultat."
+      },
       "settings": {
         "label": "Paramètres du cabinet",
         "hint": "Informations du cabinet, espaces, horaires, jours fériés et sources des patients."

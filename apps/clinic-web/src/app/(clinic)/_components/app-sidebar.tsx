@@ -64,11 +64,14 @@ export function AppSidebar({
 			</SidebarHeader>
 
 			<SidebarContent data-tour="nav">
-				{navGroups.map((group) => (
+				{navGroups.map((group) => ({ ...group, items: visibleNavItems(group.items, user) }))
+					// A group whose items this person can't see isn't shown at all.
+					.filter((group) => group.items.length > 0)
+					.map((group) => (
 					<SidebarGroup key={group.key}>
 						<SidebarGroupLabel>{t(`groups.${group.key}`)}</SidebarGroupLabel>
 						<SidebarMenu>
-							{visibleNavItems(group.items, user).map((item) => (
+							{group.items.map((item) => (
 								<SidebarMenuItem key={item.href}>
 									<SidebarMenuButton asChild isActive={active?.href === item.href} tooltip={t(`items.${item.key}`)}>
 										<Link href={item.href}>

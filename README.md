@@ -116,6 +116,12 @@ A pnpm monorepo (`pnpm@9`, Node 22).
 - A visit paid in full is final: the checkout shows its details only, and the API refuses changes (`VISIT_SETTLED`). To correct it, cancel the payment first.
 - Tariffs, reports. Each act has a colour, picked from the calendar palette or any custom colour (colour chooser or a "#rrggbb" code); a new act without one gets the least-used palette colour.
 
+**Charges du cabinet**
+- **Charges** sidebar group (right « Charges », the responsible doctor by default) with three pages: Charges, Charges récurrentes, Types de charges. **Charges**: the months to record on top (when some are due), then the cabinet's expenses (loyer, salaires, CNSS, eau…), each of a type, to someone, paid on a day, in a space, with a remark. Search, type, space and Payée entre filters; total, count and biggest expense; 25 a page; deleted charges are kept out of the list and totals.
+- **Types**: one list for the whole cabinet, each with an optional usual amount offered when a charge is entered; a type in use can't be deleted.
+- **Récurrentes**: a charge that comes back every month (Loyer, 8 000 MAD, le 5, from a first month; the 31st falls on the month's last day). Each month due waits in **À enregistrer**, on top of the Charges page (late ones marked, last 12 months), until recorded in one click (amount and date editable, once per month). Stop / resume / delete; recorded charges stay.
+- **Statistiques › Résultat**: encaissé (payments minus refunds) minus charges per month over the period, chart and table, with the margin.
+
 **Team and communication**
 - Staff, roles (owner, doctor, secretary…), absences, sessions and activity log.
 - Internal chat, with the unread count on the header's Inbox button.
@@ -231,6 +237,7 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-12**
+  - **Charges du cabinet** (the school project's charges, for the cabinet): a **Charges** sidebar group with three pages (Charges, with the months to record on top; Charges récurrentes; Types de charges), recurring monthly charges whose due months wait to be recorded, types with a usual amount, and a Résultat tab in Statistiques (encaissé − charges, month by month). New right « Charges » (Encaissements et tarifs), the owner's by default. API `expenses/` (`/expenses`, `/expense-types`, `/recurring-expenses`, `/reports/result`); tenant migration 0051 (`expense_types`, `recurring_expenses`, `expenses`; named expenses since `charges` are a visit's honoraires).
   - **Équipe › Permissions**: a « Permissions » item in each member's menu opens its own dialog that lists the rights of their role (Dossiers médicaux, Statistiques, Réduction et mutuelle, Historique et clôtures, Remboursements, Tarifs) with a switch to give or take one away for that person only; changed rights are marked, can go back to the role's default, and the team list shows « N permissions modifiées ». All fourteen rights, grouped Accueil (Agenda et rendez-vous, Dossiers administratifs, Encaisser, Clôturer la caisse: on for both roles) / Soins / Encaissements et tarifs / Administration (Paramètres du cabinet, Équipe, Abonnement, Journal d'activité), start from the role and can be switched for the person; a member with Équipe can't change their own account or the owner's. Only the Google agenda link and team meetings stay the owner's. Enforced by the API (`can()` in `auth/roles.ts`); the app hides what can't be used. Tenant migration 0050 (`users.permissions`).
   - **Settings lists on one white area**: medication lists (AMMPS, own medicines), patient sources, devices and opening hours sit straight on the card's sheet, no box inside the box (`SHEET_LIST`).
   - **Équipe: seat cards (Médecins, Secrétaires) in the two-layer card**: title and count in the grey frame, bar and message on the white sheet.

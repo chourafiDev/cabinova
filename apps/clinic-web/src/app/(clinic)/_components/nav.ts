@@ -1,13 +1,16 @@
 import {
 	type AppIcon,
 	IconCalendar,
+	IconCalendarClock,
 	IconChart,
 	IconChat,
 	IconClock,
 	IconDashboard,
 	IconIdCard,
 	IconKanban,
+	IconReceipt,
 	IconSettings,
+	IconTag,
 	IconUserCheck,
 	IconUsers,
 	IconVacation,
@@ -80,6 +83,15 @@ export const navGroups: { key: string; items: NavItem[] }[] = [
 				icon: IconChart,
 				permission: "reports",
 			},
+		],
+	},
+	// Charges du cabinet: the list (with the months to record), recurring ones, types.
+	{
+		key: "expenses",
+		items: [
+			{ key: "expenses", href: "/expenses", icon: IconReceipt, permission: "expenses" },
+			{ key: "recurringExpenses", href: "/expenses/recurring", icon: IconCalendarClock, permission: "expenses" },
+			{ key: "expenseTypes", href: "/expenses/types", icon: IconTag, permission: "expenses" },
 		],
 	},
 	{

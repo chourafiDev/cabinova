@@ -3,6 +3,7 @@
     "cabinet": "العيادة",
     "agenda": "المواعيد",
     "management": "التسيير",
+    "expenses": "المصاريف",
     "administration": "الإدارة"
   },
   "items": {
@@ -13,6 +14,9 @@
     "meetings": "الاجتماعات",
     "messages": "الرسائل",
     "payments": "المداخيل",
+    "expenses": "المصاريف",
+    "recurringExpenses": "المصاريف الشهرية",
+    "expenseTypes": "أنواع المصاريف",
     "reports": "الإحصائيات",
     "staff": "الفريق",
     "settings": "الإعدادات",

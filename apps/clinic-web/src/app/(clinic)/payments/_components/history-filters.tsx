@@ -114,7 +114,7 @@ export function HistoryFilters({
 }
 
 /** Du … au …: two months side by side; the second click closes it. */
-function RangePicker({
+export function RangePicker({
 	range,
 	onChange,
 }: {

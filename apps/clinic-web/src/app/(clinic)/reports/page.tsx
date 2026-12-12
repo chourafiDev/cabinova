@@ -1,7 +1,7 @@
 import { moroccoDay } from "@cabinova/morocco-time";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { IconCalendarRemove, IconChart, IconStethoscope, IconUserAdd, IconUsers, IconWallet } from "@/components/icons";
+import { IconCalendarRemove, IconChart, IconReceipt, IconStethoscope, IconUserAdd, IconUsers, IconWallet } from "@/components/icons";
 import { pageTitle } from "@/i18n/titles";
 import { COVERAGE_LABELS, type Coverage, sourceLabel } from "@/lib/patients";
 import { getFormat } from "@/lib/get-format";
@@ -21,11 +21,13 @@ import { Panel } from "./_components/panel";
 import { ReportsFilters } from "./_components/reports-filters";
 import { ReportsShell } from "./_components/reports-shell";
 import { ReportsTabs } from "./_components/reports-tabs";
+import { ResultChart, ResultTable } from "./_components/result-chart";
 import { RevenueChart, RevenueTable } from "./_components/revenue-chart";
 import { SeriesChart, SeriesTable } from "./_components/series-chart";
 import { KpiCard } from "../_components/kpi-card";
 import { cn } from "@/lib/utils";
 import { can } from "@/lib/permissions";
+import type { PeriodResult } from "@/lib/expenses";
 
 export const generateMetadata = () => pageTitle("reports");
 
@@ -66,6 +68,11 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 		if (typeof v === "string" && v) query.set(key, v);
 	}
 	const report = await apiGet<Report>(`/reports?${query}`);
+	// Résultat (encaissé − charges): for whoever manages the charges.
+	const resultQuery = new URLSearchParams({ from, to });
+	if (query.get("space")) resultQuery.set("space", query.get("space")!);
+	const result = can(user, "expenses") ? await apiGet<PeriodResult>(`/reports/result?${resultQuery}`) : null;
+	const x = await getTranslations("expenses.result");
 	const { activity, patients, period } = report;
 	const t = activity.totals;
 	const { revenue, affluence } = report;
@@ -324,6 +331,37 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 									</Panel>
 								)}
 							</div>
+						),
+					},
+				]
+			: []),
+		...(result
+			? [
+					{
+						key: "result",
+						label: x("tab"),
+						content: (
+							<>
+								<div className="grid gap-3 sm:grid-cols-3">
+									<KpiCard
+										compact
+										tone={result.total.result < 0 ? 4 : 2}
+										icon={IconChart}
+										title={x("kpi.result")}
+										value={mad(result.total.result)}
+										valueClassName={result.total.result < 0 ? "text-destructive" : undefined}
+										period={result.total.margin === null ? x("noMargin") : x("margin", { margin: format.number(result.total.margin) })}
+									/>
+									<KpiCard compact tone={1} icon={IconWallet} title={x("kpi.received")} value={mad(result.total.received)} period={periodText} />
+									<KpiCard compact tone={4} icon={IconReceipt} title={x("kpi.expenses")} value={mad(result.total.expenses)} period={periodText} />
+								</div>
+								<ChartPanel
+									title={x("chartTitle")}
+									description={x("chartHint")}
+									chart={<ResultChart months={result.months} />}
+									table={<ResultTable months={result.months} total={result.total} />}
+								/>
+							</>
 						),
 					},
 				]
