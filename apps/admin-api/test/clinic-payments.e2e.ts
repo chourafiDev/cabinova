@@ -482,12 +482,13 @@ describe('clinic: payments', () => {
       paymentId: null,
     });
 
-    // The desk can't change it; re-saving the acts keeps it.
+    // The desk can't change it (Réduction et mutuelle, a doctor's permission
+    // by default); re-saving the acts keeps it.
     const { body: refused } = await cab()
       .post(`/appointments/${visit.id}/checkout`)
       .send({ items: items(), discount: 0 })
       .expect(403);
-    expect(refused.code).toBe('MEDICAL_ONLY');
+    expect(refused).toMatchObject({ code: 'PERMISSION_DENIED', permission: 'pricing' });
     const { body: kept } = await cab()
       .post(`/appointments/${visit.id}/checkout`)
       .send({ items: items() })
