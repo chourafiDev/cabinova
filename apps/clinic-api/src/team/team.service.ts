@@ -75,7 +75,9 @@ const groupOf = (role: string) =>
   role === 'secretary' ? 'secretaries' : 'doctors';
 
 const MEMBERS = `
-  select u.id, u.name, u.email, u.role, u.active, u.permissions as overrides,
+  select u.id, u.name, u.email, u.role, u.active,
+         -- Missing before migration 0050: the roles' defaults (as in auth.service).
+         coalesce(to_jsonb(u) -> 'permissions', '{}'::jsonb) as overrides,
          u.password_hash is not null as "hasPassword",
          u.totp_enabled_at is not null as "twoFactor",
          u.invite_expires_at as "inviteExpiresAt",
