@@ -52,8 +52,7 @@
     "hintEdit": "Une dépense de l’espace {space}.",
     "type": "Type",
     "typePlaceholder": "Choisissez",
-    "noTypes": "Aucun type de charge : créez-en un d’abord.",
-    "manageTypes": "Gérer les types",
+    "noTypes": "Aucun type de charge encore : donnez un nom au premier (Loyer, Salaires…).",
     "payee": "En faveur de",
     "payeePlaceholder": "Ex. : propriétaire, Lydec, CNSS…",
     "amount": "Montant",
@@ -70,7 +69,12 @@
       "payee": "Indiquez en faveur de qui (2 caractères minimum).",
       "amount": "Saisissez un montant supérieur à 0.",
       "paidOn": "Choisissez la date."
-    }
+    },
+    "newType": "Nouveau type",
+    "newTypePlaceholder": "Nom du type, ex. : Loyer",
+    "newTypeAdd": "Ajouter le type",
+    "newTypeError": "Saisissez un nom (2 caractères minimum).",
+    "newTypeCreated": "Type « {name} » ajouté"
   },
   "types": {
     "title": "Types de charges",

@@ -262,7 +262,7 @@ function RecurringForm({
 				<Button type="button" variant="outline" onClick={onDone}>
 					{fields("cancel")}
 				</Button>
-				<Button type="submit" disabled={saving || types.length === 0}>
+				<Button type="submit" disabled={saving}>
 					{saving && <IconSpinner className="animate-spin" />} {recurring ? fields("save") : fields("create")}
 				</Button>
 			</DialogFooter>

@@ -108,7 +108,7 @@ function ExpenseForm({
 				<Button type="button" variant="outline" onClick={onDone}>
 					{t("cancel")}
 				</Button>
-				<Button type="submit" disabled={saving || types.length === 0}>
+				<Button type="submit" disabled={saving}>
 					{saving && <IconSpinner className="animate-spin" />} {expense ? t("save") : t("create")}
 				</Button>
 			</DialogFooter>
