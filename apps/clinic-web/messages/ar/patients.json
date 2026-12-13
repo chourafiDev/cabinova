@@ -296,6 +296,7 @@
     "choose": "اختيار ملفات",
     "camera": "التقاط صورة",
     "sending": "{count, plural, one {جارٍ إرسال ملف…} other {جارٍ إرسال # ملفات…}}",
-    "addTitle": "أضف وثيقة"
+    "addTitle": "أضف وثيقة",
+    "listTitle": "{count, plural, one {وثيقة واحدة} two {وثيقتان} few {# وثائق} many {# وثيقة} other {# وثيقة}}"
   }
 }

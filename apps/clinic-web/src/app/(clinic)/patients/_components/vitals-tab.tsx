@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { IconActivity, IconHeartPulse, IconRuler, IconSpinner, IconThermometer } from "@/components/icons";
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -13,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
 import { bmiOf, bmiCategory, toNumber } from "@/lib/consultations";
 import { BLOOD_GROUPS } from "@/lib/patients";
+import { cn } from "@/lib/utils";
 import { ARMS, INTEGER_MEASURES, MEASURES, type Measure, SECTIONS, type VitalSigns, vitalsKey } from "@/lib/vitals";
 
 const ICONS = { general: IconRuler, endocrinology: IconActivity, cardio: IconHeartPulse, other: IconThermometer } as const;
@@ -116,11 +118,13 @@ export function VitalsTab({ patientId, archived }: { patientId: string; archived
 					{SECTIONS.map(({ key, measures }) => {
 						const Icon = ICONS[key];
 						return (
-							<fieldset key={key} className="rounded-xl border p-4">
-								<legend className="flex items-center gap-2 px-1 text-sm font-semibold">
-									<Icon className="text-primary size-4" /> {t(`groups.${key}`)}
+							// Two-layer card: the group's name in the grey frame (a floated legend
+							// leaves the border alone), its fields on the white sheet.
+							<fieldset key={key} className={FRAME}>
+								<legend className={cn(FRAME_HEADER, "float-start w-full justify-start gap-2 text-sm font-medium")}>
+									<Icon className="text-muted-foreground size-4" /> {t(`groups.${key}`)}
 								</legend>
-								<div className="grid gap-3 sm:grid-cols-3">
+								<div className={cn(SHEET, "clear-both grid gap-3 p-4 sm:grid-cols-3")}>
 									{key === "cardio" &&
 										ARMS.map((arm) => (
 											<div key={arm} className="grid content-start gap-1 text-sm sm:col-span-3">

@@ -276,7 +276,8 @@
     "companionName": "الاسم الكامل للمرافق",
     "companionHint": "يحلّ اسمه محلّ اسم المريض في النص (وفي شهادة الحضور يملأ خانة «المرافق»)؛ وتبقى الشهادة في ملف {patient}.",
     "companionNameMissing": "أدخل اسم المرافق.",
-    "forCompanion": "لِـ {name}"
+    "forCompanion": "لِـ {name}",
+    "historyTitle": "{count, plural, one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}}"
   },
   "backToPatients": "قائمة المرضى",
   "payments": {

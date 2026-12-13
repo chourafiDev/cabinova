@@ -10,6 +10,7 @@ import {
 	IconCall,
 	IconContact,
 	IconEdit,
+	IconHistory,
 	IconIdCard,
 	IconLocation,
 	IconMail,
@@ -23,6 +24,7 @@ import { NoShowBadge } from "@/components/no-show-badge";
 import { useState } from "react";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
 import { Badge } from "@/components/ui/badge";
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -172,6 +174,29 @@ export function PatientHeader({
 	);
 }
 
+/** A block of the overview in the two-layer card: icon and title in the grey frame, the content on the white sheet. */
+function OverviewPanel({
+	icon: Icon,
+	title,
+	children,
+}: {
+	icon: React.ComponentType<{ className?: string }>;
+	title: string;
+	children: React.ReactNode;
+}) {
+	return (
+		<section className={FRAME}>
+			<header className={FRAME_HEADER}>
+				<h3 className="flex items-center gap-2 text-sm font-medium">
+					<Icon className="text-muted-foreground size-4" />
+					{title}
+				</h3>
+			</header>
+			<div className={cn(SHEET, "p-4")}>{children}</div>
+		</section>
+	);
+}
+
 /** One block of the overview; empty ones invite to complete the file. */
 function InfoCard({
 	icon: Icon,
@@ -187,11 +212,7 @@ function InfoCard({
 	const filled = rows.filter(([, v]) => v);
 	const t = useTranslations("patients.details");
 	return (
-		<section className="rounded-xl border p-4">
-			<h3 className="text-muted-foreground mb-3 flex items-center gap-2 text-xs font-medium">
-				<Icon className="size-3.5" />
-				{title}
-			</h3>
+		<OverviewPanel icon={Icon} title={title}>
 			{filled.length === 0 ? (
 				<p className="text-muted-foreground text-sm">
 					{t("notProvided")}
@@ -214,7 +235,7 @@ function InfoCard({
 					))}
 				</dl>
 			)}
-		</section>
+		</OverviewPanel>
 	);
 }
 
@@ -340,11 +361,7 @@ export function PatientDetails({
 
 						<PatientBalance patientId={patient.id} />
 
-						<section className="rounded-xl border p-4">
-							<h3 className="text-muted-foreground mb-3 flex items-center gap-2 text-xs font-medium">
-								<IconCalendarClock className="size-3.5" />
-								{t("nextAppointment")}
-							</h3>
+						<OverviewPanel icon={IconCalendarClock} title={t("nextAppointment")}>
 							{next ? (
 								<div className="flex items-center gap-3">
 									<DateTile iso={next.startsAt} />
@@ -374,7 +391,7 @@ export function PatientDetails({
 									)}
 								</p>
 							)}
-						</section>
+						</OverviewPanel>
 
 						<div className="grid gap-3 sm:grid-cols-2">
 							<InfoCard
@@ -426,13 +443,9 @@ export function PatientDetails({
 
 						{/* The patient's one note: the doctors' permanent note (edited in the dossier). */}
 						{patient.medicalProfile?.permanentNote && (
-							<section className="rounded-xl border p-4">
-								<h3 className="text-muted-foreground mb-2 flex items-center gap-2 text-xs font-medium">
-									<IconNote className="size-3.5" />
-									{t("note")}
-								</h3>
+							<OverviewPanel icon={IconNote} title={t("note")}>
 								<p className="text-sm whitespace-pre-line">{htmlToText(patient.medicalProfile.permanentNote)}</p>
-							</section>
+							</OverviewPanel>
 						)}
 
 						<p className="text-muted-foreground pt-1 text-xs">
@@ -456,11 +469,16 @@ export function PatientDetails({
 							)}
 						</div>
 					) : (
-						<div className="grid gap-5">
+						<div className="grid gap-3">
 							{upcoming.length > 0 && (
-								<section>
-									<h3 className="text-muted-foreground mb-1 text-xs font-medium">{t("upcoming", { count: upcoming.length })}</h3>
-									<ul className="divide-y">
+								<section className={FRAME}>
+									<header className={FRAME_HEADER}>
+										<h3 className="flex items-center gap-2 text-sm font-medium">
+											<IconCalendarClock className="text-muted-foreground size-4" />
+											{t("upcoming", { count: upcoming.length })}
+										</h3>
+									</header>
+									<ul className={cn(SHEET, "divide-y px-4")}>
 										{upcoming.map((a) => (
 											<AppointmentRow key={a.id} a={a} />
 										))}
@@ -468,9 +486,14 @@ export function PatientDetails({
 								</section>
 							)}
 							{past.length > 0 && (
-								<section>
-									<h3 className="text-muted-foreground mb-1 text-xs font-medium">{t("history", { count: past.length })}</h3>
-									<ul className="divide-y">
+								<section className={FRAME}>
+									<header className={FRAME_HEADER}>
+										<h3 className="flex items-center gap-2 text-sm font-medium">
+											<IconHistory className="text-muted-foreground size-4" />
+											{t("history", { count: past.length })}
+										</h3>
+									</header>
+									<ul className={cn(SHEET, "divide-y px-4")}>
 										{past.map((a) => (
 											<AppointmentRow key={a.id} a={a} muted />
 										))}

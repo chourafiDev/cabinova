@@ -296,6 +296,7 @@
     "choose": "Choisir des fichiers",
     "camera": "Prendre une photo",
     "sending": "{count, plural, one {Envoi d’un fichier…} other {Envoi de # fichiers…}}",
-    "addTitle": "Ajoutez un document"
+    "addTitle": "Ajoutez un document",
+    "listTitle": "{count, plural, one {# document} other {# documents}}"
   }
 }

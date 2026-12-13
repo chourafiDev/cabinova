@@ -20,6 +20,7 @@ import {
 	IconWarning,
 } from "@/components/icons";
 import { useModifierLabel } from "@/components/keyboard-shortcuts";
+import { FRAME, SHEET } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -84,14 +85,15 @@ function OptionalSection({
 }) {
 	const t = useTranslations("patients.form");
 	return (
-		<section className={cn("rounded-xl border transition-colors", open && "bg-muted/30")}>
+		// Two-layer card: title and summary in the grey frame (the toggle), the fields on the white sheet when open.
+		<section className={FRAME}>
 			<button
 				type="button"
 				onClick={onToggle}
 				aria-expanded={open}
-				className="flex w-full items-center gap-3 px-4 py-3 text-start"
+				className="hover:bg-background/50 flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start transition-colors"
 			>
-				<span className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
+				<span className="bg-background text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg border">
 					<Icon className="size-4" />
 				</span>
 				<span className="grid min-w-0 flex-1">
@@ -106,7 +108,7 @@ function OptionalSection({
 					<IconPlus className="text-muted-foreground size-4" />
 				)}
 			</button>
-			{open && <div className="grid gap-4 px-4 pb-4">{children}</div>}
+			{open && <div className={cn(SHEET, "grid gap-4 p-4")}>{children}</div>}
 		</section>
 	);
 }
