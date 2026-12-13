@@ -276,7 +276,8 @@
     "companionName": "Nom et prénom de l’accompagnant",
     "companionHint": "Son nom remplace celui du patient dans le texte (pour un certificat de présence, il complète le blanc « accompagnant ») ; le certificat reste dans le dossier de {patient}.",
     "companionNameMissing": "Saisissez le nom de l’accompagnant.",
-    "forCompanion": "Pour {name}"
+    "forCompanion": "Pour {name}",
+    "historyTitle": "{count, plural, one {# certificat} other {# certificats}}"
   },
   "backToPatients": "Liste des patients",
   "payments": {

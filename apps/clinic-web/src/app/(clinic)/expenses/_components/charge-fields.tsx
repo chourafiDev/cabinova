@@ -1,11 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { toast } from "sonner";
+import { IconCheck, IconClose, IconPlus, IconSpinner } from "@/components/icons";
+import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { api } from "@/lib/api-client";
 import type { ExpenseType } from "@/lib/expenses";
 import { parseMad, toInput } from "@/lib/payments";
 
@@ -60,11 +65,13 @@ export function MoneyInput({
 	);
 }
 
+const NEW_TYPE = "__new";
+
 export function ChargeFields({
 	draft,
 	set,
 	errors,
-	types,
+	types: initialTypes,
 	idPrefix,
 }: {
 	draft: ChargeDraft;
@@ -74,23 +81,34 @@ export function ChargeFields({
 	idPrefix: string;
 }) {
 	const t = useTranslations("expenses.dialog");
-	const pickType = (typeId: string) => {
-		const type = types.find((x) => x.id === typeId);
+	// Types created here, without leaving the dialog.
+	const [added, setAdded] = useState<ExpenseType[]>([]);
+	const types = [...initialTypes, ...added.filter((a) => !initialTypes.some((x) => x.id === a.id))];
+	const [creating, setCreating] = useState(types.length === 0);
+	const choose = (type: ExpenseType) =>
 		// The type's usual amount, unless one was typed already.
-		set({ typeId, ...(type?.defaultAmount && !draft.amount ? { amount: toInput(type.defaultAmount) } : {}) });
+		set({ typeId: type.id, ...(type.defaultAmount && !draft.amount ? { amount: toInput(type.defaultAmount) } : {}) });
+	const pickType = (typeId: string) => {
+		if (typeId === NEW_TYPE) return setCreating(true);
+		const type = types.find((x) => x.id === typeId);
+		if (type) choose(type);
 	};
 	return (
 		<>
 			<div className="grid gap-4 sm:grid-cols-2">
 				<Field data-invalid={!!errors.typeId}>
 					<FieldLabel htmlFor={`${idPrefix}-type`}>{t("type")}</FieldLabel>
-					{types.length === 0 ? (
-						<p className="text-muted-foreground text-sm">
-							{t("noTypes")}{" "}
-							<Link href="/expenses/types" className="text-primary font-medium hover:underline">
-								{t("manageTypes")}
-							</Link>
-						</p>
+					{creating ? (
+						<NewTypeInline
+							id={`${idPrefix}-type`}
+							canCancel={types.length > 0}
+							onCancel={() => setCreating(false)}
+							onCreated={(type) => {
+								setAdded((list) => [...list, type]);
+								setCreating(false);
+								choose(type);
+							}}
+						/>
 					) : (
 						<Select value={draft.typeId} onValueChange={pickType}>
 							<SelectTrigger id={`${idPrefix}-type`} className="w-full" aria-invalid={!!errors.typeId}>
@@ -102,6 +120,10 @@ export function ChargeFields({
 										{type.name}
 									</SelectItem>
 								))}
+								{types.length > 0 && <SelectSeparator />}
+								<SelectItem value={NEW_TYPE} className="text-primary">
+									<IconPlus className="text-primary" /> {t("newType")}
+								</SelectItem>
 							</SelectContent>
 						</Select>
 					)}
@@ -136,5 +158,88 @@ export function NoteField({ value, onChange, id }: { value: string; onChange: (v
 			<FieldLabel htmlFor={id}>{t("note")}</FieldLabel>
 			<Textarea id={id} rows={2} maxLength={500} placeholder={t("notePlaceholder")} value={value} onChange={(e) => onChange(e.target.value)} />
 		</Field>
+	);
+}
+
+/**
+ * A type created inside the charge dialog: its name (Entrée adds it, Échap
+ * cancels); the usual amount can be set later in Types de charges. No
+ * nested <form>: the dialog's own form would catch Enter.
+ */
+function NewTypeInline({
+	id,
+	canCancel,
+	onCancel,
+	onCreated,
+}: {
+	id: string;
+	canCancel: boolean;
+	onCancel: () => void;
+	onCreated: (type: ExpenseType) => void;
+}) {
+	const t = useTranslations("expenses.dialog");
+	const router = useRouter();
+	const [name, setName] = useState("");
+	const [error, setError] = useState<string | null>(null);
+	const [saving, setSaving] = useState(false);
+
+	const create = async () => {
+		if (name.trim().length < 2) return setError(t("newTypeError"));
+		setSaving(true);
+		setError(null);
+		try {
+			const type = await api<ExpenseType>("/expense-types", { method: "POST", body: JSON.stringify({ name }) });
+			toast.success(t("newTypeCreated", { name: type.name }));
+			onCreated(type);
+			// The filters and Types de charges know it too.
+			router.refresh();
+		} catch (err) {
+			setError(err instanceof Error ? err.message : String(err));
+		} finally {
+			setSaving(false);
+		}
+	};
+
+	return (
+		<div className="grid gap-1.5">
+			<div className="flex gap-1.5">
+				<Input
+					id={id}
+					autoFocus
+					maxLength={80}
+					placeholder={t("newTypePlaceholder")}
+					value={name}
+					aria-invalid={!!error}
+					onChange={(e) => {
+						setName(e.target.value);
+						setError(null);
+					}}
+					onKeyDown={(e) => {
+						if (e.key === "Enter") {
+							e.preventDefault();
+							void create();
+						}
+						if (e.key === "Escape" && canCancel) {
+							e.preventDefault();
+							e.stopPropagation();
+							onCancel();
+						}
+					}}
+				/>
+				{canCancel && (
+					<Button type="button" variant="ghost" size="icon" className="shrink-0" aria-label={t("cancel")} onClick={onCancel}>
+						<IconClose />
+					</Button>
+				)}
+				<Button type="button" size="icon" className="shrink-0" disabled={saving} aria-label={t("newTypeAdd")} title={t("newTypeAdd")} onClick={() => void create()}>
+					{saving ? <IconSpinner className="animate-spin" /> : <IconCheck />}
+				</Button>
+			</div>
+			{error ? (
+				<p className="text-destructive text-xs">{error}</p>
+			) : (
+				!canCancel && <p className="text-muted-foreground text-xs">{t("noTypes")}</p>
+			)}
+		</div>
 	);
 }

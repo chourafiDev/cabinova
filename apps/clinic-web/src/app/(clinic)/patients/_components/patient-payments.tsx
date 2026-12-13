@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { IconReceipt, IconWallet } from "@/components/icons";
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
@@ -55,14 +56,15 @@ export function PatientPayments({ patientId }: { patientId: string }) {
 		);
 	}
 	return (
-		<div className="grid gap-4">
-			<div className="flex items-baseline justify-between gap-3 rounded-xl border p-4">
-				<span className="text-muted-foreground text-sm">{t("dueTitle")}</span>
-				<span className={cn("text-xl font-semibold tabular-nums", data.balance > 0 && "text-amber-700 dark:text-amber-300")}>
+		// Two-layer card: what is left to pay in the grey frame, the visits on the white sheet.
+		<section className={FRAME}>
+			<header className={cn(FRAME_HEADER, "items-baseline")}>
+				<h3 className="text-sm font-medium">{t("dueTitle")}</h3>
+				<span className={cn("text-lg font-semibold tabular-nums", data.balance > 0 && "text-amber-700 dark:text-amber-300")}>
 					{format.mad(data.balance)}
 				</span>
-			</div>
-			<ul className="divide-y">
+			</header>
+			<ul className={cn(SHEET, "divide-y px-4")}>
 				{data.visits.map((v) => (
 					<li key={v.appointmentId} className="flex items-center gap-3 py-3">
 						<div className="min-w-0 flex-1">
@@ -103,6 +105,6 @@ export function PatientPayments({ patientId }: { patientId: string }) {
 				))}
 			</ul>
 			<CheckoutDialog appointmentId={checkout} onOpenChange={(o) => !o && setCheckout(null)} />
-		</div>
+		</section>
 	);
 }

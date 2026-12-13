@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { IconPill, IconPrinter, IconSignature } from "@/components/icons";
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
@@ -51,31 +52,34 @@ export function PrescriptionsTab({ patientId }: { patientId: string }) {
 	return (
 		<ul className="grid gap-3">
 			{written.map((r) => (
-				<li key={r.id} className="rounded-xl border">
-					<div className="flex items-center gap-3 border-b px-4 py-2.5">
+				// Two-layer card: date, doctor and Réimprimer in the grey frame, the medicines on the white sheet.
+				<li key={r.id} className={FRAME}>
+					<div className={FRAME_HEADER}>
 						<p className="min-w-0 flex-1 truncate text-sm font-medium first-letter:uppercase">
 							{format.date(r.date, { weekday: "short", month: "short" })}
 							{r.practitioner && <span className="text-muted-foreground font-normal"> · {r.practitioner}</span>}
 						</p>
 						<PrintAction href={`/ordonnances/${r.appointmentId}`} label={t("reprint")} />
 					</div>
-					<ol className="grid gap-1.5 px-4 py-3 text-sm">
-						{r.items.map((item, i) => (
-							<li key={i} className="flex gap-2">
-								<span className="text-muted-foreground w-4 shrink-0 text-end tabular-nums">{i + 1}.</span>
-								<span className="min-w-0">
-									<span className="font-medium">{item.medication}</span>
-									{(item.posology || item.duration) && (
-										<span className="text-muted-foreground">
-											{" — "}
-											{[item.posology, item.duration].filter(Boolean).join(", ")}
-										</span>
-									)}
-								</span>
-							</li>
-						))}
-					</ol>
-					{r.notes && <p className="text-muted-foreground border-t px-4 py-2 text-xs whitespace-pre-line">{r.notes}</p>}
+					<div className={SHEET}>
+						<ol className="grid gap-1.5 px-4 py-3 text-sm">
+							{r.items.map((item, i) => (
+								<li key={i} className="flex gap-2">
+									<span className="text-muted-foreground w-4 shrink-0 text-end tabular-nums">{i + 1}.</span>
+									<span className="min-w-0">
+										<span className="font-medium">{item.medication}</span>
+										{(item.posology || item.duration) && (
+											<span className="text-muted-foreground">
+												{" — "}
+												{[item.posology, item.duration].filter(Boolean).join(", ")}
+											</span>
+										)}
+									</span>
+								</li>
+							))}
+						</ol>
+						{r.notes && <p className="text-muted-foreground border-t px-4 py-2 text-xs whitespace-pre-line">{r.notes}</p>}
+					</div>
 				</li>
 			))}
 		</ul>
@@ -96,32 +100,41 @@ export function CertificatesTab({ patientId }: { patientId: string }) {
 	const list = certificates.data ?? [];
 	if (list.length === 0) return <Empty icon={IconSignature} title={t("empty")} />;
 
+	// Two-layer card: the count in the grey frame, the certificates on the white sheet.
 	return (
-		<ul className="divide-y rounded-xl border">
-			{list.map((c) => (
-				<li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
-					<div className="min-w-0 flex-1">
-						<p className={cn("text-sm font-medium", c.cancelledAt && "text-muted-foreground line-through")}>
-							{c.kind === "period"
-								? t("periodSummary", {
-										days: periodDays(c.startsOn, c.endsOn ?? c.startsOn) ?? 1,
-										from: format.date(c.startsOn),
-										to: format.date(c.endsOn ?? c.startsOn),
-									})
-								: t("daySummary", { date: format.date(c.startsOn) })}
-						</p>
-						<p className="text-muted-foreground text-xs">
-							{t("givenOn", { date: format.date(c.createdAt), by: c.practitioner ?? empty("unknown") })}
-							{c.cancelledAt && ` · ${t("cancelledOn", { date: format.date(c.cancelledAt), by: c.cancelledBy ?? empty("unknown") })}`}
-						</p>
-					</div>
-					{c.cancelledAt ? (
-						<Badge variant="destructive">{t("cancelled")}</Badge>
-					) : (
-						<PrintAction href={`/certificats/${c.id}`} label={t("print")} />
-					)}
-				</li>
-			))}
-		</ul>
+		<section className={FRAME}>
+			<header className={FRAME_HEADER}>
+				<h3 className="flex items-center gap-2 text-sm font-medium">
+					<IconSignature className="text-muted-foreground size-4" />
+					{t("historyTitle", { count: list.length })}
+				</h3>
+			</header>
+			<ul className={cn(SHEET, "divide-y")}>
+				{list.map((c) => (
+					<li key={c.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
+						<div className="min-w-0 flex-1">
+							<p className={cn("text-sm font-medium", c.cancelledAt && "text-muted-foreground line-through")}>
+								{c.kind === "period"
+									? t("periodSummary", {
+											days: periodDays(c.startsOn, c.endsOn ?? c.startsOn) ?? 1,
+											from: format.date(c.startsOn),
+											to: format.date(c.endsOn ?? c.startsOn),
+										})
+									: t("daySummary", { date: format.date(c.startsOn) })}
+							</p>
+							<p className="text-muted-foreground text-xs">
+								{t("givenOn", { date: format.date(c.createdAt), by: c.practitioner ?? empty("unknown") })}
+								{c.cancelledAt && ` · ${t("cancelledOn", { date: format.date(c.cancelledAt), by: c.cancelledBy ?? empty("unknown") })}`}
+							</p>
+						</div>
+						{c.cancelledAt ? (
+							<Badge variant="destructive">{t("cancelled")}</Badge>
+						) : (
+							<PrintAction href={`/certificats/${c.id}`} label={t("print")} />
+						)}
+					</li>
+				))}
+			</ul>
+		</section>
 	);
 }

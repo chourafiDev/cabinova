@@ -20,6 +20,7 @@ import {
 	IconTrash,
 	IconUpload,
 } from "@/components/icons";
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -112,11 +113,15 @@ export function DocumentsTab({ patientId, archived }: { patientId: string; archi
 			{archived ? (
 				<p className="bg-muted/60 rounded-xl px-4 py-3 text-sm">{t("archived")}</p>
 			) : (
-				<section className="bg-card grid gap-3 rounded-xl border p-3">
-					<div className="grid gap-2">
-						<p id="document-category" className="text-muted-foreground px-0.5 text-xs font-medium">
+				// Two-layer card: « Classer comme » in the grey frame, the categories and the drop zone on the white sheet.
+				<section className={FRAME}>
+					<header className={FRAME_HEADER}>
+						<h3 id="document-category" className="flex items-center gap-2 text-sm font-medium">
+							<IconUpload className="text-muted-foreground size-4" />
 							{t("classifyAs")}
-						</p>
+						</h3>
+					</header>
+					<div className={cn(SHEET, "grid gap-3 p-3")}>
 						<div role="radiogroup" aria-labelledby="document-category" className="flex flex-wrap gap-1.5 sm:grid sm:grid-cols-3">
 							{DOCUMENT_CATEGORIES.map((c) => {
 								const Icon = CATEGORY_ICONS[c];
@@ -140,113 +145,95 @@ export function DocumentsTab({ patientId, archived }: { patientId: string; archi
 								);
 							})}
 						</div>
-					</div>
 
-					<div
-						onClick={(e) => {
-							// The empty area opens the picker too; its buttons do their own thing.
-							if (!(e.target as HTMLElement).closest("button")) input.current?.click();
-						}}
-						onDragOver={(e) => {
-							e.preventDefault();
-							setDragging(true);
-						}}
-						onDragLeave={(e) => {
-							// Moving over a child isn't leaving.
-							if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
-						}}
-						onDrop={(e) => {
-							e.preventDefault();
-							setDragging(false);
-							void upload([...e.dataTransfer.files]);
-						}}
-						className={cn(
-							"flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed px-4 py-7 text-center transition-colors",
-							dragging ? "border-primary bg-primary/5" : "hover:border-primary/40 hover:bg-muted/40",
-						)}
-					>
-						<span
+						<div
+							onClick={(e) => {
+								// The empty area opens the picker too; its buttons do their own thing.
+								if (!(e.target as HTMLElement).closest("button")) input.current?.click();
+							}}
+							onDragOver={(e) => {
+								e.preventDefault();
+								setDragging(true);
+							}}
+							onDragLeave={(e) => {
+								// Moving over a child isn't leaving.
+								if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false);
+							}}
+							onDrop={(e) => {
+								e.preventDefault();
+								setDragging(false);
+								void upload([...e.dataTransfer.files]);
+							}}
 							className={cn(
-								"flex size-12 items-center justify-center rounded-full transition-all",
-								dragging ? "bg-primary text-primary-foreground scale-110" : "bg-primary/12 text-primary",
+								"flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed px-4 py-7 text-center transition-colors",
+								dragging ? "border-primary bg-primary/5" : "hover:border-primary/40 hover:bg-muted/40",
 							)}
 						>
-							<IconUpload className="size-5.5" />
-						</span>
-						<div className="grid gap-0.5">
-							<p className="text-sm font-medium">
-								{dragging ? (
-									t("dropHere", { category: t(`categories.${category}`) })
-								) : (
-									<>
-										{/* No dragging on a phone or tablet. */}
-										<span className="pointer-coarse:hidden">{t("dropTitle")}</span>
-										<span className="hidden pointer-coarse:inline">{t("addTitle")}</span>
-									</>
+							<span
+								className={cn(
+									"flex size-12 items-center justify-center rounded-full transition-all",
+									dragging ? "bg-primary text-primary-foreground scale-110" : "bg-primary/12 text-primary",
 								)}
-							</p>
-							<p className="text-muted-foreground text-xs">{t("accepted")}</p>
-						</div>
-						<div className="flex flex-wrap justify-center gap-2">
-							<Button type="button" size="sm" onClick={() => input.current?.click()}>
-								<IconUpload /> {t("choose")}
-							</Button>
-							{/* Phones and tablets: straight to the camera, for papers at the desk. */}
-							<Button
-								type="button"
-								size="sm"
-								variant="outline"
-								className="hidden pointer-coarse:inline-flex"
-								onClick={() => camera.current?.click()}
 							>
-								<IconCamera /> {t("camera")}
-							</Button>
+								<IconUpload className="size-5.5" />
+							</span>
+							<div className="grid gap-0.5">
+								<p className="text-sm font-medium">
+									{dragging ? (
+										t("dropHere", { category: t(`categories.${category}`) })
+									) : (
+										<>
+											{/* No dragging on a phone or tablet. */}
+											<span className="pointer-coarse:hidden">{t("dropTitle")}</span>
+											<span className="hidden pointer-coarse:inline">{t("addTitle")}</span>
+										</>
+									)}
+								</p>
+								<p className="text-muted-foreground text-xs">{t("accepted")}</p>
+							</div>
+							<div className="flex flex-wrap justify-center gap-2">
+								<Button type="button" size="sm" onClick={() => input.current?.click()}>
+									<IconUpload /> {t("choose")}
+								</Button>
+								{/* Phones and tablets: straight to the camera, for papers at the desk. */}
+								<Button
+									type="button"
+									size="sm"
+									variant="outline"
+									className="hidden pointer-coarse:inline-flex"
+									onClick={() => camera.current?.click()}
+								>
+									<IconCamera /> {t("camera")}
+								</Button>
+							</div>
+							{pending.length > 0 && (
+								<p className="text-muted-foreground flex items-center gap-1.5 text-xs" aria-live="polite">
+									<IconSpinner className="size-3.5 animate-spin" /> {t("sending", { count: pending.length })}
+								</p>
+							)}
 						</div>
-						{pending.length > 0 && (
-							<p className="text-muted-foreground flex items-center gap-1.5 text-xs" aria-live="polite">
-								<IconSpinner className="size-3.5 animate-spin" /> {t("sending", { count: pending.length })}
-							</p>
-						)}
+						<input
+							ref={input}
+							type="file"
+							multiple
+							accept={ACCEPTED_TYPES.join(",")}
+							className="sr-only"
+							tabIndex={-1}
+							aria-hidden
+							onChange={picked}
+						/>
+						<input
+							ref={camera}
+							type="file"
+							accept="image/*"
+							capture="environment"
+							className="sr-only"
+							tabIndex={-1}
+							aria-hidden
+							onChange={picked}
+						/>
 					</div>
-					<input
-						ref={input}
-						type="file"
-						multiple
-						accept={ACCEPTED_TYPES.join(",")}
-						className="sr-only"
-						tabIndex={-1}
-						aria-hidden
-						onChange={picked}
-					/>
-					<input
-						ref={camera}
-						type="file"
-						accept="image/*"
-						capture="environment"
-						className="sr-only"
-						tabIndex={-1}
-						aria-hidden
-						onChange={picked}
-					/>
 				</section>
-			)}
-
-			{present.length > 1 && (
-				<div className="flex flex-wrap gap-1.5">
-					<FilterChip active={!active} onClick={() => setFilter(null)} count={all.length}>
-						{t("all")}
-					</FilterChip>
-					{present.map((c) => (
-						<FilterChip
-							key={c}
-							active={active === c}
-							onClick={() => setFilter(c)}
-							count={all.filter((d) => d.category === c).length}
-						>
-							{t(`categories.${c}`)}
-						</FilterChip>
-					))}
-				</div>
 			)}
 
 			{documents.isPending ? (
@@ -258,20 +245,46 @@ export function DocumentsTab({ patientId, archived }: { patientId: string; archi
 					<p className="text-muted-foreground max-w-xs text-xs">{t("emptyHint")}</p>
 				</div>
 			) : (
-				<ul className="divide-y rounded-xl border">
-					{pending.map((name, i) => (
-						<li key={`${name}-${i}`} className="text-muted-foreground flex items-center gap-3 px-3 py-2.5 text-sm">
-							<span className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg">
-								<IconSpinner className="size-4 animate-spin" />
-							</span>
-							<span className="min-w-0 flex-1 truncate">{name}</span>
-							<span className="text-xs">{t("uploading")}</span>
-						</li>
-					))}
-					{shown.map((d) => (
-						<DocumentRow key={d.id} patientId={patientId} document={d} />
-					))}
-				</ul>
+				// Two-layer card: the count and the category filters in the grey frame, the files on the white sheet.
+				<section className={FRAME}>
+					<header className={FRAME_HEADER}>
+						<h3 className="flex items-center gap-2 text-sm font-medium">
+							<IconFolderOpen className="text-muted-foreground size-4" />
+							{t("listTitle", { count: all.length })}
+						</h3>
+						{present.length > 1 && (
+							<div className="flex flex-wrap gap-1.5">
+								<FilterChip active={!active} onClick={() => setFilter(null)} count={all.length}>
+									{t("all")}
+								</FilterChip>
+								{present.map((c) => (
+									<FilterChip
+										key={c}
+										active={active === c}
+										onClick={() => setFilter(c)}
+										count={all.filter((d) => d.category === c).length}
+									>
+										{t(`categories.${c}`)}
+									</FilterChip>
+								))}
+							</div>
+						)}
+					</header>
+					<ul className={cn(SHEET, "divide-y")}>
+						{pending.map((name, i) => (
+							<li key={`${name}-${i}`} className="text-muted-foreground flex items-center gap-3 px-3 py-2.5 text-sm">
+								<span className="bg-muted flex size-10 shrink-0 items-center justify-center rounded-lg">
+									<IconSpinner className="size-4 animate-spin" />
+								</span>
+								<span className="min-w-0 flex-1 truncate">{name}</span>
+								<span className="text-xs">{t("uploading")}</span>
+							</li>
+						))}
+						{shown.map((d) => (
+							<DocumentRow key={d.id} patientId={patientId} document={d} />
+						))}
+					</ul>
+				</section>
 			)}
 		</div>
 	);
