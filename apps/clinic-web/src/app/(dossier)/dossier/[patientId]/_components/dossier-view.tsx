@@ -6,9 +6,10 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { parseAsStringLiteral, useQueryState } from "nuqs";
 import { useCallback, useRef, useState } from "react";
+import { toast } from "sonner";
 import { DocumentsTab } from "@/app/(clinic)/patients/_components/documents-tab";
 import { PatientSheet } from "@/app/(clinic)/patients/_components/patient-sheet";
-import { CheckoutPanel } from "@/app/(clinic)/payments/_components/checkout-dialog";
+import { CheckoutPanel, type PriceHandle } from "@/app/(clinic)/payments/_components/checkout-dialog";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
 import {
 	IconArrowLeft,
@@ -196,6 +197,17 @@ export function DossierView({
 		.sort((a, b) => b.vitals.measuredAt.localeCompare(a.vitals.measuredAt));
 
 	/** Saves what is still being typed (notes, ordonnance): false when it can't be. */
+	// The price of the visit: saved with « Terminer », which stops while no act is entered.
+	const price = useRef<PriceHandle>(null);
+	const checkPrice = async () => {
+		if (!visitId || !price.current) return true;
+		const result = await price.current.flush();
+		if (result === "saved") return true;
+		toast.error(t(result === "missing" ? "priceMissing" : "priceError"));
+		void setTab("prix");
+		return false;
+	};
+
 	const flush = async () => {
 		const [notes, rx] = await Promise.all([
 			workspace.current?.flush() ?? true,
@@ -327,13 +339,14 @@ export function DossierView({
 							/>
 						)}
 					</TabsContent>
-					<TabsContent value="prix">
+					{/* Kept mounted: « Terminer » saves the price typed here. */}
+					<TabsContent value="prix" forceMount className="data-[state=inactive]:hidden">
 						{/* The acts and the payment, right here: no dialog over the consultation. Outside a visit, what was paid. */}
 						{visitId ? (
 							withVisit(
 								appointment && (
 									<div className={FRAME}>
-										<CheckoutPanel appointmentId={appointment.id} />
+										<CheckoutPanel appointmentId={appointment.id} handle={price} />
 									</div>
 								),
 							)
@@ -495,7 +508,7 @@ export function DossierView({
 						)}
 						{appointment && (
 							<div className="shrink-0">
-								<FinishButton appointment={appointment} beforeFinish={flush} />
+								<FinishButton appointment={appointment} beforeFinish={flush} checkPrice={checkPrice} onPriceMissing={() => void setTab("prix")} />
 							</div>
 						)}
 					</div>

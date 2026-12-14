@@ -528,5 +528,7 @@
       "undo": "Annuler la dernière saisie",
       "escape": "Fermer une fenêtre ou un menu"
     }
-  }
+  },
+  "priceMissing": "Ajoutez le prix de la consultation avant de terminer.",
+  "priceError": "Le prix de la consultation n’a pas pu être enregistré."
 }

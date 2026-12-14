@@ -278,6 +278,20 @@ export class AppointmentsService {
             'C’est le médecin qui fait entrer le patient et termine la consultation.',
         });
       }
+      // No visit is finished without its price (Prix consultation: at least one act).
+      if (status === 'completed' && current.status !== 'completed') {
+        const { rowCount } = await tx.query(
+          `select 1 from charges c join charge_items i on i.charge_id = c.id
+            where c.appointment_id = $1 limit 1`,
+          [id],
+        );
+        if (!rowCount) {
+          throw new ConflictException({
+            code: 'PRICE_MISSING',
+            message: 'Ajoutez le prix de la consultation avant de terminer.',
+          });
+        }
+      }
       // Re-activating a cancelled appointment needs its slot to still be free.
       if (
         RELEASED_STATUSES.includes(current.status) &&

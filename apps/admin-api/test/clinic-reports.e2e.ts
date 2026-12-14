@@ -93,6 +93,13 @@ describe('clinic: reports', () => {
           endsAt: `${start.slice(0, 13)}:30:00+01:00`,
         })
         .expect(201);
+      // A visit is finished with its price.
+      if (status === 'completed') {
+        await cab()
+          .post(`/appointments/${body.id}/checkout`)
+          .send({ items: [{ label: 'Consultation', unitPrice: 0, quantity: 1 }] })
+          .expect(200);
+      }
       await cab()
         .post(`/appointments/${body.id}/status`)
         .send({ status })

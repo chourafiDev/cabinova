@@ -132,10 +132,6 @@ export class PaymentsService {
     };
   }
 
-  /**
-   * The visit goes to the patient's mutuelle, or not: only the answer
-   * changes, paid or not, by the doctor or the desk. Its account, as after a checkout.
-   */
   /** The visit's mutuelle as it stands (null: not charged yet). */
   async mutuelleOf(db: Pool, appointmentId: string) {
     const { rows } = await db.query<{ mutuelle: boolean }>(
@@ -145,6 +141,10 @@ export class PaymentsService {
     return rows[0]?.mutuelle ?? null;
   }
 
+  /**
+   * The visit goes to the patient's mutuelle, or not: only the answer
+   * changes, paid or not, by the doctor or the desk. Its account, as after a checkout.
+   */
   async setMutuelle(
     db: Pool,
     user: ClinicUser,

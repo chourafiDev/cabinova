@@ -208,7 +208,8 @@
     "settledNotice": "Visite réglée : les actes et le montant ne se modifient plus. Pour corriger, annulez d’abord le paiement ci-dessous.",
     "mutuelle": "Mutuelle",
     "yes": "Oui",
-    "no": "Non"
+    "no": "Non",
+    "savedWithFinish": "Enregistré avec « Terminer » la consultation."
   },
   "movements": {
     "payments": "Paiements",

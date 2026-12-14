@@ -236,6 +236,16 @@ describe('clinic: agenda', () => {
     const arrived = await status('arrived');
     expect(arrived.arrivedAt).toEqual(expect.any(String));
     expect((await status('in_consultation')).arrivedAt).toBe(arrived.arrivedAt);
+    // Not without its price.
+    const missing = await cab()
+      .post(`/appointments/${firstId}/status`)
+      .send({ status: 'completed' })
+      .expect(409);
+    expect(missing.body.code).toBe('PRICE_MISSING');
+    await cab()
+      .post(`/appointments/${firstId}/checkout`)
+      .send({ items: [{ label: 'Consultation', unitPrice: 0, quantity: 1 }] })
+      .expect(200);
     await status('completed');
     const { body } = await cab()
       .put(`/appointments/${firstId}`)
@@ -358,6 +368,10 @@ describe('clinic: agenda', () => {
       firstVisit: expect.any(Boolean),
     });
 
+    await cab()
+      .post(`/appointments/${today.id}/checkout`)
+      .send({ items: [{ label: 'Consultation', unitPrice: 0, quantity: 1 }] })
+      .expect(200);
     await cab()
       .post(`/appointments/${today.id}/status`)
       .send({ status: 'completed' })

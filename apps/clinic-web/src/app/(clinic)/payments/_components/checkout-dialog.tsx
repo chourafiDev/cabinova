@@ -4,7 +4,7 @@ import { SHEET } from "@/components/panel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useImperativeHandle, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useCurrentUser } from "@/components/current-user";
 import {
@@ -90,12 +90,24 @@ export function CheckoutDialog({
  * réduction, saved with one button. No money here: the front desk
  * collects it from the patient's file (Paiements › Encaisser).
  */
-export function CheckoutPanel({ appointmentId }: { appointmentId: string }) {
+/**
+ * The dossier saves the price with « Terminer »: "saved" (or nothing to
+ * save), "missing" (no act entered yet) or "error" (shown in the panel).
+ */
+export type PriceHandle = { flush: () => Promise<"saved" | "missing" | "error"> };
+
+export function CheckoutPanel({ appointmentId, handle }: { appointmentId: string; handle?: React.Ref<PriceHandle> }) {
 	const user = useCurrentUser();
 	const [round, setRound] = useState(0);
 	return (
 		<Inline value>
-			<Checkout key={`${appointmentId}-${round}`} appointmentId={appointmentId} user={user} onDone={() => setRound((r) => r + 1)} />
+			<Checkout
+				key={`${appointmentId}-${round}`}
+				appointmentId={appointmentId}
+				user={user}
+				onDone={() => setRound((r) => r + 1)}
+				handle={handle}
+			/>
 		</Inline>
 	);
 }
@@ -141,15 +153,23 @@ function Checkout({
 	appointmentId,
 	user,
 	onDone,
+	handle,
 }: {
 	appointmentId: string;
 	user: { id: string; role: string };
 	onDone: () => void;
+	handle?: React.Ref<PriceHandle>;
 }) {
 	const account = useQuery({
 		queryKey: ["account", appointmentId],
 		queryFn: () => api<Account>(`/appointments/${appointmentId}/account`),
 	});
+	const form = useRef<PriceHandle>(null);
+	// Still loading: what the server has decides.
+	useImperativeHandle(handle, () => ({
+		flush: async () =>
+			form.current ? form.current.flush() : account.data ? (account.data.chargeId ? "saved" : "missing") : "error",
+	}));
 	const acts = useQuery({ queryKey: ["acts"], queryFn: () => api<Act[]>("/acts") });
 	const t = useTranslations("payments.checkout");
 
@@ -165,7 +185,7 @@ function Checkout({
 			</div>
 		);
 	}
-	return <CheckoutForm account={account.data} acts={acts.data} user={user} onDone={onDone} />;
+	return <CheckoutForm account={account.data} acts={acts.data} user={user} onDone={onDone} handle={form} />;
 }
 
 function CheckoutForm({
@@ -173,11 +193,13 @@ function CheckoutForm({
 	acts,
 	user,
 	onDone,
+	handle,
 }: {
 	account: Account;
 	acts: Act[];
 	user: { id: string; role: string };
 	onDone: () => void;
+	handle?: React.Ref<PriceHandle>;
 }) {
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -235,13 +257,17 @@ function CheckoutForm({
 		router.refresh();
 	};
 
+	const fail = (message: string) => {
+		setError(message);
+		return false;
+	};
 	const save = async (withPayment: boolean) => {
 		setError(null);
-		if (rows.length === 0) return setError(t("addAct"));
-		if (invalid) return setError(t("checkActs"));
-		if (discountInvalid) return setError(t("discountInvalid", { amount: mad(subtotal) }));
-		if (withPayment && (amountValue === null || amountValue <= 0)) return setError(t("invalidAmount"));
-		if (withPayment && amountValue! > remaining) return setError(t("tooMuch", { amount: mad(remaining) }));
+		if (rows.length === 0) return fail(t("addAct"));
+		if (invalid) return fail(t("checkActs"));
+		if (discountInvalid) return fail(t("discountInvalid", { amount: mad(subtotal) }));
+		if (withPayment && (amountValue === null || amountValue <= 0)) return fail(t("invalidAmount"));
+		if (withPayment && amountValue! > remaining) return fail(t("tooMuch", { amount: mad(remaining) }));
 		setSaving(true);
 		try {
 			const res = await api<Account & { paymentId: string | null }>(`/appointments/${visit.id}/checkout`, {
@@ -271,12 +297,26 @@ function CheckoutForm({
 				);
 				onDone();
 			}
+			return true;
 		} catch (err) {
-			setError(err instanceof Error ? err.message : t("saveError"));
+			return fail(err instanceof Error ? err.message : t("saveError"));
 		} finally {
 			setSaving(false);
 		}
 	};
+
+	// « Terminer » in the dossier: saved with the visit, or stopped when no act is entered.
+	useImperativeHandle(handle, () => ({
+		flush: async () => {
+			if (account.total > 0 && account.balance <= 0) return "saved";
+			if (rows.length === 0) {
+				setError(t("addAct"));
+				return "missing";
+			}
+			if (!changed && account.chargeId) return "saved";
+			return (await save(false)) ? "saved" : "error";
+		},
+	}));
 
 	const patientName = `${visit.patient.firstName} ${visit.patient.lastName}`;
 
@@ -676,14 +716,12 @@ function CheckoutForm({
 
 			{!collects ? (
 				// The doctor's one button: the desk collects from the patient's file.
-				<Footer className="items-center gap-2">
-					{!changed && account.chargeId && remaining > 0 && (
-						<p className="text-muted-foreground me-auto text-xs">{t("deskWillCollect", { amount: mad(remaining) })}</p>
-					)}
-					<Button type="button" disabled={saving || !changed || rows.length === 0} onClick={() => save(false)}>
-						{saving && <IconSpinner className="animate-spin" />} {t("save")}
-					</Button>
-				</Footer>
+				<p className="text-muted-foreground flex items-center gap-2 border-t pt-4 text-xs">
+					{saving && <IconSpinner className="size-3.5 animate-spin" />}
+					{!changed && account.chargeId && remaining > 0
+						? t("deskWillCollect", { amount: mad(remaining) })
+						: t("savedWithFinish")}
+				</p>
 			) : (
 				<Footer className="gap-2">
 					{!locked && remaining > 0 && can(user, "collect") ? (

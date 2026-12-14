@@ -7,12 +7,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { IconCheck, IconSpinner } from "@/components/icons";
 import { Button } from "@/components/ui/button";
-import { api } from "@/lib/api-client";
+import { api, ApiError } from "@/lib/api-client";
 import { type Appointment, APPOINTMENTS_KEY } from "@/lib/appointments";
 import { fullName } from "@/lib/patients";
 
 /**
- * Ends the visit: the notes are saved first, then the visit is completed and
+ * Ends the visit: the notes and the price are saved first (no price, no
+ * finish), then the visit is completed and
  * the doctor is back in the waiting room for the next patient.
  *
  * Reopened after it was finished (patient already "vu"), the same button
@@ -21,9 +22,15 @@ import { fullName } from "@/lib/patients";
 export function FinishButton({
 	appointment,
 	beforeFinish,
+	checkPrice,
+	onPriceMissing,
 }: {
 	appointment: Appointment;
 	beforeFinish: () => Promise<boolean>;
+	/** Saves the visit's price; false (no act yet, or an error): the visit stays open. */
+	checkPrice?: () => Promise<boolean>;
+	/** The server refused to finish without a price: show where to add it. */
+	onPriceMissing?: () => void;
 }) {
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -42,6 +49,8 @@ export function FinishButton({
 				toast.error(t("save.error"));
 				return;
 			}
+			// The notes are kept either way; the price must be there to finish.
+			if (checkPrice && !(await checkPrice())) return;
 			if (completed) {
 				toast.success(t("finishUpdated", { patient: fullName(appointment.patient) }));
 				void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
@@ -56,6 +65,7 @@ export function FinishButton({
 			void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
 			router.push("/appointments");
 		} catch (err) {
+			if (err instanceof ApiError && err.code === "PRICE_MISSING") onPriceMissing?.();
 			toast.error(err instanceof Error ? err.message : t("finishError"));
 		} finally {
 			setBusy(false);
