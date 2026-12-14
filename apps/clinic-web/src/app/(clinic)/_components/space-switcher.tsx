@@ -111,20 +111,20 @@ export function SpaceSwitcher({
 					<DropdownMenuTrigger asChild>
 						<SidebarMenuButton
 							size="lg"
-							className="data-[state=open]:bg-sidebar-accent"
+							className="border border-white/10 hover:text-white data-[state=open]:text-white data-[state=open]:bg-sidebar-accent/10 bg-sidebar-accent/10 hover:bg-sidebar-accent/10 focus-visible:bg-sidebar-accent/10"
 							aria-label={t("switch", { cabinet: cabinet.name, space: current.name })}
 						>
-							<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
+							<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
 								{initial(cabinet.name)}
 							</span>
 							<span className="grid min-w-0 flex-1 leading-tight">
 								<span className="truncate font-semibold">{cabinet.name}</span>
-								<p className="text-muted-foreground flex items-center gap-1 truncate text-xs">
+								<p className="text-sidebar-foreground/60 flex items-center gap-1 truncate text-xs">
 									<IconLocation className="!size-3 shrink-0" />
 									<span className="truncate">{spaceLabel(current)}</span>
 								</p>
 							</span>
-							<IconChevronsUpDown className="text-muted-foreground ms-auto size-4" />
+							<IconChevronsUpDown className="text-sidebar-foreground/60 ms-auto size-4" />
 						</SidebarMenuButton>
 					</DropdownMenuTrigger>
 					<DropdownMenuContent align="start" sideOffset={6} className="w-80 p-2">

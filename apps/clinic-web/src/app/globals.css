@@ -75,7 +75,7 @@
  *   Brand Plum #613F75  → primary, ring, active states, welcome banner, help card
  *   Ink        #1F2041  → text, sidebar (a navy black that suits the plum)
  *   White      #ffffff  → background
- *   Grey       #EFEFED  → sidebar, muted states
+ *   Grey       #EFEFED  → muted states
  * Status (coolors.co/1f2041-4b3f72-ffc857-119da4-19647e, on trial):
  *   Success    #36ad86  → paid, saved, done
  *   Warning    #FFC857  → to collect, attention (a fill: #976213 when it is text)
@@ -125,15 +125,16 @@
   --radius: 0.625rem;
 
   /* Sidebar */
-  --sidebar: var(--grey);
-  --sidebar-foreground: var(--ink);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: #ffffff;
-  /* Active & hovered items: white pill, dark text (same as normal items). */
+  /* A deep plum frame (both modes), light text on it. */
+  --sidebar: #24122e;
+  --sidebar-foreground: color-mix(in oklab, white 82%, #2c1320);
+  --sidebar-primary: color-mix(in oklab, var(--brand) 45%, white);
+  --sidebar-primary-foreground: #24122e;
+  /* Active, hovered & focused items: a white pill, plum text. */
   --sidebar-accent: #ffffff;
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: color-mix(in oklab, white 10%, var(--brand));
-  --sidebar-ring: var(--brand);
+  --sidebar-accent-foreground: #24122e;
+  --sidebar-border: color-mix(in oklab, white 12%, #2c1320);
+  --sidebar-ring: color-mix(in oklab, var(--brand) 45%, white);
 
   /* Status shades on the palette: pale tints for badges, dark ones for text.
      Mid shades (500–600: solid fills under white text) are fixed in both modes. */
@@ -203,14 +204,16 @@
     --chart-4: #71717a;
     --chart-5: color-mix(in oklab, var(--brand) 35%, white);
 
-    --sidebar: #0c0c0e;
-    --sidebar-foreground: #ececee;
-    --sidebar-primary: color-mix(in oklab, var(--brand) 55%, white);
-    --sidebar-primary-foreground: #121214;
-    --sidebar-accent: #1f1f24;
-    --sidebar-accent-foreground: #ececee;
-    --sidebar-border: #26262c;
-    --sidebar-ring: color-mix(in oklab, var(--brand) 55%, white);
+    /* A deep plum frame (both modes), light text on it. */
+    --sidebar: #2c1320;
+    --sidebar-foreground: color-mix(in oklab, white 82%, #2c1320);
+    --sidebar-primary: color-mix(in oklab, var(--brand) 45%, white);
+    --sidebar-primary-foreground: #2c1320;
+    /* Active, hovered & focused items: a white pill, plum text. */
+    --sidebar-accent: #ffffff;
+    --sidebar-accent-foreground: #2c1320;
+    --sidebar-border: color-mix(in oklab, white 12%, #2c1320);
+    --sidebar-ring: color-mix(in oklab, var(--brand) 45%, white);
 
     color-scheme: dark;
 

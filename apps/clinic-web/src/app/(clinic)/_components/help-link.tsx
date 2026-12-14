@@ -8,7 +8,7 @@ export function HelpLink() {
 	return (
 		<SidebarMenu>
 			<SidebarMenuItem>
-				<SidebarMenuButton asChild tooltip={t("action")} className="text-muted-foreground">
+				<SidebarMenuButton asChild tooltip={t("action")} className="text-sidebar-foreground/70">
 					<a href="mailto:support@cabinova.ma">
 						<IconSupport />
 						<span>{t("action")}</span>

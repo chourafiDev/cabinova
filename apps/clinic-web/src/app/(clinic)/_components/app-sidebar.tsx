@@ -47,12 +47,12 @@ export function AppSidebar({
 						<SidebarMenuItem>
 							<SidebarMenuButton size="lg" asChild>
 								<Link href="/" aria-label={t("home", { cabinet: cabinet.name })}>
-									<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
+									<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
 										{cabinet.name.replace(/^cabinet\s+/i, "").charAt(0).toUpperCase()}
 									</span>
 									<span className="grid min-w-0 leading-tight">
 										<span className="truncate font-semibold">{cabinet.name}</span>
-										<span className="truncate text-xs text-muted-foreground">
+										<span className="truncate text-xs text-sidebar-foreground/60">
 											{cabinet.specialty ?? cabinet.city ?? `${cabinet.subdomain}.cabinova.ma`}
 										</span>
 									</span>
@@ -80,13 +80,6 @@ export function AppSidebar({
 											<LinkPending />
 										</Link>
 									</SidebarMenuButton>
-									{active?.href === item.href && (
-										// Over the active item's background, at its start edge.
-										<span
-											aria-hidden
-											className="bg-primary pointer-events-none absolute start-0 top-1/2 h-4 w-1 -translate-y-1/2 rounded-full"
-										/>
-									)}
 									{item.key === "messages" && <ChatBadge />}
 								</SidebarMenuItem>
 							))}

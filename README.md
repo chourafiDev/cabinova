@@ -237,6 +237,7 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-12**
+  - **Deep plum sidebar** (`#2c1320`, light and dark mode): the frame around the page, light text; active, hovered and focused items are a white pill with plum text and a plum marker; light-plum cabinet tile and unread badge.
   - **« Non renseigné(e) » the same everywhere**: italic, in a dashed rounded pill (`EmptyValue`, new kind `notProvidedFem` for « Non renseignée »): tables (Patients, Salle d'attente, Patients vus, Charges), the patient sheet's empty blocks (with « Compléter » beside it), Statistiques › Sources.
   - **Salle d'attente: Motif column** after Acte: why the patient comes, as typed at booking (the dossier's « Motif donné à la prise de rendez-vous »), two lines at most with the full text on hover; can be hidden from the columns menu.
   - **Patient form › Informations complémentaires in the two-layer card**: each folded group (Adresse et e-mail, Couverture, Contact d'urgence…) shows its title and summary in the grey frame; opened, its fields sit on the white sheet.

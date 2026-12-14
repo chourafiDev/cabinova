@@ -16,7 +16,7 @@ export function ChatBadge() {
 	});
 	if (!data?.count) return null;
 	return (
-		<SidebarMenuBadge className="bg-primary text-primary-foreground! rounded-full" aria-label={t("unreadMessages", { count: data.count })}>
+		<SidebarMenuBadge className="bg-sidebar-primary text-sidebar-primary-foreground! rounded-full" aria-label={t("unreadMessages", { count: data.count })}>
 			{data.count > 99 ? "99+" : data.count}
 		</SidebarMenuBadge>
 	);
