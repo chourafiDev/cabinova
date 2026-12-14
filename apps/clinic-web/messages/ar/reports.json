@@ -43,7 +43,6 @@
     "age": "العمر",
     "coverage": "التغطية",
     "source": "مصادر المرضى",
-    "noSource": "غير مُدخل",
     "sourceNew": "{count, plural, one {جديد واحد} other {# جدد}}"
   },
   "ages": {

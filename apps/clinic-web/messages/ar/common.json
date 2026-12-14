@@ -257,6 +257,7 @@
   },
   "empty": {
     "notProvided": "غير مُدخل",
+    "notProvidedFem": "غير مُدخل",
     "unknown": "غير معروف",
     "notRecorded": "غير مسجَّل",
     "noReason": "بدون سبب",
