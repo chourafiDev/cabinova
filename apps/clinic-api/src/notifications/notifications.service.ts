@@ -214,7 +214,8 @@ export class NotificationsService {
         `select a.practitioner_id as doctor, ${PATIENT} as patient, pay.amount
            from payments pay
            join patients p on p.id = pay.patient_id
-           left join appointments a on a.id = pay.appointment_id
+           left join charges c on c.id = pay.charge_id
+           left join appointments a on a.id = c.appointment_id
           where pay.id = $1`,
         [paymentId],
       );
