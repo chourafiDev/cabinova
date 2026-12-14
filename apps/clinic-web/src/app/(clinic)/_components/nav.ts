@@ -34,7 +34,11 @@ export type NavItem = {
 };
 
 export const navGroups: { key: string; items: NavItem[] }[] = [
-	// The three tabs of the Agenda page, one click away each.
+	{
+		key: "main",
+		items: [{ key: "dashboard", href: "/", icon: IconDashboard, shortcut: "d" }],
+	},
+	// The Agenda page's tabs, one click away each.
 	{
 		key: "agenda",
 		items: [
@@ -73,7 +77,6 @@ export const navGroups: { key: string; items: NavItem[] }[] = [
 	{
 		key: "cabinet",
 		items: [
-			{ key: "dashboard", href: "/", icon: IconDashboard, shortcut: "d" },
 			{ key: "absences", href: "/absences", icon: IconVacation, shortcut: "c" },
 			{ key: "patients", href: "/patients", icon: IconUsers, shortcut: "p" },
 			{ key: "meetings", href: "/meetings", icon: IconVideo, shortcut: "m" },

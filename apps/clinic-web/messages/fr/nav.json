@@ -1,5 +1,6 @@
 {
   "groups": {
+    "main": "Principal",
     "cabinet": "Cabinet",
     "agenda": "Agenda",
     "management": "Gestion",

@@ -127,13 +127,13 @@
   /* Sidebar */
   /* A deep plum frame (both modes), light text on it. */
   --sidebar: #24122e;
-  --sidebar-foreground: color-mix(in oklab, white 82%, #2c1320);
+  --sidebar-foreground: color-mix(in oklab, white 82%, #24122e);
   --sidebar-primary: color-mix(in oklab, var(--brand) 45%, white);
   --sidebar-primary-foreground: #24122e;
   /* Active, hovered & focused items: a white pill, plum text. */
   --sidebar-accent: #ffffff;
   --sidebar-accent-foreground: #24122e;
-  --sidebar-border: color-mix(in oklab, white 12%, #2c1320);
+  --sidebar-border: color-mix(in oklab, white 12%, #24122e);
   --sidebar-ring: color-mix(in oklab, var(--brand) 45%, white);
 
   /* Status shades on the palette: pale tints for badges, dark ones for text.
@@ -205,14 +205,14 @@
     --chart-5: color-mix(in oklab, var(--brand) 35%, white);
 
     /* A deep plum frame (both modes), light text on it. */
-    --sidebar: #2c1320;
-    --sidebar-foreground: color-mix(in oklab, white 82%, #2c1320);
+    --sidebar: #24122e;
+    --sidebar-foreground: color-mix(in oklab, white 82%, #24122e);
     --sidebar-primary: color-mix(in oklab, var(--brand) 45%, white);
-    --sidebar-primary-foreground: #2c1320;
+    --sidebar-primary-foreground: #24122e;
     /* Active, hovered & focused items: a white pill, plum text. */
     --sidebar-accent: #ffffff;
-    --sidebar-accent-foreground: #2c1320;
-    --sidebar-border: color-mix(in oklab, white 12%, #2c1320);
+    --sidebar-accent-foreground: #24122e;
+    --sidebar-border: color-mix(in oklab, white 12%, #24122e);
     --sidebar-ring: color-mix(in oklab, var(--brand) 45%, white);
 
     color-scheme: dark;

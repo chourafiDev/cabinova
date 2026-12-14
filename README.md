@@ -237,6 +237,7 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-12**
+  - **Page header icons in brand**: the icon box beside each page title (Patients, Caisse, Paramètres, Absences, Dépenses, Réunions, Notifications, Équipe) is a plum circle with a white icon.
   - **Dossier header: no « Imprimer » menu**: each document is printed from its own tab (ordonnance, certificat, bilan biologique) or reprinted from its history.
   - **Compte rendu and Lettre saved by « Terminer »**: during a visit the two tabs have no Enregistrer / Imprimer; « Terminer la consultation » saves what was written (nothing written: nothing saved) with the notes, and reprinting is from each tab's history. Outside a visit they keep their buttons.
   - **Prix consultation saved by « Terminer »**: no Enregistrer button in the dossier's Prix consultation tab; « Terminer la consultation » saves the notes, then the acts, mutuelle and réduction, and stops with « Ajoutez le prix de la consultation avant de terminer. » (opening the tab) while no act is entered. The notes are kept either way. clinic-api enforces it too: a visit can't be set to « Terminé » without at least one act in its price (409 `PRICE_MISSING`), from the dossier, the agenda panel or État du jour.

@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import { usePatientHref } from "@/lib/use-patient-href";
 import { useTranslations } from "next-intl";

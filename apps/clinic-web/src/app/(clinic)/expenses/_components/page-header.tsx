@@ -5,7 +5,7 @@ export function PageHeader({ icon: Icon, title, subtitle, action }: { icon: AppI
 	return (
 		<header className="flex flex-wrap items-center justify-between gap-3">
 			<div className="flex items-center gap-3">
-				<span className="bg-primary/10 text-primary flex size-9 items-center justify-center rounded-lg">
+				<span className="bg-brand flex size-9 text-white items-center justify-center rounded-full">
 					<Icon className="size-4" />
 				</span>
 				<div>

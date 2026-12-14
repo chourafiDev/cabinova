@@ -1,5 +1,6 @@
 {
   "groups": {
+    "main": "الرئيسية",
     "cabinet": "العيادة",
     "agenda": "المواعيد",
     "management": "التسيير",

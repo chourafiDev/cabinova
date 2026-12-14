@@ -19,7 +19,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
 	return (
 		<div className="grid gap-4">
 			<header className="flex items-center gap-3">
-				<span className="bg-primary/10 text-primary flex size-9 items-center justify-center rounded-lg">
+				<span className="bg-brand flex size-9 text-white items-center justify-center rounded-full">
 					<IconSettings className="size-4" />
 				</span>
 				<div>

@@ -26,6 +26,7 @@ import {
   Copy,
   Danger,
   Discover,
+  Fatrows,
   Document,
   DocumentDownload,
   DocumentText,
@@ -146,7 +147,6 @@ import {
   LuRedo2,
   LuStethoscope,
   LuStrikethrough,
-  LuTable2,
   LuThermometer,
   LuUnderline,
   LuUndo2,
@@ -260,6 +260,7 @@ export const IconStar = bulk(Star1);
 export const IconStatus = bulk(RecordCircle);
 export const IconSun = bulk(Sun1);
 export const IconSupport = bulk(Lifebuoy);
+export const IconTable = bulk(Fatrows);
 export const IconTag = bulk(Tag);
 export const IconText = bulk(TextalignLeft);
 export const IconTimer = bulk(TimerStart);
@@ -317,7 +318,6 @@ export const IconSpinner: AppIcon = LuLoader;
 export const IconSpinnerCircle: AppIcon = LuLoaderCircle;
 export const IconStethoscope: AppIcon = LuStethoscope;
 export const IconStrikethrough: AppIcon = LuStrikethrough;
-export const IconTable: AppIcon = LuTable2;
 export const IconThermometer: AppIcon = LuThermometer;
 export const IconUnderline: AppIcon = LuUnderline;
 export const IconUndo: AppIcon = LuUndo2;
