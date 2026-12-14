@@ -108,6 +108,7 @@
     "coverage": "Couverture",
     "noCoverage": "Aucune",
     "reason": "Acte",
+    "motif": "Motif",
     "actions": "Actions",
     "justNow": "À l’instant",
     "empty": "La salle d’attente est vide.",

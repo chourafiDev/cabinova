@@ -153,6 +153,7 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 						<TableHead data-col="source" className="hidden lg:table-cell">{t("source")}</TableHead>
 						<TableHead data-col="coverage" className="hidden lg:table-cell">{t("coverage")}</TableHead>
 						<TableHead data-col="reason" className="hidden xl:table-cell">{t("reason")}</TableHead>
+						<TableHead data-col="motif" className="hidden lg:table-cell">{t("motif")}</TableHead>
 						<TableHead className="w-0 text-end">
 							<span className="sr-only">{t("actions")}</span>
 							<TableColumns
@@ -166,6 +167,7 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 									{ id: "source", label: t("source") },
 									{ id: "coverage", label: t("coverage") },
 									{ id: "reason", label: t("reason") },
+									{ id: "motif", label: t("motif") },
 								]}
 							/>
 						</TableHead>
@@ -241,6 +243,16 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 								</TableCell>
 								<TableCell data-col="reason" className="text-muted-foreground hidden max-w-48 truncate xl:table-cell">
 									{a.reason ?? <EmptyValue kind="noReason" />}
+								</TableCell>
+								{/* Why the patient comes, as typed at booking (the dossier's Motif). */}
+								<TableCell data-col="motif" className="hidden max-w-56 lg:table-cell">
+									{a.motif ? (
+										<span className="line-clamp-2 text-sm" title={a.motif}>
+											{a.motif}
+										</span>
+									) : (
+										<EmptyValue />
+									)}
 								</TableCell>
 								<TableCell>
 									<div className="flex items-center justify-end gap-1.5">
