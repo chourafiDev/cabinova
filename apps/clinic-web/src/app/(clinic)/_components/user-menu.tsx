@@ -36,8 +36,8 @@ export function UserMenu({ user }: { user: ClinicSession["user"] }) {
 					type="button"
 					className="hover:bg-muted data-[state=open]:bg-muted flex items-center gap-2 rounded-lg p-1 pe-2 transition-colors"
 				>
-					<Avatar className="size-8 rounded-lg">
-						<AvatarFallback className="bg-primary text-primary-foreground rounded-lg text-xs font-semibold">
+					<Avatar className="size-8 rounded-full">
+						<AvatarFallback className="bg-brand rounded-full text-xs font-semibold text-white">
 							{initials(user.name.replace(/^dr\.?\s+/i, ""))}
 						</AvatarFallback>
 					</Avatar>

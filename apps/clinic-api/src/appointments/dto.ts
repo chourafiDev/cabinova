@@ -1,5 +1,7 @@
 import { Transform } from 'class-transformer';
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsIn,
   IsISO8601,
@@ -36,6 +38,23 @@ const bool = () =>
     value === 'true' ? true : value === 'false' ? false : value,
   );
 
+export const MOTIF_NAME_MAX = 80;
+
+/** The motifs picked (names from the cabinet's list): trimmed, empty and repeated ones dropped. */
+const motifList = () =>
+  Transform(({ value }: { value: unknown }) => {
+    if (!Array.isArray(value)) return value;
+    const seen = new Set<string>();
+    return value
+      .map((v) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ') : v))
+      .filter((v) => {
+        if (typeof v !== 'string') return true;
+        if (!v || seen.has(v.toLowerCase())) return false;
+        seen.add(v.toLowerCase());
+        return true;
+      });
+  });
+
 /** Create and full update (also used by drag & drop in the agenda). */
 export class AppointmentDto {
   @IsUUID()
@@ -62,7 +81,16 @@ export class AppointmentDto {
   @MaxLength(2000)
   notes?: string | null;
 
-  /** Why the patient comes (shown in the dossier's Motif). Left out: kept as is on an update. */
+  /** The motifs from the cabinet's list. Left out: kept as is on an update. */
+  @motifList()
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  @MaxLength(MOTIF_NAME_MAX, { each: true })
+  motifs?: string[];
+
+  /** Précision, in the patient's words (shown in the dossier's Motif). Left out: kept as is on an update. */
   @clean()
   @IsOptional()
   @IsString()
@@ -95,7 +123,16 @@ export class WalkInDto {
   @MaxLength(2000)
   notes?: string | null;
 
-  /** Why the patient comes (shown in the dossier's Motif). Left out: kept as is on an update. */
+  /** The motifs from the cabinet's list. Left out: kept as is on an update. */
+  @motifList()
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(10)
+  @IsString({ each: true })
+  @MaxLength(MOTIF_NAME_MAX, { each: true })
+  motifs?: string[];
+
+  /** Précision, in the patient's words (shown in the dossier's Motif). Left out: kept as is on an update. */
   @clean()
   @IsOptional()
   @IsString()

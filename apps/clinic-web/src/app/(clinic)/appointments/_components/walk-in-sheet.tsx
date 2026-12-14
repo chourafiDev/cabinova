@@ -18,6 +18,7 @@ import {
 	SheetTitle,
 } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { MotifPicker } from "@/components/motif-picker";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
 import { type Appointment, APPOINTMENTS_KEY, type Practitioner, patchAppointment } from "@/lib/appointments";
@@ -72,7 +73,7 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 	const [patient, setPatient] = useState<PickedPatient | null>(null);
 	const [practitionerId, setPractitionerId] = useState(practitioners[0]?.id ?? "");
 	const [reason, setReason] = useState("");
-	const [motif, setMotif] = useState("");
+	const [motifs, setMotifs] = useState<string[]>([]);
 	const [notes, setNotes] = useState("");
 	const [errors, setErrors] = useState<Errors>({});
 	const [saving, setSaving] = useState(false);
@@ -121,7 +122,7 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 		try {
 			await api<Appointment>("/appointments/walk-in", {
 				method: "POST",
-				body: JSON.stringify({ patientId: patient.id, practitionerId, reason, motif, notes }),
+				body: JSON.stringify({ patientId: patient.id, practitionerId, reason, motifs, notes }),
 			});
 			toast.success(t("added"));
 			await queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
@@ -272,15 +273,8 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 
 						{/* Why the patient comes, as on the agenda: shown at the top of the dossier. */}
 						<Field>
-							<FieldLabel htmlFor="walk-in-motif">{form("motif")}</FieldLabel>
-							<Textarea
-								id="walk-in-motif"
-								rows={2}
-								maxLength={1000}
-								placeholder={form("optional")}
-								value={motif}
-								onChange={(e) => setMotif(e.target.value)}
-							/>
+							<FieldLabel htmlFor="walk-in-motifs">{form("motifs")}</FieldLabel>
+							<MotifPicker id="walk-in-motifs" value={motifs} onChange={setMotifs} />
 						</Field>
 
 						<Field>

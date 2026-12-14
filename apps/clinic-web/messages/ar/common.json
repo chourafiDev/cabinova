@@ -86,24 +86,37 @@
     "readAll": "تعليم الكل كمقروء",
     "empty": "لا توجد إشعارات حاليًا.",
     "unreadDot": "غير مقروء",
-    "appointmentAt": "موعد {time}",
     "walkIn": "بدون موعد",
     "codes": {
-      "arrived": "{patient} في قاعة الانتظار",
-      "no_show": "لم يحضر {patient}",
-      "cancelled": "أُلغي موعد {patient}",
-      "member_joined": "انضم {name} إلى فريقك",
-      "quote_due": "عرض السعر {number} للأداء",
-      "invoice_billed": "الفاتورة {number} للأداء",
-      "invoice_overdue": "الفاتورة {number} متأخرة",
-      "invoice_paid": "الفاتورة {number} متاحة",
-      "meeting_invite": "يدعوك {by} إلى اجتماع",
-      "meeting_cancelled": "ألغى {by} الاجتماع",
-      "left": "غادر {patient} دون استشارة",
-      "returned": "عاد {patient} إلى قاعة الانتظار"
+      "patient_created": "مريض جديد: {patient}",
+      "appointment_booked": "موعد جديد: {patient}",
+      "payment_received": "تم استلام دفعة: {patient}",
+      "mutuelle_on": "التعاضدية: نعم — {patient}",
+      "mutuelle_off": "التعاضدية: لا — {patient}"
     },
-    "meetingNow": "{title} · الآن",
-    "meetingAt": "{title} · {date} على الساعة {time}"
+    "appointmentOn": "{date} على {time}",
+    "by": "بواسطة {name}",
+    "seeAll": "عرض كل الإشعارات",
+    "page": {
+      "hint": "مرضى جدد، مواعيد، دفعات وتعاضدية.",
+      "summary": "{count, plural, =0 {كلها مقروءة} one {# غير مقروء} other {# غير مقروءة}} · تُحفظ 90 يوماً",
+      "all": "الكل",
+      "unreadOnly": "غير المقروءة",
+      "kind": "النوع",
+      "allKinds": "كل الأنواع",
+      "kinds": {
+        "patient": "مرضى جدد",
+        "appointment": "مواعيد جديدة",
+        "payment": "دفعات مستلمة",
+        "mutuelle": "التعاضدية"
+      },
+      "today": "اليوم",
+      "yesterday": "أمس",
+      "noMatch": "لا إشعارات لهذا الفلتر.",
+      "emptyHint": "تصل عندما يضيف الفريق مريضاً أو يحجز موعداً أو يحصّل دفعة أو يغيّر التعاضدية.",
+      "loadError": "تعذّر تحميل الإشعارات.",
+      "more": "عرض المزيد"
+    }
   },
   "space": {
     "switch": "{cabinet}، الفضاء {space} — تغيير الفضاء",
@@ -266,5 +279,12 @@
     "noData": "لا بيانات",
     "firstValue": "أول قياس",
     "notCollected": "لم يُحصَّل بعد"
+  },
+  "motifPicker": {
+    "placeholder": "اختر سبباً أو أكثر",
+    "search": "ابحث عن سبب أو أضفه…",
+    "empty": "لا يوجد سبب.",
+    "add": "إضافة « {name} »",
+    "addError": "تعذّرت الإضافة"
   }
 }

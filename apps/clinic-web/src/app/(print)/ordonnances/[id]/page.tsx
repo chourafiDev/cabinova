@@ -112,15 +112,15 @@ export default async function PrescriptionPage({ params, searchParams }: PagePro
 					/>
 				) : (
 				<>
-				{/* As doctors write it: the name underlined, how to take it below. */}
-				<ul className="grid gap-5">
+				{/* As doctors write it: numbered, the name underlined, how to take it below. */}
+				<ol className="grid list-decimal gap-5 ps-5 marker:font-semibold">
 					{rx.items.map((item, i) => (
-						<li key={i} className="grid gap-2 break-inside-avoid">
+						<li key={i} className="break-inside-avoid">
 							<p className="font-semibold underline underline-offset-2">{item.medication}</p>
-							{doseLine(item) && <p>{doseLine(item)}</p>}
+							{doseLine(item) && <p className="mt-2">{doseLine(item)}</p>}
 						</li>
 					))}
-				</ul>
+				</ol>
 
 				{rx.notes && (
 					<div className="mt-6 border-t border-dashed pt-3">

@@ -82,7 +82,17 @@
     "history": "السجل · {count}",
     "minutes": "{count} د",
     "dossier": "الملف الطبي",
-    "source": "المصدر"
+    "source": "المصدر",
+    "gap": {
+      "sameDay": "في نفس يوم الزيارة السابقة",
+      "days": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} other {# يوما}}",
+      "weeks": "{count, plural, one {أسبوع واحد} two {أسبوعان} few {# أسابيع} other {# أسبوعا}}",
+      "months": "{count, plural, one {شهر واحد} two {شهران} few {# أشهر} other {# شهرا}}",
+      "years": "{count, plural, one {سنة واحدة} two {سنتان} few {# سنوات} other {# سنة}}",
+      "after": "بعد {gap} من الزيارة السابقة",
+      "lastVisit": "آخر زيارة: منذ {gap}",
+      "lastVisitToday": "آخر زيارة: اليوم"
+    }
   },
   "account": {
     "due": "المبلغ المتبقي:",
@@ -105,7 +115,11 @@
     "archiveHint": "يخرج الملف من قائمة المرضى النشطين ويبقى متاحًا في «مؤرشفون». لا يُحذف أبدًا ويمكن استعادته في أي وقت.",
     "cancel": "إلغاء",
     "restore": "استعادة",
-    "archive": "أرشفة"
+    "archive": "أرشفة",
+    "reason": "سبب الأرشفة",
+    "reasonPlaceholder": "مثال: انتقل المريض، ملف مكرر، متوفى…",
+    "reasonRequired": "اذكر السبب (3 أحرف على الأقل).",
+    "archivedBecause": "السبب: {reason}"
   },
   "medical": {
     "saved": "تم حفظ السوابق",
@@ -243,7 +257,6 @@
     "emptyForm": "أدخل مؤشرًا واحدًا على الأقل.",
     "halfPressure": "أدخل قيمتي ضغط الدم: الانقباضي والانبساطي.",
     "by": "بواسطة {name}",
-    "archived": "هذا الملف مؤرشف: لا يمكن إضافة مؤشرات إليه.",
     "short": {
       "weightKg": "الوزن",
       "heightCm": "الطول",
@@ -260,7 +273,13 @@
       "bpLeft": "ض.د يسار",
       "bmi": "م.ك.ج",
       "bloodGroup": "الفصيلة"
-    }
+    },
+    "historyTitle": "السجل · {count}",
+    "historyEmpty": "لا توجد مؤشرات حيوية مسجلة.",
+    "historyHint": "تُسجَّل من قاعة الانتظار: زر «المؤشرات الحيوية» في سطر المريض.",
+    "loadError": "تعذر تحميل المؤشرات الحيوية.",
+    "take": "المؤشرات الحيوية",
+    "sheetDescription": "تُسجَّل في قاعة الانتظار وتظهر في ملف الطبيب."
   },
   "documents": {
     "title": "وثائق المريض",

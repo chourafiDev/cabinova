@@ -32,6 +32,7 @@ import {
   IconSpinner,
   IconStethoscope,
   IconText,
+  IconTrash,
 } from "@/components/icons";
 import { NoShowBadge } from "@/components/no-show-badge";
 import { useCurrentUser } from "@/components/current-user";
@@ -44,6 +45,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Sheet, SheetContent, SHEET_AT_END, SheetTitle } from "@/components/ui/sheet";
 import { api } from "@/lib/api-client";
 import {
@@ -67,7 +76,7 @@ import { can } from "@/lib/permissions";
  * The usual next step: the desk checks patients in, the doctor calls them
  * in, then goes back to the dossier, the one place a visit is finished.
  */
-const NEXT_STEP: Partial<Record<AppointmentStatus, { status: AppointmentStatus; label: "arrived" | "openFile" }>> = {
+export const NEXT_STEP: Partial<Record<AppointmentStatus, { status: AppointmentStatus; label: "arrived" | "openFile" }>> = {
   scheduled: { status: "arrived", label: "arrived" },
   confirmed: { status: "arrived", label: "arrived" },
   // The doctor takes the patient by opening their file.
@@ -75,7 +84,7 @@ const NEXT_STEP: Partial<Record<AppointmentStatus, { status: AppointmentStatus; 
   in_consultation: { status: "in_consultation", label: "openFile" },
 };
 /** The doctor's statuses: the front desk neither sets them nor changes them. */
-const DOCTOR_STATUSES: AppointmentStatus[] = ["in_consultation", "completed"];
+export const DOCTOR_STATUSES: AppointmentStatus[] = ["in_consultation", "completed"];
 
 /** From this width the panel sits beside the calendar; below, it slides over it. */
 const WIDE = "(min-width: 1280px)";
@@ -145,6 +154,7 @@ function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [checkout, setCheckout] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const t = useTranslations();
   const panel = useTranslations("agenda.panel");
   const statusLabel = useTranslations("common.appointmentStatus");
@@ -188,6 +198,22 @@ function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }
       setBusy(false);
       void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
       void queryClient.invalidateQueries({ queryKey: ["patient-appointments", patientId] });
+    }
+  }
+
+  async function remove() {
+    setBusy(true);
+    try {
+      await api(`/appointments/${event.id}`, { method: "DELETE" });
+      toast.success(panel("deleted"));
+      setDeleting(false);
+      onClose();
+      void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
+      void queryClient.invalidateQueries({ queryKey: ["patient-appointments", patientId] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : panel("deleteError"));
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -334,8 +360,36 @@ function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }
               </Button>
             )}
           </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+            disabled={busy}
+            onClick={() => setDeleting(true)}
+          >
+            <IconTrash className="size-4" />
+            {panel("delete")}
+          </Button>
         </footer>
       )}
+      <Dialog open={deleting} onOpenChange={(open) => !busy && setDeleting(open)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{panel("deleteTitle", { name: event.title })}</DialogTitle>
+            <DialogDescription>{panel("deleteHint")}</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleting(false)} disabled={busy}>
+              {panel("deleteCancel")}
+            </Button>
+            <Button variant="destructive" onClick={remove} disabled={busy}>
+              {busy && <IconSpinner className="animate-spin" />}
+              {panel("deleteConfirm")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
       <CheckoutDialog appointmentId={checkout ? event.id : null} onOpenChange={setCheckout} />
     </>
   );

@@ -32,6 +32,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
+import { APPOINTMENTS_KEY } from "@/lib/appointments";
 import { formatFileNumber } from "@/lib/patients";
 import {
 	type Account,
@@ -184,7 +185,7 @@ function CheckoutForm({
 	const { appointment: visit } = account;
 	// Adds a tarif to the price list from here; the others type a free line.
 	const owner = can(user, "tarifs");
-	// The réduction and the mutuelle's Non: the doctors' by default (Équipe › Permissions).
+	// The réduction: the doctors' by default (Équipe › Permissions).
 	const medical = can(user, "pricing");
 	// The dossier records the acts; money is taken at the desk.
 	const collects = !inline;
@@ -359,10 +360,6 @@ function CheckoutForm({
 						</div>
 					)}
 					<div className="flex justify-between">
-						<dt className="text-muted-foreground">{t("mutuelle")}</dt>
-						<dd>{account.mutuelle ? t("yes") : t("no")}</dd>
-					</div>
-					<div className="flex justify-between">
 						<dt className="text-muted-foreground">{t("alreadyPaid")}</dt>
 						<dd className="tabular-nums">{mad(account.paid)}</dd>
 					</div>
@@ -373,6 +370,8 @@ function CheckoutForm({
 						</div>
 					)}
 				</dl>
+				{/* Paid in full: the mutuelle still switches (the feuille de soins comes later). */}
+				<MutuelleSwitch appointmentId={visit.id} value={account.mutuelle} onSaved={(next) => queryClient.setQueryData(["account", visit.id], next)} />
 
 				{account.payments.length > 0 && (
 					<Movements
@@ -547,7 +546,6 @@ function CheckoutForm({
 				id="checkout-mutuelle"
 				value={mutuelle}
 				onChange={setMutuelle}
-				locked={!medical && account.mutuelle}
 			/>
 
 			{medical && (
@@ -1040,33 +1038,22 @@ function RefundForm({
 	);
 }
 
-/** Mutuelle Oui (green) / Non (red), as in the dossier's Prix consultation and the visit's Détail. */
+/**
+ * Mutuelle Oui (green) / Non (red): always a switch, for the doctor and the
+ * desk alike, wherever the visit's answer shows.
+ */
 export function MutuelleChoice({
 	id,
 	value,
 	onChange,
 	disabled,
-	locked = false,
 }: {
 	id: string;
 	value: boolean;
 	onChange: (value: boolean) => void;
 	disabled?: boolean;
-	/** A Oui the doctor gave, seen by the desk: said as text, not to be changed. */
-	locked?: boolean;
 }) {
 	const t = useTranslations("payments.checkout");
-	if (locked) {
-		return (
-			<section className="grid gap-1.5">
-				<p className="text-sm font-medium">{t("mutuelle")}</p>
-				<p className="border-success/30 bg-success/10 text-success flex w-fit items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium">
-					<IconCheckCircle className="size-4 shrink-0" />
-					{t("mutuelleByDoctor")}
-				</p>
-			</section>
-		);
-	}
 	return (
 		<section className="grid gap-1.5">
 			<p id={id} className="text-sm font-medium">
@@ -1095,5 +1082,51 @@ export function MutuelleChoice({
 				))}
 			</div>
 		</section>
+	);
+}
+
+/**
+ * The switch on a paid visit's checkout: it saves at once (PUT /appointments/:id/mutuelle) and refreshes the lists.
+ */
+export function MutuelleSwitch({
+	appointmentId,
+	value,
+	onSaved,
+}: {
+	appointmentId: string;
+	value: boolean;
+	onSaved?: (account: Account) => void;
+}) {
+	const t = useTranslations("agenda.seen.detail");
+	const queryClient = useQueryClient();
+	const [current, setCurrent] = useState(value);
+	const [saving, setSaving] = useState(false);
+	const [shown, setShown] = useState(value);
+	// A new answer from the server (another desk, a refetch) replaces ours.
+	if (value !== shown) {
+		setShown(value);
+		setCurrent(value);
+	}
+	const change = async (next: boolean) => {
+		if (next === current) return;
+		setCurrent(next);
+		setSaving(true);
+		try {
+			const account = await api<Account>(`/appointments/${appointmentId}/mutuelle`, {
+				method: "PUT",
+				body: JSON.stringify({ mutuelle: next }),
+			});
+			toast.success(t("mutuelleSaved"));
+			onSaved?.(account);
+			void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
+		} catch (err) {
+			setCurrent(!next);
+			toast.error(err instanceof Error ? err.message : t("mutuelleError"));
+		} finally {
+			setSaving(false);
+		}
+	};
+	return (
+		<MutuelleChoice id={`mutuelle-${appointmentId}`} value={current} onChange={(v) => void change(v)} disabled={saving} />
 	);
 }

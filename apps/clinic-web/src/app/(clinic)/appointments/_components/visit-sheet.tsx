@@ -7,7 +7,6 @@ import { toast } from "sonner";
 import { MutuelleChoice, PAYMENT_KEYS } from "@/app/(clinic)/payments/_components/checkout-dialog";
 import {
 	IconCheckCircle,
-	IconClose,
 	IconLock,
 	IconPill,
 	IconPrinter,
@@ -84,7 +83,7 @@ function Visit({ appointmentId }: { appointmentId: string }) {
 			<SheetHeader className="border-b p-5">
 				{visit && name ? (
 					<div className="flex items-center gap-3">
-						<span className="bg-primary/12 text-primary flex size-11 shrink-0 items-center justify-center rounded-xl text-base font-semibold">
+						<span className="bg-brand flex size-11 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white">
 							{initials(name)}
 						</span>
 						<div className="min-w-0">
@@ -150,7 +149,6 @@ function PaymentTab({ account }: { account: Account }) {
 	const [paying, setPaying] = useState(false);
 	const [savingMutuelle, setSavingMutuelle] = useState(false);
 	const viewer = useCurrentUser();
-	const medical = can(viewer, "medical");
 	const mayCollect = can(viewer, "collect");
 
 	const { appointment: visit } = account;
@@ -259,29 +257,15 @@ function PaymentTab({ account }: { account: Account }) {
 				</section>
 			)}
 
-			{/* Until the visit is paid it can be changed, except a Oui for the desk (the doctor's); once paid, it's said as text. */}
-			{charged &&
-				(payable && !account.dayClosed ? (
-					<MutuelleChoice
-						id="visit-mutuelle"
-						value={account.mutuelle}
-						locked={!medical && account.mutuelle}
-						disabled={savingMutuelle}
-						onChange={(value) => value !== account.mutuelle && void setMutuelle(value)}
-					/>
-				) : (
-					<p
-						className={cn(
-							"flex items-center gap-2 rounded-lg border px-3 py-2.5 text-sm font-medium",
-							account.mutuelle
-								? "border-success/30 bg-success/10 text-success"
-								: "border-destructive/30 bg-destructive/10 text-destructive",
-						)}
-					>
-						{account.mutuelle ? <IconCheckCircle className="size-4 shrink-0" /> : <IconClose className="size-4 shrink-0" />}
-						{account.mutuelle ? t("mutuelleYes") : t("mutuelleNo")}
-					</p>
-				))}
+			{/* Always a switch, paid or not, for the doctor and the desk alike. */}
+			{charged && (
+				<MutuelleChoice
+					id="visit-mutuelle"
+					value={account.mutuelle}
+					disabled={savingMutuelle}
+					onChange={(value) => value !== account.mutuelle && void setMutuelle(value)}
+				/>
+			)}
 
 			{received.length > 0 && (
 				<section className="grid gap-2">

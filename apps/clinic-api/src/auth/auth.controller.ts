@@ -15,7 +15,6 @@ import { ConfigService } from '@nestjs/config';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 import { ClinicService } from '../clinic/clinic.service.js';
-import { NotificationsService } from '../notifications/notifications.service.js';
 import { OnboardingService } from '../onboarding/onboarding.service.js';
 import { SpacesService } from '../spaces/spaces.service.js';
 import type { Env } from '../config/env.js';
@@ -47,7 +46,6 @@ export class AuthController {
     private readonly clinic: ClinicService,
     private readonly onboarding: OnboardingService,
     private readonly spaces: SpacesService,
-    private readonly notifications: NotificationsService,
     private readonly twoFactor: TwoFactorService,
     private readonly team: TeamService,
     private readonly activity: ActivityService,
@@ -216,7 +214,6 @@ export class AuthController {
   ) {
     const user = await this.auth.acceptInvitation(db, token, body.password);
     if (!user) throw this.invalidLink();
-    if (user.joined) await this.notifications.memberJoined(db, user.id);
     this.activity.later(() =>
       this.activity.record(db, {
         action: user.joined ? 'team.joined' : 'auth.password_reset',

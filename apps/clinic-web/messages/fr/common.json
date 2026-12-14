@@ -86,24 +86,37 @@
     "readAll": "Tout marquer comme lu",
     "empty": "Aucune notification pour le moment.",
     "unreadDot": "Non lue",
-    "appointmentAt": "Rendez-vous de {time}",
     "walkIn": "Sans rendez-vous",
     "codes": {
-      "arrived": "{patient} est en salle d’attente",
-      "no_show": "{patient} n’est pas venu(e)",
-      "cancelled": "Rendez-vous de {patient} annulé",
-      "member_joined": "{name} a rejoint votre équipe",
-      "quote_due": "Devis {number} à régler",
-      "invoice_billed": "Facture {number} à régler",
-      "invoice_overdue": "Facture {number} en retard",
-      "invoice_paid": "Facture {number} disponible",
-      "meeting_invite": "{by} vous invite à une réunion",
-      "meeting_cancelled": "Réunion annulée par {by}",
-      "left": "{patient} est parti(e) sans consultation",
-      "returned": "{patient} est revenu(e) en salle d’attente"
+      "patient_created": "Nouveau patient : {patient}",
+      "appointment_booked": "Nouveau rendez-vous : {patient}",
+      "payment_received": "Paiement reçu : {patient}",
+      "mutuelle_on": "Mutuelle passée à Oui : {patient}",
+      "mutuelle_off": "Mutuelle passée à Non : {patient}"
     },
-    "meetingNow": "{title} · maintenant",
-    "meetingAt": "{title} · {date} à {time}"
+    "appointmentOn": "{date} à {time}",
+    "by": "Par {name}",
+    "seeAll": "Voir toutes les notifications",
+    "page": {
+      "hint": "Nouveaux patients, rendez-vous, paiements et mutuelle.",
+      "summary": "{count, plural, =0 {Tout est lu} one {# non lue} other {# non lues}} · gardées 90 jours",
+      "all": "Toutes",
+      "unreadOnly": "Non lues",
+      "kind": "Type",
+      "allKinds": "Tous les types",
+      "kinds": {
+        "patient": "Nouveaux patients",
+        "appointment": "Nouveaux rendez-vous",
+        "payment": "Paiements reçus",
+        "mutuelle": "Mutuelle"
+      },
+      "today": "Aujourd’hui",
+      "yesterday": "Hier",
+      "noMatch": "Aucune notification pour ce filtre.",
+      "emptyHint": "Elles arrivent quand l’équipe ajoute un patient, prend un rendez-vous, encaisse ou change la mutuelle.",
+      "loadError": "Impossible de charger les notifications.",
+      "more": "Voir plus"
+    }
   },
   "space": {
     "switch": "{cabinet}, espace {space} — changer d’espace",
@@ -266,5 +279,12 @@
     "noData": "Pas de données",
     "firstValue": "Première mesure",
     "notCollected": "Pas encore encaissé"
+  },
+  "motifPicker": {
+    "placeholder": "Choisir un ou plusieurs motifs",
+    "search": "Chercher ou ajouter un motif…",
+    "empty": "Aucun motif trouvé.",
+    "add": "Ajouter « {name} »",
+    "addError": "Ajout impossible"
   }
 }

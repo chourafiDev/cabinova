@@ -186,19 +186,13 @@ describe('clinic: payments', () => {
     expect(second).toMatchObject({ balance: 0, paid: 55000, mutuelle: true });
     cardPaymentId = second.paymentId;
 
-    // A Oui is the doctor's to take back: the desk can't, nor through a checkout.
-    const { body: locked } = await cab()
-      .put(`/appointments/${appointmentId}/mutuelle`)
-      .send({ mutuelle: false })
-      .expect(403);
-    expect(locked.code).toBe('MUTUELLE_LOCKED');
-    // The doctor switches it, even once paid: only the answer changes.
-    const { body: off } = await cab(owner)
+    // The desk switches it too, even a Oui and once paid: only the answer changes.
+    const { body: off } = await cab()
       .put(`/appointments/${appointmentId}/mutuelle`)
       .send({ mutuelle: false })
       .expect(200);
     expect(off).toMatchObject({ mutuelle: false, paid: 55000, balance: 0 });
-    // Setting Oui stays open to the desk.
+    // And back to Oui.
     const { body: on } = await cab()
       .put(`/appointments/${appointmentId}/mutuelle`)
       .send({ mutuelle: true })

@@ -55,7 +55,9 @@ export type Appointment = {
 	/** The act's colour on the agenda, when the reason is one of them. */
 	reasonColor: ActColor | null;
 	notes: string | null;
-	/** Why the patient comes, typed at booking (shown in the dossier's Motif). */
+	/** The motifs picked from the cabinet's list (Paramètres › Motifs). */
+	motifs: string[];
+	/** Précision, in the patient's words, beside the motifs (shown in the dossier's Motif). */
 	motif: string | null;
 	/** Checked in at the front desk (waiting room order). */
 	arrivedAt: string | null;
@@ -121,6 +123,7 @@ export const toEvent = (a: Appointment): IEvent => ({
 	reason: a.reason,
 	reasonShort: a.reasonShort,
 	notes: a.notes,
+	motifs: a.motifs,
 	motif: a.motif,
 });
 
@@ -151,3 +154,16 @@ export function durationLabel(min: number, locale = "fr-MA") {
 	const rest = min % 60;
 	return `${Math.floor(min / 60)} ${hours}${rest ? ` ${String(rest).padStart(2, "0")}` : ""}`;
 }
+
+/** A motif of the cabinet's list (GET /appointment-motifs). */
+export type AppointmentMotif = { id: string; name: string };
+/** In Paramètres › Motifs, with the number of appointments booked with it. */
+export type ManagedMotif = AppointmentMotif & { appointments: number };
+export const APPOINTMENT_MOTIFS_KEY = ["appointment-motifs"] as const;
+/** Longest motif name (clinic-api MOTIF_NAME_MAX) and most motifs on one appointment. */
+export const MOTIF_NAME_MAX = 80;
+export const MOTIFS_MAX = 10;
+
+/** Motifs then précision, as one line of text ("HTA, Diabète · depuis 3 jours"). */
+export const motifText = (a: { motifs?: string[]; motif?: string | null }) =>
+	[(a.motifs ?? []).join(", "), a.motif?.trim()].filter(Boolean).join(" · ");

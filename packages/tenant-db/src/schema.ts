@@ -272,6 +272,8 @@ export const patients = pgTable(
     /** Administrative note (never medical). */
     notes: text('notes'),
     archivedAt: timestamp('archived_at', { withTimezone: true }),
+    /** Why the file was archived (asked when archiving; cleared on restore). */
+    archiveReason: text('archive_reason'),
     createdBy: uuid('created_by').references(() => users.id, {
       onDelete: 'set null',
     }),
@@ -404,7 +406,9 @@ export const appointments = pgTable(
     status: appointmentStatus('status').notNull().default('scheduled'),
     /** Motif (short, shown on the agenda). */
     reason: text('reason'),
-    /** Why the patient comes, in their words (taken at booking): shown in the dossier's Motif. */
+    /** The motifs picked from the cabinet's list (Paramètres › Motifs), by name: renaming one renames it here. */
+    motifs: text('motifs').array().notNull().default(sql`'{}'::text[]`),
+    /** Précision: details in the patient's words, beside the motifs (shown in the dossier's Motif). */
     motif: text('motif'),
     /** Front-desk note (never medical). */
     notes: text('notes'),
@@ -1315,6 +1319,22 @@ export const patientSources = pgTable(
   },
   // The same source twice (case aside) is a mistake.
   (t) => [uniqueIndex('patient_sources_name_idx').on(sql`lower(${t.name})`)],
+);
+
+/**
+ * The booking form's motifs (Paramètres › Motifs): one list for the whole
+ * cabinet, started with common ones. An appointment keeps the names it was
+ * booked with; a removed motif stays on past appointments.
+ */
+export const appointmentMotifs = pgTable(
+  'appointment_motifs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('appointment_motifs_name_idx').on(sql`lower(${t.name})`)],
 );
 
 /**

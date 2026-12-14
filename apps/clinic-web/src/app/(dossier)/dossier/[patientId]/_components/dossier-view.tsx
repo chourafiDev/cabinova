@@ -246,8 +246,8 @@ export function DossierView({
 		{ value: "documents", icon: IconFolderOpen, label: t("tabs.documents"), badge: documents.data?.length },
 		{ value: "certificat", icon: IconSignature, label: t("tabs.certificat") },
 		{ value: "bilan-biologique", icon: IconLab, label: t("tabs.bilanBiologique"), dot: draftDot("bilan-biologique") },
-		{ value: "prix", icon: IconReceipt, label: t("tabs.prix") },
 		{ value: "ordonnance", icon: IconPill, label: t("tabs.prescription"), badge: lines, dot: savingDot(rxState) },
+		{ value: "prix", icon: IconReceipt, label: t("tabs.prix") },
 		{ value: "compte-rendu", icon: IconDocument, label: t("tabs.compteRendu"), dot: draftDot("compte-rendu") },
 		{ value: "lettres", icon: IconMail, label: t("tabs.lettres"), dot: draftDot("lettres") },
 	];

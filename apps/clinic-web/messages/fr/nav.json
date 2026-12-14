@@ -24,13 +24,15 @@
     "waiting": "Salle d’attente",
     "board": "Patient aujourd’hui",
     "seen": "Patients vus",
-    "dayList": "État du jour"
+    "dayList": "État du jour",
+    "notifications": "Notifications"
   },
   "home": "{cabinet} — tableau de bord",
   "titles": {
     "settings": "{page} · Paramètres",
     "activity": "Journal d’activité",
     "tarifs": "Tarifs",
+    "motifs": "Motifs de rendez-vous",
     "sources": "Sources des patients",
     "spaces": "Espaces",
     "sessions": "Sessions actives",

@@ -47,6 +47,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { MotifPicker } from "@/components/motif-picker";
 import { Textarea } from "@/components/ui/textarea";
 import { ApiError, api } from "@/lib/api-client";
 import { APPOINTMENTS_KEY, DURATIONS } from "@/lib/appointments";
@@ -89,7 +90,7 @@ const schemaOf = (
 			.max(200)
 			.refine((v) => !reasonRequired || v.length > 0, t("chooseReason")),
 		notes: z.string().trim().max(2000),
-		motif: z.string().trim().max(1000),
+		motifs: z.array(z.string()).max(10),
 	});
 type Values = z.infer<ReturnType<typeof schemaOf>>;
 
@@ -157,7 +158,7 @@ export function AppointmentFormDialog({
 				duration: differenceInMinutes(parseISO(event.endDate), start),
 				reason: event.reason ?? "",
 				notes: event.notes ?? "",
-				motif: event.motif ?? "",
+				motifs: event.motifs ?? [],
 			};
 		}
 		const hour = startTime?.hour ?? 9;
@@ -171,7 +172,7 @@ export function AppointmentFormDialog({
 			duration: defaultDuration,
 			reason: "",
 			notes: "",
-			motif: "",
+			motifs: [],
 		};
 	};
 
@@ -259,7 +260,7 @@ export function AppointmentFormDialog({
 					endsAt: addMinutes(startsAt, values.duration).toISOString(),
 					reason: values.reason,
 					notes: values.notes,
-					motif: values.motif,
+					motifs: values.motifs,
 					allowOverlap,
 				}),
 			});
@@ -519,19 +520,19 @@ export function AppointmentFormDialog({
 								<FieldError errors={[errors.reason]} />
 							</Field>
 
-							<Field data-invalid={!!errors.motif}>
-								<FieldLabel htmlFor="appointment-motif">
-									{t("motif")}
+							<Field>
+								<FieldLabel htmlFor="appointment-motifs">
+									{t("motifs")}
 								</FieldLabel>
-								<Textarea
-									id="appointment-motif"
-									rows={2}
-									maxLength={1000}
-									placeholder={t("optional")}
-									{...form.register("motif")}
+								<Controller
+									control={form.control}
+									name="motifs"
+									render={({ field }) => (
+										<MotifPicker id="appointment-motifs" value={field.value} onChange={field.onChange} />
+									)}
 								/>
-								<FieldError errors={[errors.motif]} />
 							</Field>
+
 
 							<Field data-invalid={!!errors.notes}>
 								<FieldLabel htmlFor="appointment-notes">

@@ -10,6 +10,12 @@ describe('richOrNull', () => {
     ).toBe('<p style="text-align:right">Toux <em>sèche</em></p><ul><li>a</li></ul>lien');
   });
 
+  it("keeps a numbered list's start (ordonnance lines), nothing else on it", () => {
+    expect(richOrNull('<ol start="2" type="a" class="x"><li><p>Doliprane</p></li></ol>')).toBe(
+      '<ol start="2"><li><p>Doliprane</p></li></ol>',
+    );
+  });
+
   it('gives null when no text is left', () => {
     expect(richOrNull('<p></p>')).toBeNull();
     expect(richOrNull('<p> <br /></p>')).toBeNull();

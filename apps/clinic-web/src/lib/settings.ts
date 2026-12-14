@@ -56,7 +56,7 @@ export const DEFAULT_OPENING_HOURS: OpeningHours = {
 
 export type SettingsSection = {
 	href: string;
-	key: "profile" | "medications" | "cabinet" | "spaces" | "hours" | "tarifs" | "sources" | "sessions" | "activity" | "integrations";
+	key: "profile" | "medications" | "cabinet" | "spaces" | "hours" | "tarifs" | "motifs" | "sources" | "sessions" | "activity" | "integrations";
 	ownerOnly?: boolean;
 	/** Doctors only (owner included): their own medical settings. */
 	medicalOnly?: boolean;
@@ -71,6 +71,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
 	{ href: "/settings/spaces", key: "spaces", permission: "settings" },
 	{ href: "/settings/hours", key: "hours", permission: "settings" },
 	{ href: "/settings/tarifs", key: "tarifs", permission: "tarifs" },
+	{ href: "/settings/motifs", key: "motifs", permission: "settings" },
 	{ href: "/settings/sources", key: "sources", permission: "settings" },
 	{ href: "/settings/integrations", key: "integrations", ownerOnly: true },
 	{ href: "/settings/sessions", key: "sessions", permission: "team" },

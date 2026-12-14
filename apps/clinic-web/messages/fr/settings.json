@@ -24,6 +24,10 @@
       "label": "Tarifs",
       "hint": "Actes et honoraires"
     },
+    "motifs": {
+      "label": "Motifs de rendez-vous",
+      "hint": "« Pourquoi vient-il ? »"
+    },
     "sources": {
       "label": "Sources des patients",
       "hint": "« Comment nous a-t-il connus ? »"
@@ -208,7 +212,8 @@
       "lab_request_create": "a rédigé un bilan biologique pour",
       "lab_request_update": "a modifié un bilan biologique de",
       "letter_create": "a rédigé une lettre ou un compte rendu pour",
-      "letter_update": "a modifié une lettre ou un compte rendu de"
+      "letter_update": "a modifié une lettre ou un compte rendu de",
+      "appointment_delete": "a supprimé définitivement le rendez-vous de"
     }
   },
   "cabinet": {
@@ -291,6 +296,28 @@
     "deleteHint": "Elle ne sera plus proposée dans la fiche patient.",
     "deleteKeep": "{count, plural, one {# fiche patient la garde telle quelle.} other {# fiches patients la gardent telle quelle.}}",
     "deleted": "Source « {name} » retirée"
+  },
+  "motifs": {
+    "title": "Motifs de rendez-vous",
+    "description": "Proposés dans la prise de rendez-vous et à l’arrivée d’un patient sans rendez-vous (plusieurs par visite). L’équipe peut en ajouter en réservant ; vous les renommez ou les retirez ici.",
+    "new": "Nouveau motif",
+    "empty": "Aucun motif pour l’instant. Ajoutez-en un ici ou en prenant un rendez-vous.",
+    "appointments": "{count, plural, =0 {Aucun rendez-vous} one {# rendez-vous} other {# rendez-vous}}",
+    "actionsFor": "Actions pour {name}",
+    "rename": "Renommer",
+    "delete": "Retirer",
+    "newTitle": "Nouveau motif",
+    "renameTitle": "Renommer « {name} »",
+    "renameHint": "Les rendez-vous pris avec ce motif prennent le nouveau nom.",
+    "name": "Nom",
+    "namePlaceholder": "Ex. : Suivi diabète",
+    "nameError": "2 caractères minimum.",
+    "added": "Motif « {name} » ajouté",
+    "renamed": "Motif renommé en « {name} »",
+    "deleteTitle": "Retirer « {name} » ?",
+    "deleteHint": "Il ne sera plus proposé à la prise de rendez-vous.",
+    "deleteKeep": "{count, plural, one {# rendez-vous le garde tel quel.} other {# rendez-vous le gardent tel quel.}}",
+    "deleted": "Motif « {name} » retiré"
   },
   "sessions": {
     "online": "Actif à l’instant",

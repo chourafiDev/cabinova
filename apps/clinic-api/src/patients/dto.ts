@@ -218,6 +218,15 @@ export class ListPatientsQuery {
   sort = 'lastName.asc';
 }
 
+/** Archiving a file: why (required, shown on the archived file). */
+export class ArchiveDto {
+  @clean()
+  @IsString()
+  @MinLength(3)
+  @MaxLength(300)
+  reason: string;
+}
+
 /** The permanent note, shown at every visit (rich text, the dossier's Interrogatoire tab); empty clears it. */
 export class PermanentNoteDto {
   @IsOptional()

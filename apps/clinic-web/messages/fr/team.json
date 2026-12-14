@@ -150,8 +150,8 @@
         "hint": "Activité, patients et affluence du cabinet."
       },
       "pricing": {
-        "label": "Réduction et mutuelle",
-        "hint": "Accorder une réduction, retirer une visite de la mutuelle."
+        "label": "Réduction",
+        "hint": "Accorder une réduction sur une visite."
       },
       "cashReports": {
         "label": "Historique et clôtures",

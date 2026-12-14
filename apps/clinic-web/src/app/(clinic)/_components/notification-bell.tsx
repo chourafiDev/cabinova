@@ -1,22 +1,17 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
-import { arMA, fr } from "date-fns/locale";
 import { useRouter } from "next/navigation";
-import { useLocale, useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
+import Link from "next/link";
+import { IconBell, IconCheckDouble } from "@/components/icons";
 import {
-	type AppIcon,
-	IconBell,
-	IconCalendarRemove,
-	IconCheckDouble,
-	IconLogin,
-	IconReceipt,
-	IconUserAdd,
-	IconUserRemove,
-	IconVideo,
-} from "@/components/icons";
+	NOTIFICATION_ICONS,
+	NOTIFICATIONS_KEY,
+	type Notification,
+	useNotificationText,
+} from "@/components/notifications";
 import { Button } from "@/components/ui/button";
 import {
 	Popover,
@@ -24,34 +19,12 @@ import {
 	PopoverTrigger,
 } from "@/components/ui/popover";
 import { api } from "@/lib/api-client";
-import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 
-type Notification = {
-	id: string;
-	kind: "arrived" | "no_show" | "cancelled" | "team" | "billing" | "meeting";
-	title: string;
-	body: string | null;
-	/** Absent on notifications written before they were translated. */
-	code: string | null;
-	params: Record<string, string | number | null> | null;
-	href: string | null;
-	readAt: string | null;
-	createdAt: string;
-};
 type Inbox = { data: Notification[]; unread: number };
 
-const KEY = ["notifications"];
+const KEY = NOTIFICATIONS_KEY;
 const POLL_MS = 60_000;
-
-const ICONS: Record<Notification["kind"], AppIcon> = {
-	arrived: IconLogin,
-	no_show: IconUserRemove,
-	cancelled: IconCalendarRemove,
-	team: IconUserAdd,
-	billing: IconReceipt,
-	meeting: IconVideo,
-};
 
 /** The header's bell: what needs this person's attention, checked every minute. */
 export function NotificationBell() {
@@ -59,37 +32,7 @@ export function NotificationBell() {
 	const queryClient = useQueryClient();
 	const [open, setOpen] = useState(false);
 	const t = useTranslations("common.notifications");
-	const dateLocale = useLocale() === "ar" ? arMA : fr;
-	const format = useFormat();
-	const titleOf = (n: Notification) =>
-		n.code && t.has(`codes.${n.code}`)
-			? t(
-					`codes.${n.code}`,
-					(n.params ?? {}) as Record<string, string | number>,
-				)
-			: n.title;
-	const detailOf = ({ kind, params, body }: Notification) => {
-		if (kind === "meeting" && typeof params?.time === "string") {
-			if (params.now) return t("meetingNow", { title: String(params.title) });
-			const date = format.date(`${params.day}T12:00:00Z`, {
-				weekday: "long",
-				month: "long",
-				year: undefined,
-			});
-			return t("meetingAt", {
-				title: String(params.title),
-				date,
-				time: params.time,
-			});
-		}
-		if (typeof params?.amount === "number") return format.mad(params.amount);
-		if (typeof params?.time === "string") {
-			return [params.walkIn ? t("walkIn") : t("appointmentAt", { time: params.time }), params.space]
-				.filter(Boolean)
-				.join(" · ");
-		}
-		return body;
-	};
+	const { titleOf, detailOf, ago } = useNotificationText();
 	const { data } = useQuery({
 		queryKey: KEY,
 		queryFn: () => api<Inbox>("/notifications"),
@@ -170,7 +113,7 @@ export function NotificationBell() {
 				{data?.data.length ? (
 					<ul className="max-h-[26rem] divide-y overflow-y-auto">
 						{data.data.map((n) => {
-							const Icon = ICONS[n.kind];
+							const Icon = NOTIFICATION_ICONS[n.kind];
 							return (
 								<li key={n.id}>
 									<button
@@ -191,13 +134,7 @@ export function NotificationBell() {
 												{titleOf(n)}
 											</span>
 											<span className="text-muted-foreground text-xs">
-												{[
-													detailOf(n),
-													formatDistanceToNow(new Date(n.createdAt), {
-														locale: dateLocale,
-														addSuffix: true,
-													}),
-												]
+												{[detailOf(n), ago(n)]
 													.filter(Boolean)
 													.join(" · ")}
 											</span>
@@ -218,6 +155,13 @@ export function NotificationBell() {
 						{t("empty")}
 					</p>
 				)}
+				<footer className="border-t p-1.5">
+					<Button asChild variant="ghost" size="sm" className="w-full">
+						<Link href="/notifications" onClick={() => setOpen(false)}>
+							{t("seeAll")}
+						</Link>
+					</Button>
+				</footer>
 			</PopoverContent>
 		</Popover>
 	);

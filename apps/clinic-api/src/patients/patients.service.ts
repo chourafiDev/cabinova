@@ -26,7 +26,7 @@ const PATIENT = `
   p.coverage_number as "coverageNumber", p.insurer, p.source,
   p.emergency_contact_name as "emergencyContactName",
   p.emergency_contact_phone as "emergencyContactPhone", p.notes,
-  p.archived_at as "archivedAt", p.created_at as "createdAt",
+  p.archived_at as "archivedAt", p.archive_reason as "archiveReason", p.created_at as "createdAt",
   p.updated_at as "updatedAt", ${noShowsOf('p.id')} as "noShows"`;
 
 const SORT_COLUMNS = {
@@ -211,11 +211,12 @@ export class PatientsService {
     return this.find(db, spaceId, id);
   }
 
-  async setArchived(db: Pool, spaceId: string, id: string, archived: boolean) {
+  /** Archived with its reason, or restored (the reason goes with it). */
+  async setArchived(db: Pool, spaceId: string, id: string, archived: boolean, reason?: string) {
     const { rowCount } = await db.query(
       `update patients set archived_at = ${archived ? 'coalesce(archived_at, now())' : 'null'},
-              updated_at = now() where id = $1 and space_id = $2`,
-      [id, spaceId],
+              archive_reason = $3, updated_at = now() where id = $1 and space_id = $2`,
+      [id, spaceId, archived ? (reason ?? null) : null],
     );
     if (!rowCount) throw this.notFound();
     return this.find(db, spaceId, id);

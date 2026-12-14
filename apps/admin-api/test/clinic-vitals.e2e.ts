@@ -164,7 +164,7 @@ describe('clinic: constantes', () => {
   });
 
   it('keeps an archived file read-only, and other cabinets out', async () => {
-    await cab(owner).post(`/patients/${patientId}/archive`).expect(200);
+    await cab(owner).post(`/patients/${patientId}/archive`).send({ reason: 'Patient déménagé' }).expect(200);
     expect(
       (await record(secretary, { weightKg: 80 }).expect(409)).body.code,
     ).toBe('PATIENT_ARCHIVED');

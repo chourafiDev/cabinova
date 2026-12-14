@@ -123,14 +123,16 @@ export function PatientNoteCard({ patient, field }: { patient: PatientFile; fiel
 					)}
 				</span>
 			</header>
-			<div className={cn(SHEET, "grid gap-1.5 p-4")}>
+			{/* One white card: the editor fills it (no box of its own), the sheet shows the focus. */}
+			<div className={cn(SHEET, "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-3")}>
 				<RichTextEditor
 					id={`patient-${field}`}
 					value={value}
 					onChange={change}
 					minHeight={field === "permanentNote" ? "min-h-20" : "min-h-32"}
+					bare
 				/>
-				<p className="text-muted-foreground text-xs">{t(note.hint)}</p>
+				<p className="text-muted-foreground border-t px-4 py-2 text-xs">{t(note.hint)}</p>
 			</div>
 		</section>
 	);

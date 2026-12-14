@@ -30,6 +30,7 @@ import {
   PaymentsQuery,
   RefundDto,
 } from './dto.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { PaymentsService } from './payments.service.js';
 
 /**
@@ -40,7 +41,10 @@ import { PaymentsService } from './payments.service.js';
 @UseGuards(SpaceGuard)
 @Controller()
 export class PaymentsController {
-  constructor(private readonly payments: PaymentsService) {}
+  constructor(
+    private readonly payments: PaymentsService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   @Get('appointments/:id/account')
   account(
@@ -54,7 +58,7 @@ export class PaymentsController {
   @Activity('payment.checkout', 'appointment')
   @Post('appointments/:id/checkout')
   @HttpCode(200)
-  checkout(
+  async checkout(
     @Clinic() { db }: ClinicContext,
     @CurrentUser() user: ClinicUser,
     @CurrentSpace() space: Space,
@@ -63,23 +67,33 @@ export class PaymentsController {
   ) {
     // The acts alone (the dossier's Prix tab) need no right to take money.
     if (dto.payment) assertCan(user, 'collect');
-    return this.payments.checkout(db, user, space.id, id, dto);
+    const before = await this.payments.mutuelleOf(db, id);
+    const account = await this.payments.checkout(db, user, space.id, id, dto);
+    if (account.paymentId) await this.notifications.paymentReceived(db, account.paymentId, user.id);
+    // A visit already charged whose mutuelle the checkout switched.
+    if (before !== null && account.mutuelle !== before) {
+      await this.notifications.mutuelleChanged(db, id, account.mutuelle, user.id);
+    }
+    return account;
   }
 
   /**
    * Mutuelle Oui / Non on a charged visit, even once paid (the feuille de
-   * soins comes later). A Oui is the doctor's to take back.
+   * soins comes later). The doctor and the desk both switch it.
    */
   @Activity('payment.mutuelle', 'appointment')
   @Put('appointments/:id/mutuelle')
-  setMutuelle(
+  async setMutuelle(
     @Clinic() { db }: ClinicContext,
     @CurrentUser() user: ClinicUser,
     @CurrentSpace() space: Space,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: MutuelleDto,
   ) {
-    return this.payments.setMutuelle(db, user, space.id, id, dto.mutuelle);
+    const before = await this.payments.mutuelleOf(db, id);
+    const account = await this.payments.setMutuelle(db, user, space.id, id, dto.mutuelle);
+    if (before !== dto.mutuelle) await this.notifications.mutuelleChanged(db, id, dto.mutuelle, user.id);
+    return account;
   }
 
   @Get('patients/:id/account')

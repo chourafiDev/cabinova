@@ -181,7 +181,7 @@ function Messages({ conversation }: { conversation: Conversation }) {
 									<Message align={mine ? "end" : "start"}>
 										{!mine &&
 											(endsRun ? (
-												<MessageAvatar className="bg-primary/12 text-primary size-8 text-xs font-semibold" title={m.senderName}>
+												<MessageAvatar className="bg-brand size-8 rounded-full text-xs font-semibold text-white" title={m.senderName}>
 													{initials(m.senderName)}
 												</MessageAvatar>
 											) : (

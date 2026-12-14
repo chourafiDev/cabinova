@@ -8,7 +8,8 @@ import sanitizeHtml from 'sanitize-html';
 export function cleanBody(html: string) {
   return sanitizeHtml(html, {
     allowedTags: ['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'ul', 'ol', 'li'],
-    allowedAttributes: { p: ['style'], li: ['style'] },
+    // ol start: an ordonnance numbers each medication in its own list (1., 2., …).
+    allowedAttributes: { p: ['style'], li: ['style'], ol: ['start'] },
     allowedStyles: { '*': { 'text-align': [/^(left|right|center|justify)$/] } },
   }).trim();
 }

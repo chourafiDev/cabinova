@@ -184,7 +184,7 @@ function ClosureRow({
 	return (
 		<li className={cn("flex flex-wrap items-center gap-4 p-4", past && "opacity-75")}>
 			{c.practitionerId ? (
-				<span className="bg-primary/12 text-primary flex size-10 shrink-0 items-center justify-center rounded-xl text-sm font-semibold">
+				<span className="bg-brand flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white">
 					{initials(c.practitionerName ?? "?")}
 				</span>
 			) : (

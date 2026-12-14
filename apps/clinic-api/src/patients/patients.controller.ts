@@ -23,12 +23,14 @@ import {
   HomonymsQuery,
   ListPatientsQuery,
   AntecedentsDto,
+  ArchiveDto,
   LabResultDto,
   PermanentNoteDto,
   MedicalProfileDto,
   PatientDto,
   VitalSignsDto,
 } from './dto.js';
+import { NotificationsService } from '../notifications/notifications.service.js';
 import { PatientsService } from './patients.service.js';
 import { LabResultsService } from './lab-results.service.js';
 import { VitalsService } from './vitals.service.js';
@@ -41,6 +43,7 @@ export class PatientsController {
     private readonly patients: PatientsService,
     private readonly vitals: VitalsService,
     private readonly labResults: LabResultsService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   @Get()
@@ -75,14 +78,16 @@ export class PatientsController {
 
   @Activity('patient.create', 'patient')
   @Post()
-  create(
+  async create(
     @Clinic() { db }: ClinicContext,
     @CurrentSpace() space: Space,
     @CurrentUser() user: ClinicUser,
     @Body() dto: PatientDto,
   ) {
     assertCan(user, 'patients');
-    return this.patients.create(db, space.id, dto, user.id);
+    const patient = await this.patients.create(db, space.id, dto, user.id);
+    await this.notifications.patientCreated(db, (patient as { id: string }).id, user.id);
+    return patient;
   }
 
   @Activity('patient.update', 'patient')
@@ -107,9 +112,10 @@ export class PatientsController {
     @Clinic() { db }: ClinicContext,
     @CurrentSpace() space: Space,
     @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ArchiveDto,
   ) {
     assertCan(user, 'patients');
-    return this.patients.setArchived(db, space.id, id, true);
+    return this.patients.setArchived(db, space.id, id, true, dto.reason);
   }
 
   @Activity('patient.restore', 'patient')

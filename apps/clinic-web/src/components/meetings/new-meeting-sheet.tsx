@@ -313,7 +313,7 @@ function MeetingForm({ onDone }: { onDone: () => void }) {
 												/>
 												<span
 													aria-hidden="true"
-													className="bg-muted flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold"
+													className="bg-brand flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white"
 												>
 													{initials(p.name)}
 												</span>

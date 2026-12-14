@@ -4,7 +4,8 @@ import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { IconCheckCircle, IconClose, IconReceipt, IconSearch } from "@/components/icons";
+import { IconCalendarCheck, IconCheckCircle, IconClose, IconReceipt, IconSearch, IconWallet } from "@/components/icons";
+import { KpiCard } from "../../_components/kpi-card";
 import { TableColumns } from "@/components/table-columns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -71,9 +72,25 @@ export function LatePayments() {
 	);
 	const filtered = query.trim() !== "" || age !== "all" || state !== "all" || doctor !== "all";
 	const owed = rows.reduce((sum, v) => sum + v.balance, 0);
+	// The cards follow the filters, like the table.
+	const period = filtered ? t("kpi.filtered") : t("kpi.now");
 
 	return (
 		<div className="grid gap-4">
+			{unpaid.length > 0 && (
+				<div className="grid gap-4 sm:grid-cols-2">
+					<KpiCard
+						icon={IconWallet}
+						tone={4}
+						title={t("kpi.owed")}
+						value={mad(owed)}
+						valueClassName={owed > 0 ? "text-destructive" : undefined}
+						period={period}
+						hint={t("kpi.owedHint")}
+					/>
+					<KpiCard icon={IconCalendarCheck} tone={1} title={t("kpi.visits")} value={rows.length} period={period} hint={t("kpi.visitsHint")} />
+				</div>
+			)}
 			<section className={FRAME}>
 				<div className={FRAME_HEADER}>
 					<div>

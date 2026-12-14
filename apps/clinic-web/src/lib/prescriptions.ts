@@ -103,15 +103,19 @@ export function doseLine(item: Pick<PrescriptionItem, "posology" | "duration">) 
 	return `${posology} ${span}`;
 }
 
-/** One medication of the ordonnance as editor HTML: its name underlined in bold, then how to take it. */
-export function prescriptionLine(item: PrescriptionItem) {
+/**
+ * One medication of the ordonnance as editor HTML: numbered (its own list,
+ * starting at `n`, so how to take it can sit below unnumbered), its name
+ * underlined in bold, then how to take it.
+ */
+export function prescriptionLine(item: PrescriptionItem, n: number) {
 	const dose = doseLine(item);
-	return `<p><u><strong>${escapeHtml(item.medication)}</strong></u></p>${dose ? `<p>${escapeHtml(dose)}</p>` : ""}`;
+	return `<ol start="${n}"><li><p><u><strong>${escapeHtml(item.medication)}</strong></u></p></li></ol>${dose ? `<p>${escapeHtml(dose)}</p>` : ""}`;
 }
 
 /**
  * The ordonnance as editor HTML, from its lines and advice, as written on
- * paper: each medication's name underlined, how to take it below, then the
+ * paper: each medication numbered, its name underlined, how to take it below, then the
  * advice. What the editor shows until the doctor rewords it.
  */
 export function composePrescription(items: PrescriptionItem[], notes: string | null) {
@@ -121,7 +125,7 @@ export function composePrescription(items: PrescriptionItem[], notes: string | n
 		.filter(Boolean)
 		.map((line) => `<p>${escapeHtml(line)}</p>`);
 	return [
-		items.map(prescriptionLine).join(""),
+		items.map((item, i) => prescriptionLine(item, i + 1)).join(""),
 		advice.length ? `<p><strong>${ADVICE_HEADING}</strong></p>${advice.join("")}` : "",
 	].join("");
 }

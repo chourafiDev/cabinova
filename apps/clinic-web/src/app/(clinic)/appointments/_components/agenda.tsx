@@ -24,7 +24,7 @@ import {
 import type { OpeningHours } from "@/lib/session";
 import { CLOSURES_KEY, type Closure } from "@/lib/closures";
 import { cn } from "@/lib/utils";
-import { BookFromUrl } from "./book-from-url";
+import { BookFromUrl, EditFromUrl } from "./book-from-url";
 
 const VIEWS = ["day", "week", "month", "year", "agenda"] as const satisfies TCalendarView[];
 
@@ -38,6 +38,8 @@ const searchParams = {
 	acte: parseAsArrayOf(parseAsString).withDefault([]),
 	/** Patient id: open the booking dialog for them (link from the patient file). */
 	book: parseAsString,
+	/** Appointment id: open its edit form (from État du jour). */
+	modifier: parseAsString,
 };
 
 /** Agenda page: big-calendar views on the appointments API. View, date and practitioner live in the URL. */
@@ -55,7 +57,7 @@ export function Agenda({
 	/** The public holidays the cabinet works (keys). */
 	openHolidays: string[];
 }) {
-	const [{ view, date, practitioner, statut, acte, book }, setParams] = useQueryStates(searchParams, { history: "replace" });
+	const [{ view, date, practitioner, statut, acte, book, modifier }, setParams] = useQueryStates(searchParams, { history: "replace" });
 	const selectedDate = useMemo(() => date ?? new Date(), [date]);
 	const t = useTranslations("agenda");
 	const range = visibleRange(view, selectedDate);
@@ -114,6 +116,9 @@ export function Agenda({
 		>
 			<AppointmentDialogsProvider>
 				{book && canWrite && <BookFromUrl patientId={book} onDone={() => setParams({ book: null })} />}
+				{modifier && canWrite && data && (
+					<EditFromUrl appointment={data.find((a) => a.id === modifier)} onDone={() => setParams({ modifier: null })} />
+				)}
 				{isError && (
 					<p className="text-destructive mb-2 text-sm">{t("loadError")}</p>
 				)}

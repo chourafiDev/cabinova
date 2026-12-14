@@ -5,7 +5,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { IconActivity, IconHeartPulse, IconRuler, IconSpinner, IconThermometer } from "@/components/icons";
+import { IconActivity, IconHeartPulse, IconHistory, IconRuler, IconSpinner, IconThermometer } from "@/components/icons";
+import { VitalsChips } from "@/components/vitals-chips";
+import { Skeleton } from "@/components/ui/skeleton";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,8 +16,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
 import { bmiOf, bmiCategory, toNumber } from "@/lib/consultations";
 import { BLOOD_GROUPS } from "@/lib/patients";
+import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
-import { ARMS, INTEGER_MEASURES, MEASURES, type Measure, SECTIONS, type VitalSigns, vitalsKey } from "@/lib/vitals";
+import { ARMS, bmiFor, INTEGER_MEASURES, MEASURES, type Measure, SECTIONS, type VitalSigns, vitalsKey } from "@/lib/vitals";
 
 const ICONS = { general: IconRuler, endocrinology: IconActivity, cardio: IconHeartPulse, other: IconThermometer } as const;
 const NONE = "none";
@@ -40,10 +43,10 @@ function problem(measure: Measure, text: string) {
 }
 
 /**
- * Constantes, for the whole staff: the secretary takes them at the front
- * desk, the doctor reads the history in the patient's dossier.
+ * Constantes, for the whole staff: the secretary or the nurse takes them
+ * (Salle d'attente › Constantes), the doctor reads them in the dossier.
  */
-export function VitalsTab({ patientId, archived }: { patientId: string; archived: boolean }) {
+export function VitalsForm({ patientId, onSaved }: { patientId: string; onSaved?: () => void }) {
 	const t = useTranslations("patients.vitals");
 	const queryClient = useQueryClient();
 	const vitals = useQuery({
@@ -76,6 +79,7 @@ export function VitalsTab({ patientId, archived }: { patientId: string; archived
 			setDraft(empty());
 			setShowErrors(false);
 			void refresh();
+			onSaved?.();
 		},
 		onError: (err) => toast.error(err instanceof Error ? err.message : t("saveError")),
 	});
@@ -110,83 +114,127 @@ export function VitalsTab({ patientId, archived }: { patientId: string; archived
 	};
 
 	return (
-		<div className="grid gap-5">
-			{archived ? (
-				<p className="bg-muted/60 rounded-xl px-4 py-3 text-sm">{t("archived")}</p>
-			) : (
-				<form onSubmit={submit} noValidate className="grid gap-4">
-					{SECTIONS.map(({ key, measures }) => {
-						const Icon = ICONS[key];
-						return (
-							// Two-layer card: the group's name in the grey frame (a floated legend
-							// leaves the border alone), its fields on the white sheet.
-							<fieldset key={key} className={FRAME}>
-								<legend className={cn(FRAME_HEADER, "float-start w-full justify-start gap-2 text-sm font-medium")}>
-									<Icon className="text-muted-foreground size-4" /> {t(`groups.${key}`)}
-								</legend>
-								<div className={cn(SHEET, "clear-both grid gap-3 p-4 sm:grid-cols-3")}>
-									{key === "cardio" &&
-										ARMS.map((arm) => (
-											<div key={arm} className="grid content-start gap-1 text-sm sm:col-span-3">
-												<span className="text-muted-foreground text-xs">{t(`bp${arm}`)}</span>
-												<div className="grid grid-cols-2 gap-3 sm:max-w-sm">
-													{field(`bp${arm}Systolic`, t("systolic"))}
-													{field(`bp${arm}Diastolic`, t("diastolic"))}
-												</div>
-											</div>
-										))}
-									{measures.map((m) => field(m, t(`fields.${m}`)))}
-									{key === "general" && (
-										<>
-											<div className="grid content-start gap-1 text-sm">
-												<span className="text-muted-foreground text-xs">{t("fields.bmi")}</span>
-												<p className="bg-muted/60 flex h-9 items-center gap-2 rounded-lg border px-2.5 tabular-nums">
-													{bmi ?? <EmptyValue kind="notComputed" />}
-													{bmi != null && <span className="text-muted-foreground text-xs">{t(`bmiCategory.${bmiCategory(bmi)}`)}</span>}
-												</p>
-												<span className="text-muted-foreground text-xs">{t("bmiAuto")}</span>
-											</div>
-											<label className="grid content-start gap-1 text-sm">
-												<span className="text-muted-foreground text-xs">{t("fields.bloodGroup")}</span>
-												<Select value={draft.bloodGroup} onValueChange={(v) => set("bloodGroup", v)}>
-													<SelectTrigger className="w-full data-[size=default]:h-9">
-														<SelectValue />
-													</SelectTrigger>
-													<SelectContent>
-														<SelectItem value={NONE}>{t("noBloodGroup")}</SelectItem>
-														{BLOOD_GROUPS.map((g) => (
-															<SelectItem key={g} value={g} dir="ltr">
-																{g}
-															</SelectItem>
-														))}
-													</SelectContent>
-												</Select>
-											</label>
-										</>
-									)}
-								</div>
-							</fieldset>
-						);
-					})}
+		<form onSubmit={submit} noValidate className="grid gap-4">
+			{SECTIONS.map(({ key, measures }) => {
+				const Icon = ICONS[key];
+				return (
+					// Two-layer card: the group's name in the grey frame (a floated legend
+					// leaves the border alone), its fields on the white sheet.
+					<fieldset key={key} className={FRAME}>
+						<legend className={cn(FRAME_HEADER, "float-start w-full justify-start gap-2 text-sm font-medium")}>
+							<Icon className="text-muted-foreground size-4" /> {t(`groups.${key}`)}
+						</legend>
+						<div className={cn(SHEET, "clear-both grid gap-3 p-4 sm:grid-cols-3")}>
+							{key === "cardio" &&
+								ARMS.map((arm) => (
+									<div key={arm} className="grid content-start gap-1 text-sm sm:col-span-3">
+										<span className="text-muted-foreground text-xs">{t(`bp${arm}`)}</span>
+										<div className="grid grid-cols-2 gap-3 sm:max-w-sm">
+											{field(`bp${arm}Systolic`, t("systolic"))}
+											{field(`bp${arm}Diastolic`, t("diastolic"))}
+										</div>
+									</div>
+								))}
+							{measures.map((m) => field(m, t(`fields.${m}`)))}
+							{key === "general" && (
+								<>
+									<div className="grid content-start gap-1 text-sm">
+										<span className="text-muted-foreground text-xs">{t("fields.bmi")}</span>
+										<p className="bg-muted/60 flex h-9 items-center gap-2 rounded-lg border px-2.5 tabular-nums">
+											{bmi ?? <EmptyValue kind="notComputed" />}
+											{bmi != null && <span className="text-muted-foreground text-xs">{t(`bmiCategory.${bmiCategory(bmi)}`)}</span>}
+										</p>
+										<span className="text-muted-foreground text-xs">{t("bmiAuto")}</span>
+									</div>
+									<label className="grid content-start gap-1 text-sm">
+										<span className="text-muted-foreground text-xs">{t("fields.bloodGroup")}</span>
+										<Select value={draft.bloodGroup} onValueChange={(v) => set("bloodGroup", v)}>
+											<SelectTrigger className="w-full data-[size=default]:h-9">
+												<SelectValue />
+											</SelectTrigger>
+											<SelectContent>
+												<SelectItem value={NONE}>{t("noBloodGroup")}</SelectItem>
+												{BLOOD_GROUPS.map((g) => (
+													<SelectItem key={g} value={g} dir="ltr">
+														{g}
+													</SelectItem>
+												))}
+											</SelectContent>
+										</Select>
+									</label>
+								</>
+							)}
+						</div>
+					</fieldset>
+				);
+			})}
 
-					<label className="grid content-start gap-1 text-sm">
-						<span className="text-muted-foreground text-xs">{t("note")}</span>
-						<Textarea rows={2} maxLength={500} value={draft.note} placeholder={t("notePlaceholder")} onChange={(e) => set("note", e.target.value)} />
-					</label>
+			<label className="grid content-start gap-1 text-sm">
+				<span className="text-muted-foreground text-xs">{t("note")}</span>
+				<Textarea rows={2} maxLength={500} value={draft.note} placeholder={t("notePlaceholder")} onChange={(e) => set("note", e.target.value)} />
+			</label>
 
-					{showErrors && (!filled || halfPressure) && (
-						<p role="alert" className="text-destructive text-sm">
-							{!filled ? t("emptyForm") : t("halfPressure")}
-						</p>
-					)}
-					<div className="flex justify-end">
-						<Button type="submit" disabled={save.isPending}>
-							{save.isPending && <IconSpinner className="animate-spin" />} {t("save")}
-						</Button>
-					</div>
-				</form>
+			{showErrors && (!filled || halfPressure) && (
+				<p role="alert" className="text-destructive text-sm">
+					{!filled ? t("emptyForm") : t("halfPressure")}
+				</p>
 			)}
+			<div className="flex justify-end">
+				<Button type="submit" disabled={save.isPending}>
+					{save.isPending && <IconSpinner className="animate-spin" />} {t("save")}
+				</Button>
+			</div>
+		</form>
+	);
+}
 
-		</div>
+/** The patient sheet's Constantes: what was measured, the latest first (taken from the waiting room). */
+export function VitalsTab({ patientId }: { patientId: string }) {
+	const t = useTranslations("patients.vitals");
+	const format = useFormat();
+	const vitals = useQuery({
+		queryKey: vitalsKey(patientId),
+		queryFn: () => api<VitalSigns[]>(`/patients/${patientId}/vitals`),
+	});
+	const list = vitals.data ?? [];
+
+	if (vitals.isPending)
+		return (
+			<div className="grid gap-2">
+				{[0, 1].map((i) => (
+					<Skeleton key={i} className="h-16 w-full rounded-xl" />
+				))}
+			</div>
+		);
+	if (vitals.isError) return <p className="text-destructive text-sm">{t("loadError")}</p>;
+	if (list.length === 0)
+		return (
+			<div className="bg-muted/40 grid justify-items-center gap-1 rounded-xl px-6 py-10 text-center">
+				<IconHeartPulse className="text-muted-foreground size-5" />
+				<p className="text-sm font-medium">{t("historyEmpty")}</p>
+				<p className="text-muted-foreground max-w-sm text-xs">{t("historyHint")}</p>
+			</div>
+		);
+	return (
+		<section className={FRAME}>
+			<header className={cn(FRAME_HEADER, "justify-start gap-2")}>
+				<IconHistory className="text-muted-foreground size-4" />
+				<h3 className="text-sm font-medium">{t("historyTitle", { count: list.length })}</h3>
+			</header>
+			<ul className={cn(SHEET, "divide-y px-4")}>
+				{list.map((v) => (
+					<li key={v.id} className="grid gap-1.5 py-3">
+						<p className="text-muted-foreground text-xs">
+							<span className="text-foreground font-medium first-letter:uppercase">
+								{format.date(v.measuredAt, { weekday: "long", day: "numeric", month: "long" })} · {format.clock(v.measuredAt)}
+							</span>
+							{v.recordedBy && ` · ${t("by", { name: v.recordedBy })}`}
+						</p>
+						<VitalsChips vitals={v} bmi={bmiFor(v, list)} />
+						{v.note && <p className="text-muted-foreground text-xs italic">{v.note}</p>}
+					</li>
+				))}
+			</ul>
+		</section>
 	);
 }

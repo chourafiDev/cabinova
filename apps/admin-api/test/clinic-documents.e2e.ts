@@ -213,7 +213,7 @@ describe('clinic: patient documents', () => {
   });
 
   it("can't add to an archived file", async () => {
-    await cab(owner).post(`/patients/${patientId}/archive`).expect(200);
+    await cab(owner).post(`/patients/${patientId}/archive`).send({ reason: 'Patient déménagé' }).expect(200);
     const { body } = await cab(secretary)
       .post(docs())
       .attach('file', PDF, 'x.pdf')

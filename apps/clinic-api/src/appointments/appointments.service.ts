@@ -31,7 +31,7 @@ const HISTORY_LIMIT = 200;
 /** An appointment as the API returns it. */
 const APPOINTMENT = `
   a.id, a.starts_at as "startsAt", a.ends_at as "endsAt", a.status,
-  a.reason, a.notes, a.motif, a.arrived_at as "arrivedAt", a.walk_in as "walkIn",
+  a.reason, a.notes, a.motifs, a.motif, a.arrived_at as "arrivedAt", a.walk_in as "walkIn",
   (select ac.abbreviation from acts ac where lower(ac.name) = lower(a.reason)) as "reasonShort",
   (select ac.color from acts ac where lower(ac.name) = lower(a.reason)) as "reasonColor",
   a.left_at as "leftAt", a.consultation_started_at as "consultationStartedAt",
@@ -156,8 +156,8 @@ export class AppointmentsService {
       const values = await this.validate(tx, spaceId, dto);
       const { rows } = await tx.query<{ id: string }>(
         `insert into appointments
-           (space_id, patient_id, practitioner_id, starts_at, ends_at, reason, notes, motif, created_by)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, $9) returning id`,
+           (space_id, patient_id, practitioner_id, starts_at, ends_at, reason, notes, motif, created_by, motifs)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) returning id`,
         [
           spaceId,
           values.patientId,
@@ -168,6 +168,7 @@ export class AppointmentsService {
           values.notes,
           values.motif,
           userId,
+          values.motifs,
         ],
       );
       return this.find(tx, spaceId, rows[0].id);
@@ -204,10 +205,10 @@ export class AppointmentsService {
       const { rows } = await tx.query<{ id: string }>(
         `insert into appointments
            (space_id, patient_id, practitioner_id, starts_at, ends_at, reason, notes, motif,
-            status, arrived_at, walk_in, created_by)
+            status, arrived_at, walk_in, created_by, motifs)
          select $1, $2, $3, t, t + make_interval(mins => coalesce(
                   (select default_appointment_minutes from clinic_settings where id = 1), 30)),
-                $4, $5, $6, 'arrived', now(), true, $7
+                $4, $5, $6, 'arrived', now(), true, $7, $8
            from date_trunc('minute', now()) t
          returning id`,
         [
@@ -218,6 +219,7 @@ export class AppointmentsService {
           dto.notes ?? null,
           dto.motif ?? null,
           userId,
+          dto.motifs ?? [],
         ],
       );
       return this.find(tx, spaceId, rows[0].id);
@@ -236,7 +238,7 @@ export class AppointmentsService {
       const values = await this.validate(tx, spaceId, dto, current);
       await tx.query(
         `update appointments set patient_id = $3, practitioner_id = $4,
-           starts_at = $5, ends_at = $6, reason = $7, notes = $8, motif = $9, updated_at = now()
+           starts_at = $5, ends_at = $6, reason = $7, notes = $8, motif = $9, motifs = $10, updated_at = now()
          where id = $1 and space_id = $2`,
         [
           id,
@@ -248,6 +250,7 @@ export class AppointmentsService {
           values.reason,
           values.notes,
           values.motif,
+          values.motifs,
         ],
       );
       return this.find(tx, spaceId, id);
@@ -316,6 +319,33 @@ export class AppointmentsService {
         ],
       );
       return this.find(tx, spaceId, id);
+    });
+  }
+
+  /**
+   * Deleted for good (a booking made by mistake, a duplicate). Refused once
+   * the visit holds anything that must be kept: the doctor's consultation or
+   * an ordonnance (they would go with it), or a charge (the accounts). Its
+   * certificates, letters, requests and results stay in the dossier, unlinked.
+   */
+  async remove(db: Pool, spaceId: string, id: string) {
+    return this.transaction(db, async (tx) => {
+      await this.find(tx, spaceId, id);
+      const { rows } = await tx.query<{ kept: boolean }>(
+        `select exists (select 1 from consultations where appointment_id = $1)
+             or exists (select 1 from prescriptions where appointment_id = $1)
+             or exists (select 1 from charges where appointment_id = $1) as kept`,
+        [id],
+      );
+      if (rows[0]?.kept) {
+        throw new ConflictException({
+          code: 'APPOINTMENT_HAS_RECORDS',
+          message:
+            'Ce rendez-vous a une consultation, une ordonnance ou un encaissement : il ne peut pas être supprimé. Annulez-le plutôt.',
+        });
+      }
+      await tx.query('delete from appointments where id = $1 and space_id = $2', [id, spaceId]);
+      return { id };
     });
   }
 
@@ -400,6 +430,7 @@ export class AppointmentsService {
       endsAt: string;
       leftAt: string | null;
       motif: string | null;
+      motifs: string[];
       patient: { id: string };
       practitioner: { id: string; name: string };
     }>(
@@ -421,7 +452,7 @@ export class AppointmentsService {
     spaceId: string,
     dto: AppointmentDto,
     /** Updating: an appointment that keeps its time is left alone. */
-    current?: { id: string; startsAt: string; endsAt: string; motif: string | null },
+    current?: { id: string; startsAt: string; endsAt: string; motif: string | null; motifs: string[] },
   ) {
     const startsAt = new Date(dto.startsAt);
     const endsAt = new Date(dto.endsAt);
@@ -458,6 +489,7 @@ export class AppointmentsService {
       notes: dto.notes ?? null,
       // Not sent (a move on the agenda): the motif stays.
       motif: dto.motif === undefined ? (current?.motif ?? null) : dto.motif,
+      motifs: dto.motifs === undefined ? (current?.motifs ?? []) : dto.motifs,
     };
   }
 

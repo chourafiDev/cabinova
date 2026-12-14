@@ -29,7 +29,7 @@ export const PERMISSIONS = [
   'medical',
   /** Statistiques. */
   'reports',
-  /** Grant a réduction, take a visit off the mutuelle. */
+  /** Grant a réduction. */
   'pricing',
   /** Encaissements › Historique, Clôtures, and the day's figures. */
   'cashReports',

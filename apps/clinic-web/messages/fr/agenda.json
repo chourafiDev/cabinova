@@ -38,7 +38,16 @@
     "collect": "Encaisser",
     "edit": "Modifier",
     "waitingDoctor": "En attente du médecin",
-    "doctorStep": "Le médecin fait entrer le patient et termine la consultation."
+    "doctorStep": "Le médecin fait entrer le patient et termine la consultation.",
+    "delete": "Supprimer définitivement",
+    "deleteTitle": "Supprimer le rendez-vous de {name} ?",
+    "deleteHint": "Le rendez-vous est effacé de la base de données, sans retour possible. Impossible s’il a déjà une consultation, une ordonnance ou un encaissement : annulez-le plutôt.",
+    "deleteConfirm": "Supprimer",
+    "deleted": "Rendez-vous supprimé",
+    "deleteError": "Suppression impossible",
+    "deleteCancel": "Annuler",
+    "actions": "Actions",
+    "notFound": "Rendez-vous introuvable"
   },
   "form": {
     "choosePatient": "Choisissez un patient",
@@ -69,6 +78,7 @@
     "noReason": "Aucun",
     "noActs": "Aucun tarif pour le moment : le responsable les ajoute dans Paramètres › Tarifs.",
     "motif": "Motif",
+    "motifs": "Motifs",
     "notes": "Note pour l’accueil",
     "optional": "Facultatif",
     "bookQuestion": "Réserver ce créneau quand même ?",
@@ -100,6 +110,7 @@
   "waiting": {
     "order": "N°",
     "patient": "Patient",
+    "age": "Âge",
     "appointment": "RDV",
     "arrived": "Arrivé(e) à",
     "wait": "Attente",
@@ -206,8 +217,6 @@
       "noPrescription": "Aucune ordonnance pour cette visite.",
       "printPrescription": "Imprimer l’ordonnance",
       "noCertificate": "Aucun certificat pour cette visite.",
-      "mutuelleYes": "Mutuelle : oui",
-      "mutuelleNo": "Mutuelle : non",
       "mutuelleSaved": "Mutuelle enregistrée",
       "mutuelleError": "Enregistrement impossible",
       "amountReceived": "Montant reçu",

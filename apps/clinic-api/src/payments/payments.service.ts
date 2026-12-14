@@ -46,13 +46,6 @@ const PAYMENT_JOINS = `
  * cancellations and refunds, and the daily cash close. Everyone records
  * payments in their space; totals and history are the owner's.
  */
-/** The desk can't undo a Oui the doctor gave (it would drop the feuille de soins). */
-const mutuelleLocked = () =>
-  new ForbiddenException({
-    code: 'MUTUELLE_LOCKED',
-    message: 'La mutuelle a été indiquée par le médecin : seul un médecin peut la retirer.',
-  });
-
 @Injectable()
 export class PaymentsService {
   /** A visit's charge (or null), its acts and payments, and the balance. */
@@ -141,8 +134,17 @@ export class PaymentsService {
 
   /**
    * The visit goes to the patient's mutuelle, or not: only the answer
-   * changes, paid or not. Its account, as after a checkout.
+   * changes, paid or not, by the doctor or the desk. Its account, as after a checkout.
    */
+  /** The visit's mutuelle as it stands (null: not charged yet). */
+  async mutuelleOf(db: Pool, appointmentId: string) {
+    const { rows } = await db.query<{ mutuelle: boolean }>(
+      'select mutuelle from charges where appointment_id = $1',
+      [appointmentId],
+    );
+    return rows[0]?.mutuelle ?? null;
+  }
+
   async setMutuelle(
     db: Pool,
     user: ClinicUser,
@@ -150,14 +152,6 @@ export class PaymentsService {
     appointmentId: string,
     mutuelle: boolean,
   ) {
-    if (!mutuelle && !can(user, 'pricing')) {
-      const { rows } = await db.query<{ mutuelle: boolean }>(
-        `select c.mutuelle from charges c join appointments a on a.id = c.appointment_id
-          where a.id = $1 and a.space_id = $2`,
-        [appointmentId, spaceId],
-      );
-      if (rows[0]?.mutuelle) throw mutuelleLocked();
-    }
     const { rowCount } = await db.query(
       `update charges c set mutuelle = $3, updated_at = now()
          from appointments a
@@ -244,9 +238,8 @@ export class PaymentsService {
          values ($1, $2, $3, $4, $5, $6, coalesce($8::boolean, false), $7)
          on conflict (appointment_id) do update
            set total = excluded.total, discount = excluded.discount,
-               -- A Oui stays for the desk: only a doctor takes it back.
-               mutuelle = case when charges.mutuelle and not $9::boolean then true
-                               else coalesce($8::boolean, charges.mutuelle) end,
+               -- Doctor or desk, Oui or Non: anyone may change it.
+               mutuelle = coalesce($8::boolean, charges.mutuelle),
                updated_at = now()
          returning id`,
         [
@@ -258,7 +251,6 @@ export class PaymentsService {
           discount,
           user.id,
           dto.mutuelle ?? null,
-          can(user, 'pricing'),
         ],
       );
       const chargeId = charge[0].id;

@@ -1,5 +1,6 @@
 "use client";
 
+import { motifText } from "@/lib/appointments";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { EmptyValue } from "@/components/empty-value";
 import { useQueryClient } from "@tanstack/react-query";
@@ -220,7 +221,7 @@ export function ConsultationDraft({
 			onChange={(e) => change(field, e.target.value)}
 			placeholder={placeholder ?? t(`placeholders.${field}`)}
 			maxLength={8000}
-			className={cn("field-sizing-content resize-none leading-relaxed", minHeight)}
+			className={cn("field-sizing-content resize-none rounded-none border-0 bg-transparent px-4 py-3 leading-relaxed shadow-none focus-visible:ring-0 dark:bg-transparent", minHeight)}
 		/>
 	);
 
@@ -230,6 +231,7 @@ export function ConsultationDraft({
 			value={draft[field]}
 			onChange={(html) => change(field, html)}
 			minHeight={minHeight}
+			bare
 		/>
 	);
 
@@ -250,14 +252,14 @@ export function ConsultationSections({ sections }: { sections: SectionKey[] }) {
 	if (!context) throw new Error("ConsultationSections outside ConsultationDraft");
 	const { draft, change, invalid, previous, visit, phrases, note, rich } = context;
 	// What the patient said when booking: shown above the doctor's own Motif.
-	const booked = visit.appointment.motif?.trim();
+	const booked = motifText(visit.appointment);
 	const bookedTaken = !!booked && htmlToText(draft.complaint).includes(booked);
 
 	const parts: Record<SectionKey, React.ReactNode> = {
 		complaint: (
-			<Section key="complaint" icon={IconMessage} title={t("sections.complaint")} aside={phrases("complaint")}>
+			<Section key="complaint" flush icon={IconMessage} title={t("sections.complaint")} aside={phrases("complaint")}>
 				{booked && (
-					<div className="bg-muted/60 mb-3 flex items-start gap-3 rounded-lg px-3 py-2 text-sm">
+					<div className="bg-muted/60 m-3 flex items-start gap-3 rounded-lg px-3 py-2 text-sm">
 						<IconCalendar className="text-muted-foreground mt-0.5 size-4 shrink-0" />
 						<div className="min-w-0 flex-1">
 							<p className="text-muted-foreground text-xs font-medium">{t("bookedMotif")}</p>
@@ -290,26 +292,24 @@ export function ConsultationSections({ sections }: { sections: SectionKey[] }) {
 			</Section>
 		),
 		examination: (
-			<Section key="examination" icon={IconScanSearch} title={t("sections.examination")} aside={phrases("examination")}>
+			<Section key="examination" flush icon={IconScanSearch} title={t("sections.examination")} aside={phrases("examination")}>
 				{rich("examination", "min-h-40")}
 			</Section>
 		),
 		diagnosis: (
-			<Section key="diagnosis" icon={IconStethoscope} title={t("sections.diagnosis")} aside={phrases("diagnosis")}>
+			<Section key="diagnosis" flush icon={IconStethoscope} title={t("sections.diagnosis")} aside={phrases("diagnosis")}>
 				{rich("diagnosis", "min-h-24")}
 			</Section>
 		),
 		plan: (
-			<Section key="plan" icon={IconClipboard} title={t("sections.plan")} aside={phrases("plan")}>
+			<Section key="plan" flush icon={IconClipboard} title={t("sections.plan")} aside={phrases("plan")}>
 				{note("plan", "min-h-32")}
 			</Section>
 		),
 		nextVisit: (
-			<Section key="nextVisit" icon={IconCalendarClock} title={t("sections.nextVisit")}>
-				<div className="grid gap-1.5">
-					{note("nextVisitNote", "min-h-12")}
-					<p className="text-muted-foreground text-xs">{t("nextVisitHint")}</p>
-				</div>
+			<Section key="nextVisit" flush icon={IconCalendarClock} title={t("sections.nextVisit")}>
+				{note("nextVisitNote", "min-h-12")}
+				<p className="text-muted-foreground border-t px-4 py-2 text-xs">{t("nextVisitHint")}</p>
 			</Section>
 		),
 	};
@@ -320,11 +320,14 @@ function Section({
 	icon: Icon,
 	title,
 	aside,
+	flush = false,
 	children,
 }: {
 	icon: React.ComponentType<{ className?: string }>;
 	title: string;
 	aside?: React.ReactNode;
+	/** Content without padding: a text field that fills the sheet. */
+	flush?: boolean;
 	children: React.ReactNode;
 }) {
 	return (
@@ -336,7 +339,8 @@ function Section({
 				<h2 className="text-sm font-medium">{title}</h2>
 				<span className="ms-auto">{aside}</span>
 			</header>
-			<div className={cn(SHEET, "p-4")}>{children}</div>
+			{/* Text sections fill the sheet: one white card, the field without a box of its own (the sheet shows the focus). */}
+			<div className={cn(SHEET, flush ? "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-3" : "p-4")}>{children}</div>
 		</section>
 	);
 }

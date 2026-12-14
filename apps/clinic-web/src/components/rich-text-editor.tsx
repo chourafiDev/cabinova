@@ -33,12 +33,15 @@ export function RichTextEditor({
 	id,
 	className,
 	minHeight = "min-h-56",
+	bare = false,
 }: {
 	value: string;
 	onChange: (html: string) => void;
 	id?: string;
 	className?: string;
 	minHeight?: string;
+	/** No box of its own: it fills a card that already has one (the card shows the focus). */
+	bare?: boolean;
 }) {
 	// What the editor last reported: a different value comes from outside.
 	const emitted = useRef(value);
@@ -80,7 +83,9 @@ export function RichTextEditor({
 	return (
 		<div
 			className={cn(
-				"bg-background focus-within:border-ring focus-within:ring-ring/50 overflow-hidden rounded-lg border focus-within:ring-3",
+				bare
+					? "overflow-hidden"
+					: "bg-background focus-within:border-ring focus-within:ring-ring/50 overflow-hidden rounded-lg border focus-within:ring-3",
 				className,
 			)}
 		>

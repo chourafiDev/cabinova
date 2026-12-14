@@ -1,5 +1,4 @@
 import type { INestApplication } from '@nestjs/common';
-import request from 'supertest';
 import { type Agent, createApp, signInAdmin } from './app.js';
 import {
   addStaff,
@@ -92,65 +91,70 @@ describe('clinic: notifications', () => {
     await admin?.close();
   });
 
-  it('tells the owner when an invited member joins', async () => {
-    const { body: spaces } = await cab(owner).get('/spaces').expect(200);
-    const { body } = await cab(owner)
-      .post('/team')
-      .send({
-        name: 'Karim Idrissi',
-        email: 'karim@cloche.test',
-        role: 'secretary',
-        spaceIds: [spaces.current.id],
-      })
+  it('tells the responsible doctor about a new patient, not the one who added it', async () => {
+    const { body } = await cab(secretary)
+      .post('/patients')
+      .send({ firstName: 'Nadia', lastName: 'Bennani', sex: 'female' })
       .expect(201);
-    const token = new URL(body.link.url as string).pathname.split('/').pop()!;
-    expect((await inbox(owner)).unread).toBe(0);
-    await cab(request.agent(clinic.getHttpServer()))
-      .post(`/auth/invitations/${token}/accept`)
-      .send({ password: 'mot-de-passe-equipe' })
-      .expect(200);
-
     expect((await inbox(owner)).data[0]).toMatchObject({
-      kind: 'team',
-      title: 'Karim Idrissi a rejoint votre équipe',
-      code: 'member_joined',
-      params: { name: 'Karim Idrissi' },
-      href: '/staff',
+      kind: 'patient',
+      title: 'Nouveau patient : BENNANI Nadia',
+      code: 'patient_created',
+      params: { patient: 'BENNANI Nadia', by: 'Salma Secrétaire' },
+      href: `/patients?patient=${body.id}`,
     });
     expect((await inbox(secretary)).data).toHaveLength(0);
-    await cab(owner).post('/notifications/read').expect(204);
+    expect((await inbox(doctor)).data).toHaveLength(0);
   });
 
-  it('tells the doctor when the patient arrives, once, and not the one who clicked', async () => {
+  it('tells the visit’s doctor and the owner about a new appointment', async () => {
     const id = await book('10:00');
+    for (const agent of [doctor, owner]) {
+      expect((await inbox(agent)).data[0]).toMatchObject({
+        kind: 'appointment',
+        code: 'appointment_booked',
+        params: { patient: 'ALAOUI Omar', day: MONDAY, time: '10:00' },
+        href: `/appointments?view=day&date=${MONDAY}`,
+      });
+    }
+    expect((await inbox(secretary)).data).toHaveLength(0);
+    // Arrivals, absences and cancellations are no longer told.
+    const before = (await inbox(doctor)).unread;
     await setStatus(secretary, id, 'arrived');
     await setStatus(secretary, id, 'scheduled');
-    await setStatus(secretary, id, 'arrived');
-
-    const { data, unread } = await inbox(doctor);
-    expect(data.filter((n) => n.kind === 'arrived')).toHaveLength(1);
-    expect(data[0]).toMatchObject({
-      title: 'ALAOUI Omar est en salle d’attente',
-      code: 'arrived',
-      params: { patient: 'ALAOUI Omar' },
-      // Straight to the waiting room, where the patient now is.
-      href: '/appointments?tab=waiting',
-    });
-    expect(unread).toBe(1);
-    expect((await inbox(secretary)).data).toHaveLength(0);
-
-    const self = await book('11:00');
-    await setStatus(doctor, self, 'arrived');
-    expect((await inbox(doctor)).unread).toBe(1);
+    await setStatus(secretary, id, 'no_show');
+    expect((await inbox(doctor)).unread).toBe(before);
   });
 
-  it('tells the doctor and the owner about an absence', async () => {
-    const id = await book('14:00');
-    await setStatus(secretary, id, 'no_show');
+  it('tells them about a payment and each mutuelle switch', async () => {
+    const { body: act } = await cab(owner)
+      .post('/acts')
+      .send({ name: 'Consultation', price: 25000 })
+      .expect(201);
+    const id = await book('15:00');
+    await cab(secretary)
+      .post(`/appointments/${id}/checkout`)
+      .send({
+        items: [{ actId: act.id, label: act.name, unitPrice: act.price, quantity: 1 }],
+        mutuelle: true,
+        payment: { amount: 10000, method: 'cash' },
+      })
+      .expect(200);
     for (const agent of [doctor, owner]) {
-      const { data } = await inbox(agent);
-      expect(data.some((n) => n.kind === 'no_show')).toBe(true);
+      expect((await inbox(agent)).data[0]).toMatchObject({
+        kind: 'payment',
+        code: 'payment_received',
+        params: { patient: 'ALAOUI Omar', amount: 10000 },
+        href: '/payments',
+      });
     }
+    await cab(secretary).put(`/appointments/${id}/mutuelle`).send({ mutuelle: false }).expect(200);
+    await cab(secretary).put(`/appointments/${id}/mutuelle`).send({ mutuelle: true }).expect(200);
+    // The same answer again: nothing new.
+    await cab(secretary).put(`/appointments/${id}/mutuelle`).send({ mutuelle: true }).expect(200);
+    const codes = (await inbox(doctor)).data.filter((n) => n.kind === 'mutuelle').map((n) => n.code);
+    expect(codes).toEqual(['mutuelle_on', 'mutuelle_off']);
+    expect((await inbox(secretary)).data).toHaveLength(0);
   });
 
   it('lets each person read only their own', async () => {
@@ -164,34 +168,5 @@ describe('clinic: notifications', () => {
 
     await cab(doctor).post('/notifications/read').expect(204);
     expect((await inbox(doctor)).unread).toBe(0);
-  });
-
-  it('brings the devis and the facture to the owner, not the team', async () => {
-    const { body: quote } = await cab(owner)
-      .post('/billing/quote')
-      .send({ planKey: 'pro', billingPeriod: 'monthly' })
-      .expect(200);
-    expect((await inbox(owner)).data[0]).toMatchObject({
-      kind: 'billing',
-      title: `Devis ${quote.number} à régler`,
-      code: 'quote_due',
-      params: { number: quote.number, amount: expect.any(Number) },
-      href: `/devis/${quote.id}`,
-    });
-    expect((await inbox(doctor)).data.some((n) => n.kind === 'billing')).toBe(
-      false,
-    );
-
-    const { body: paid } = await adminAgent
-      .post(`/billing/quotes/${quote.id}/confirm`)
-      .send({ amount: 59_900, receivedAt: new Date().toISOString() })
-      .expect(200);
-    const { data } = await inbox(owner);
-    expect(data.map((n) => n.href)).toContain(`/factures/${paid.invoiceId}`);
-    // Paid: the devis no longer asks for anything.
-    expect(data.map((n) => n.href)).not.toContain(`/devis/${quote.id}`);
-    expect(
-      data.filter((n) => n.href === `/factures/${paid.invoiceId}`),
-    ).toHaveLength(1);
   });
 });

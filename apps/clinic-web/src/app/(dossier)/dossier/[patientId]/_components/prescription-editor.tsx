@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
-import type { RenewalWarning } from "@/lib/medications";
+import { CUSTOM_MEDICATIONS_KEY, MEDICATION_OVERRIDES_KEY, type RenewalWarning } from "@/lib/medications";
 import {
 	ADVICE_HEADING,
 	composePrescription,
@@ -61,8 +61,10 @@ const toBody = (d: Draft) => ({
 });
 /** One more medicine in a reworded text: before the advice if it is there, else at the end. */
 function withLine(body: string, item: ItemDraft) {
-	const line = prescriptionLine(toItems([item])[0]);
 	const advice = body.lastIndexOf(`<p><strong>${ADVICE_HEADING}</strong></p>`);
+	// Numbered after the medications already in the text.
+	const before = advice === -1 ? body : body.slice(0, advice);
+	const line = prescriptionLine(toItems([item])[0], (before.match(/<li[\s>]/g)?.length ?? 0) + 1);
 	return advice === -1 ? `${body}${line}` : `${body.slice(0, advice)}${line}${body.slice(advice)}`;
 }
 
@@ -191,8 +193,42 @@ export function PrescriptionEditor({
 	// Right away (the field is already there): what is typed next goes to the posology.
 	const focusPosology = () => document.getElementById("rx-entry-posology")?.focus();
 
+	/** The usual posology and duration of the medicine picked in the form (what it was filled with). */
+	const pickedUsual = useRef({ posology: "", duration: "" });
+
+	/**
+	 * What the doctor wrote for a medicine becomes their usual posology and
+	 * duration for it (Paramètres › Mes médicaments): the next pick fills them in.
+	 * Only a medicine from the list or their own, only when it changed; best effort.
+	 */
+	const rememberUsual = (item: ItemDraft) => {
+		const posology = item.posology.trim();
+		const duration = item.duration.trim();
+		const usual = pickedUsual.current;
+		if (!posology && !duration) return;
+		if (posology === usual.posology && duration === usual.duration) return;
+		const body = JSON.stringify({
+			...(posology && { defaultPosology: posology }),
+			...(duration && { defaultDuration: duration }),
+		});
+		const request = item.ammpsId
+			? api(`/medications/ammps/${item.ammpsId}/override`, { method: "PUT", body })
+			: item.customMedicationId
+				? api(`/medications/custom/${item.customMedicationId}`, { method: "PATCH", body })
+				: null;
+		void request
+			?.then(() => {
+				for (const key of [["medications-search"], MEDICATION_OVERRIDES_KEY, CUSTOM_MEDICATIONS_KEY])
+					void queryClient.invalidateQueries({ queryKey: key });
+			})
+			.catch(() => undefined);
+	};
+
 	/** Enregistrer: the line is added, the form cleared, back to the medicine for the next one. */
 	const addEntry = () => {
+		const item = entryRef.current;
+		if (item.medication.trim()) rememberUsual(item);
+		pickedUsual.current = { posology: "", duration: "" };
 		if (!commitEntry()) {
 			setEntryError(true);
 			focusMedication();
@@ -246,6 +282,7 @@ export function PrescriptionEditor({
 		const item = entryRef.current;
 		if (pick.kind === "suggestion") {
 			const s = pick.suggestion;
+			pickedUsual.current = { posology: s.defaultPosology ?? "", duration: s.defaultDuration ?? "" };
 			setEntryField({
 				medication: s.label,
 				ammpsId: s.ammpsId,
@@ -256,6 +293,8 @@ export function PrescriptionEditor({
 			});
 		} else if (pick.kind === "past") {
 			const m = pick.medication;
+			// A past line says nothing of the usual: what is saved becomes it.
+			pickedUsual.current = { posology: "", duration: "" };
 			setEntryField({
 				medication: m.medication,
 				ammpsId: m.ammpsId ?? null,

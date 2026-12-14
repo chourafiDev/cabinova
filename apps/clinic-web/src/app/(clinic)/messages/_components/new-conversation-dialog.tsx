@@ -111,7 +111,7 @@ export function NewConversationDialog({
 													}
 													aria-label={p.name}
 												/>
-												<span className="bg-primary/12 text-primary flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold">
+												<span className="bg-brand flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white">
 													{initials(p.name)}
 												</span>
 												<span className="min-w-0 flex-1">

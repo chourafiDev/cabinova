@@ -212,7 +212,7 @@ function SeenTable({
 									)}
 								</TableCell>
 								<TableCell data-col="mutuelle">
-									{/* Answered at checkout: nothing to show before. */}
+									{/* Answered at checkout (switched in the visit's Détail): said as text here. */}
 									{a.charge ? (
 										<span className="flex flex-wrap items-center gap-1.5">
 											<span

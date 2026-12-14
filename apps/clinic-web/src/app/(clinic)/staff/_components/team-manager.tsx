@@ -310,7 +310,7 @@ function MemberRow({
 					m.status === "disabled"
 						? "bg-muted text-muted-foreground"
 						: m.status === "active"
-							? "bg-primary/10 text-primary"
+							? "bg-brand text-white"
 							: "border-muted-foreground/40 text-muted-foreground border border-dashed",
 				)}
 				aria-hidden

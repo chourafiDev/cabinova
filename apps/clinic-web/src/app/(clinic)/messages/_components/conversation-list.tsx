@@ -147,7 +147,7 @@ export function ConversationAvatar({ conversation, className }: { conversation: 
 		<span
 			className={cn(
 				"flex size-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold",
-				conversation.kind === "cabinet" ? "bg-primary text-primary-foreground" : "bg-primary/12 text-primary",
+				"bg-brand text-white",
 				className,
 			)}
 			aria-hidden

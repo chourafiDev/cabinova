@@ -116,14 +116,21 @@ describe('clinic: patients', () => {
   });
 
   it('archives and restores instead of deleting', async () => {
-    await atlas().post(`/patients/${fatimaId}/archive`).expect(200);
+    // A reason is required.
+    await atlas().post(`/patients/${fatimaId}/archive`).send({}).expect(400);
+    const { body: archivedFile } = await atlas()
+      .post(`/patients/${fatimaId}/archive`)
+      .send({ reason: 'Patient déménagé' })
+      .expect(200);
+    expect(archivedFile.archiveReason).toBe('Patient déménagé');
     const active = (await atlas().get('/patients').expect(200)).body;
     expect(active.total).toBe(1);
     const archived = (
       await atlas().get('/patients').query({ status: 'archived' }).expect(200)
     ).body;
     expect(archived.data[0].id).toBe(fatimaId);
-    await atlas().post(`/patients/${fatimaId}/restore`).expect(200);
+    const { body: restored } = await atlas().post(`/patients/${fatimaId}/restore`).expect(200);
+    expect(restored.archiveReason).toBeNull();
     expect((await atlas().get('/patients').expect(200)).body.total).toBe(2);
   });
 
@@ -227,7 +234,7 @@ describe('clinic: patients', () => {
     expect((await atlas().get('/patients').expect(200)).body.total).toBe(0);
     await atlas().get(`/patients/${fatimaId}`).expect(404);
     await atlas().put(`/patients/${fatimaId}`).send(FATIMA).expect(404);
-    await atlas().post(`/patients/${fatimaId}/archive`).expect(404);
+    await atlas().post(`/patients/${fatimaId}/archive`).send({ reason: 'Patient déménagé' }).expect(404);
     // Same person, own file in this space: the CIN is unique per space.
     const { body: copy } = await atlas()
       .post('/patients')
@@ -253,7 +260,7 @@ describe('clinic: patients', () => {
     const other = onCabinet(clinic, 'patients-voisin', neighbour);
     expect((await other.get('/patients').expect(200)).body.total).toBe(0);
     await other.get(`/patients/${fatimaId}`).expect(404);
-    await other.post(`/patients/${fatimaId}/archive`).expect(404);
+    await other.post(`/patients/${fatimaId}/archive`).send({ reason: 'Patient déménagé' }).expect(404);
     // Atlas's session on the neighbour's address: not signed in there.
     await onCabinet(clinic, 'patients-voisin', doctor)
       .get('/patients')

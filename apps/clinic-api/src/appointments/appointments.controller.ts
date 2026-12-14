@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
   Param,
@@ -52,14 +53,16 @@ export class AppointmentsController {
 
   @Activity('appointment.create', 'appointment')
   @Post()
-  create(
+  async create(
     @Clinic() { db }: ClinicContext,
     @CurrentSpace() space: Space,
     @CurrentUser() user: ClinicUser,
     @Body() dto: AppointmentDto,
   ) {
     assertCan(user, 'agenda');
-    return this.appointments.create(db, space.id, dto, user.id);
+    const appointment = await this.appointments.create(db, space.id, dto, user.id);
+    await this.notifications.appointmentBooked(db, appointment.id, user.id);
+    return appointment;
   }
 
   /** A patient without an appointment, straight into the waiting room. */
@@ -78,12 +81,7 @@ export class AppointmentsController {
       dto,
       user.id,
     );
-    await this.notifications.appointmentChanged(
-      db,
-      appointment.id,
-      'arrived',
-      user.id,
-    );
+    await this.notifications.appointmentBooked(db, appointment.id, user.id);
     return appointment;
   }
 
@@ -124,8 +122,20 @@ export class AppointmentsController {
       dto.status,
       isMedical(user),
     );
-    await this.notifications.appointmentChanged(db, id, dto.status, user.id);
     return appointment;
+  }
+
+  /** Deleted for good, when nothing is attached to it (else: cancel it). */
+  @Activity('appointment.delete', 'appointment')
+  @Delete(':id')
+  async remove(
+    @Clinic() { db }: ClinicContext,
+    @CurrentSpace() space: Space,
+    @CurrentUser() user: ClinicUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    assertCan(user, 'agenda');
+    return this.appointments.remove(db, space.id, id);
   }
 
   /** Left the waiting room without being seen: the visit is cancelled. */
@@ -139,7 +149,6 @@ export class AppointmentsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     const appointment = await this.appointments.left(db, space.id, id);
-    await this.notifications.appointmentChanged(db, id, 'left', user.id);
     return appointment;
   }
 
@@ -154,7 +163,6 @@ export class AppointmentsController {
     @Param('id', ParseUUIDPipe) id: string,
   ) {
     const appointment = await this.appointments.returned(db, space.id, id);
-    await this.notifications.appointmentChanged(db, id, 'returned', user.id);
     return appointment;
   }
 }

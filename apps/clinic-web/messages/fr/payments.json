@@ -208,8 +208,7 @@
     "settledNotice": "Visite réglée : les actes et le montant ne se modifient plus. Pour corriger, annulez d’abord le paiement ci-dessous.",
     "mutuelle": "Mutuelle",
     "yes": "Oui",
-    "no": "Non",
-    "mutuelleByDoctor": "Oui · indiquée par le médecin"
+    "no": "Non"
   },
   "movements": {
     "payments": "Paiements",
@@ -265,6 +264,14 @@
       "reset": "Effacer",
       "noMatch": "Aucun paiement en retard ne correspond à ces filtres."
     },
-    "today": "Aujourd’hui · non soldé"
+    "today": "Aujourd’hui · non soldé",
+    "kpi": {
+      "now": "Depuis le début · 500 max",
+      "filtered": "Selon les filtres",
+      "owed": "Reste à encaisser",
+      "owedHint": "Le total encore dû sur les visites de la liste. Compté sur les 500 visites non soldées les plus récentes.",
+      "visits": "Visites non soldées",
+      "visitsHint": "Les visites de la liste qui doivent encore quelque chose. Compté sur les 500 visites non soldées les plus récentes."
+    }
   }
 }

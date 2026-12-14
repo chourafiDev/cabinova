@@ -82,7 +82,17 @@
     "history": "Historique · {count}",
     "minutes": "{count} min",
     "dossier": "Dossier médical",
-    "source": "Source"
+    "source": "Source",
+    "gap": {
+      "sameDay": "Le même jour que la précédente",
+      "days": "{count, plural, one {# jour} other {# jours}}",
+      "weeks": "{count, plural, one {# semaine} other {# semaines}}",
+      "months": "{count} mois",
+      "years": "{count, plural, one {# an} other {# ans}}",
+      "after": "{gap} après la précédente",
+      "lastVisit": "Dernière visite : il y a {gap}",
+      "lastVisitToday": "Dernière visite : aujourd’hui"
+    }
   },
   "account": {
     "due": "Reste à payer :",
@@ -105,7 +115,11 @@
     "archiveHint": "Le dossier quitte la liste des patients actifs mais reste consultable dans « Archivés ». Il n’est jamais supprimé et peut être restauré à tout moment.",
     "cancel": "Annuler",
     "restore": "Restaurer",
-    "archive": "Archiver"
+    "archive": "Archiver",
+    "reason": "Motif de l’archivage",
+    "reasonPlaceholder": "Ex. patient déménagé, doublon, décédé…",
+    "reasonRequired": "Indiquez le motif (3 caractères au moins).",
+    "archivedBecause": "Motif : {reason}"
   },
   "medical": {
     "saved": "Antécédents enregistrés",
@@ -243,7 +257,6 @@
     "emptyForm": "Saisissez au moins une constante.",
     "halfPressure": "Saisissez les deux valeurs de la tension : systolique et diastolique.",
     "by": "par {name}",
-    "archived": "Ce dossier est archivé : vous ne pouvez plus y ajouter de constantes.",
     "short": {
       "weightKg": "Poids",
       "heightCm": "Taille",
@@ -260,7 +273,13 @@
       "bpLeft": "TA G",
       "bmi": "IMC",
       "bloodGroup": "Groupe"
-    }
+    },
+    "historyTitle": "Historique · {count}",
+    "historyEmpty": "Aucune constante enregistrée.",
+    "historyHint": "Elles se prennent depuis la salle d’attente : bouton « Constantes » sur la ligne du patient.",
+    "loadError": "Impossible de charger les constantes.",
+    "take": "Constantes",
+    "sheetDescription": "Prises en salle d’attente, elles apparaissent dans le dossier du médecin."
   },
   "documents": {
     "title": "Documents du patient",

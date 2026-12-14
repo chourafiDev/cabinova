@@ -6,7 +6,6 @@ import {
 } from '@nestjs/common';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { assertOwner } from '../auth/roles.js';
-import { NotificationsService } from '../notifications/notifications.service.js';
 import type { ClinicContext } from '../tenancy/tenancy.service.js';
 import type { AddParticipantsDto, CreateMeetingDto } from './dto.js';
 import { createEvent, deleteEvent, setAttendees } from './google.js';
@@ -66,7 +65,6 @@ const statusOf = (m: MeetingRow, now = Date.now()): MeetingStatus =>
 export class MeetingsService {
   constructor(
     private readonly google: GoogleConnectionService,
-    private readonly notifications: NotificationsService,
   ) {}
 
   /** Coming and running first (soonest first), then the last three months. */
@@ -160,13 +158,6 @@ export class MeetingsService {
       ],
     );
     const id = rows[0].id;
-    await this.notifications.meeting(
-      ctx.db,
-      'invite',
-      { id, title, startsAt },
-      user.name,
-      people.map((p) => p.id),
-    );
     return this.get(ctx.db, id);
   }
 
@@ -202,13 +193,6 @@ export class MeetingsService {
        select $1, unnest($2::uuid[]) on conflict do nothing`,
       [id, added.map((p) => p.id)],
     );
-    await this.notifications.meeting(
-      ctx.db,
-      'invite',
-      meeting,
-      user.name,
-      added.map((p) => p.id),
-    );
     return this.get(ctx.db, id);
   }
 
@@ -222,13 +206,6 @@ export class MeetingsService {
     await ctx.db.query(
       'update meetings set cancelled_at = now() where id = $1',
       [id],
-    );
-    await this.notifications.meeting(
-      ctx.db,
-      'cancelled',
-      meeting,
-      user.name,
-      meeting.participants.map((p) => p.id),
     );
     return this.get(ctx.db, id);
   }

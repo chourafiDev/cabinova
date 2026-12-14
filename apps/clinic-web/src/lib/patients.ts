@@ -48,6 +48,8 @@ export type PatientRow = {
 	city: string | null;
 	coverage: Coverage;
 	archivedAt: string | null;
+	/** Why it was archived (asked when archiving). */
+	archiveReason?: string | null;
 	createdAt: string;
 	/** Missed appointments ("Absent"); flagged from NO_SHOW_RISK. */
 	noShows: number;

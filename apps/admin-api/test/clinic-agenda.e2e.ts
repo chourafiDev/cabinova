@@ -106,6 +106,52 @@ describe('clinic: agenda', () => {
     );
   });
 
+  it('books with several motifs from the cabinet list, renamed with it', async () => {
+    // The starting list is there.
+    const { body: list } = await cab().get('/appointment-motifs').expect(200);
+    expect(list.map((m: { name: string }) => m.name)).toContain('HTA');
+    // Added on the fly (the same one again: no duplicate).
+    const { body: added } = await cab()
+      .post('/appointment-motifs')
+      .send({ name: '  Suivi   diabète ' })
+      .expect(201);
+    expect(added.name).toBe('Suivi diabète');
+    const { body: again } = await cab()
+      .post('/appointment-motifs')
+      .send({ name: 'suivi diabète' })
+      .expect(201);
+    expect(again.id).toBe(added.id);
+
+    const { body } = await book({
+      startsAt: at('16:00'),
+      endsAt: at('16:30'),
+      reason: 'Consultation',
+      motifs: [' HTA ', 'Suivi diabète', 'hta', ''],
+      motif: 'Depuis 3 jours',
+    }).expect(201);
+    expect(body.motifs).toEqual(['HTA', 'Suivi diabète']);
+    expect(body.motif).toBe('Depuis 3 jours');
+    // Moved on the agenda (no motifs sent): kept.
+    const { body: moved } = await cab()
+      .put(`/appointments/${body.id}`)
+      .send({ patientId, practitionerId: doctorId, reason: 'Consultation', startsAt: at('16:30'), endsAt: at('17:00') })
+      .expect(200);
+    expect(moved.motifs).toEqual(['HTA', 'Suivi diabète']);
+    // Renaming the motif renames it on the appointment.
+    await cab()
+      .patch(`/appointment-motifs/${added.id}`)
+      .send({ name: 'Diabète (suivi)' })
+      .expect(200);
+    const { body: visits } = await cab()
+      .get('/appointments')
+      .query({ patientId })
+      .expect(200);
+    expect(visits.find((v: { id: string }) => v.id === body.id).motifs).toEqual(['HTA', 'Diabète (suivi)']);
+    await cab().put(`/appointments/${body.id}`).send({
+      patientId, practitionerId: doctorId, reason: 'Consultation', startsAt: at('16:30'), endsAt: at('17:00'), motifs: [],
+    }).expect(200);
+  });
+
   it('keeps the motif typed at booking, also when the appointment is moved', async () => {
     const { body } = await book({
       startsAt: at('11:00'),

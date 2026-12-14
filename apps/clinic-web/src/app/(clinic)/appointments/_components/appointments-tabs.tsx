@@ -27,6 +27,7 @@ const searchParams = {
 	view: parseAsString,
 	date: parseAsString,
 	book: parseAsString,
+	modifier: parseAsString,
 };
 
 /** Waiting room first, then the day's flow board, who was seen today, the day's appointments as a table (État du jour), then the agenda. The tab lives in the URL. */
@@ -37,13 +38,13 @@ export function AppointmentsTabs({
 	agenda: React.ReactNode;
 	practitioners: Practitioner[];
 }) {
-	const [{ tab, view, date, book }, setParams] = useQueryStates(searchParams, {
+	const [{ tab, view, date, book, modifier }, setParams] = useQueryStates(searchParams, {
 		history: "replace",
 	});
 	const { waiting, seen } = useWaiting();
 	const t = useTranslations("agenda.tabs");
 	// Decided on arrival: the agenda clearing its params (booking done, "today") keeps it open.
-	const [arrival] = useState<Tab>(view || date || book ? "agenda" : "waiting");
+	const [arrival] = useState<Tab>(view || date || book || modifier ? "agenda" : "waiting");
 	const current = tab ?? arrival;
 
 	return (

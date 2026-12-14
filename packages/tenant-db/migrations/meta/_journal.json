@@ -365,6 +365,20 @@
       "when": 1797095204327,
       "tag": "0051_expenses",
       "breakpoints": true
+    },
+    {
+      "idx": 52,
+      "version": "7",
+      "when": 1797268349821,
+      "tag": "0052_patient_archive_reason",
+      "breakpoints": true
+    },
+    {
+      "idx": 53,
+      "version": "7",
+      "when": 1797272402428,
+      "tag": "0053_appointment_motifs",
+      "breakpoints": true
     }
   ]
 }

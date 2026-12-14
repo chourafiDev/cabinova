@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { differenceInMinutes } from "date-fns";
+import { differenceInCalendarDays, differenceInMinutes } from "date-fns";
 import { useTranslations } from "next-intl";
 import {
 	IconArchive,
@@ -80,8 +80,8 @@ export function PatientHeader({
 			<div className="flex items-start gap-3.5">
 				<span
 					className={cn(
-						"flex size-12 shrink-0 items-center justify-center rounded-2xl text-base font-semibold",
-						archived ? "bg-muted text-muted-foreground" : "bg-primary/12 text-primary",
+						"flex size-12 shrink-0 items-center justify-center rounded-full text-base font-semibold",
+						archived ? "bg-muted text-muted-foreground" : "bg-brand text-white",
 					)}
 				>
 					{initials(`${patient.firstName} ${patient.lastName}`)}
@@ -254,7 +254,19 @@ function DateTile({ iso, muted }: { iso: string; muted?: boolean }) {
 	);
 }
 
-function AppointmentRow({ a, muted }: { a: Appointment; muted?: boolean }) {
+/** The time between two visits, in the unit a doctor says it: days, weeks, months, years (from 1 day). */
+function gapLabel(t: ReturnType<typeof useTranslations<"patients.details">>, days: number) {
+	if (days < 14) return t("gap.days", { count: days });
+	if (days < 60) return t("gap.weeks", { count: Math.round(days / 7) });
+	if (days < 730) return t("gap.months", { count: Math.round(days / 30.44) });
+	return t("gap.years", { count: Math.floor(days / 365.25) });
+}
+
+/** Visits that took place (Terminé), the latest first. */
+const doneVisits = (list: Appointment[]) =>
+	list.filter((a) => a.status === "completed").sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+
+function AppointmentRow({ a, muted, since }: { a: Appointment; muted?: boolean; since?: number }) {
 	const t = useTranslations("patients.details");
 	const format = useFormat();
 	return (
@@ -270,6 +282,11 @@ function AppointmentRow({ a, muted }: { a: Appointment; muted?: boolean }) {
 						.join(" · ")}
 				</p>
 			</div>
+			{since !== undefined && (
+				<span className="text-muted-foreground bg-muted hidden shrink-0 rounded-md px-1.5 py-0.5 text-xs whitespace-nowrap sm:inline">
+					{since < 1 ? t("gap.sameDay") : t("gap.after", { gap: gapLabel(t, since) })}
+				</span>
+			)}
 			<AppointmentStatusBadge status={a.status} />
 		</li>
 	);
@@ -298,13 +315,20 @@ export function PatientDetails({
 	const [archiving, setArchiving] = useState(false);
 	const t = useTranslations("patients.details");
 	const common = useTranslations("common");
+	const archive = useTranslations("patients.archive");
 	const format = useFormat();
 	const at = now();
 	const list = appointments ?? [];
 	const upcoming = list
 		.filter((a) => ACTIVE.has(a.status) && new Date(a.endsAt).getTime() >= at)
 		.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
-	const past = list.filter((a) => !upcoming.includes(a));
+	const past = list.filter((a) => !upcoming.includes(a)).sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+	// Each visit: the days since the one before it; the last one: how long ago it was.
+	const done = doneVisits(list);
+	const sincePrevious = new Map(
+		done.slice(0, -1).map((a, i) => [a.id, differenceInCalendarDays(new Date(a.startsAt), new Date(done[i + 1].startsAt))]),
+	);
+	const lastVisit = done[0];
 	const next = upcoming[0];
 	const archived = patient.archivedAt !== null;
 	const complete = archived ? undefined : onEdit;
@@ -354,9 +378,12 @@ export function PatientDetails({
 				<TabsContent value="overview" className="min-h-0 overflow-y-auto p-5">
 					<div className="grid gap-3">
 						{archived && (
-							<p className="bg-muted/60 rounded-xl px-4 py-3 text-sm">
-								{t("archivedOn", { date: format.date(patient.archivedAt!) })}
-							</p>
+							<div className="bg-muted/60 grid gap-0.5 rounded-xl px-4 py-3 text-sm">
+								<p>{t("archivedOn", { date: format.date(patient.archivedAt!) })}</p>
+								{patient.archiveReason && (
+									<p className="text-muted-foreground break-words">{archive("archivedBecause", { reason: patient.archiveReason })}</p>
+								)}
+							</div>
 						)}
 
 						<PatientBalance patientId={patient.id} />
@@ -492,10 +519,17 @@ export function PatientDetails({
 											<IconHistory className="text-muted-foreground size-4" />
 											{t("history", { count: past.length })}
 										</h3>
+										{lastVisit && (
+											<span className="text-muted-foreground text-xs">
+												{differenceInCalendarDays(at, new Date(lastVisit.startsAt)) < 1
+													? t("gap.lastVisitToday")
+													: t("gap.lastVisit", { gap: gapLabel(t, differenceInCalendarDays(at, new Date(lastVisit.startsAt))) })}
+											</span>
+										)}
 									</header>
 									<ul className={cn(SHEET, "divide-y px-4")}>
 										{past.map((a) => (
-											<AppointmentRow key={a.id} a={a} muted />
+											<AppointmentRow key={a.id} a={a} muted since={sincePrevious.get(a.id)} />
 										))}
 									</ul>
 								</section>
@@ -509,7 +543,7 @@ export function PatientDetails({
 				</TabsContent>
 
 				<TabsContent value="vitals" className="min-h-0 overflow-y-auto p-5">
-					<VitalsTab patientId={patient.id} archived={archived} />
+					<VitalsTab patientId={patient.id} />
 				</TabsContent>
 
 				<TabsContent value="documents" className="min-h-0 overflow-y-auto p-5">
