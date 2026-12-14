@@ -257,6 +257,7 @@
   },
   "empty": {
     "notProvided": "Non renseigné",
+    "notProvidedFem": "Non renseignée",
     "unknown": "Inconnu",
     "notRecorded": "Non noté",
     "noReason": "Sans motif",

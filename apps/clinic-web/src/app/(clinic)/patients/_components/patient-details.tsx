@@ -20,6 +20,7 @@ import {
 	IconShieldCheck,
 	IconStethoscope,
 } from "@/components/icons";
+import { EmptyValue } from "@/components/empty-value";
 import { NoShowBadge } from "@/components/no-show-badge";
 import { useState } from "react";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
@@ -214,11 +215,10 @@ function InfoCard({
 	return (
 		<OverviewPanel icon={Icon} title={title}>
 			{filled.length === 0 ? (
-				<p className="text-muted-foreground text-sm">
-					{t("notProvided")}
+				<p className="text-muted-foreground flex flex-wrap items-center gap-2 text-sm">
+					<EmptyValue />
 					{onComplete && (
 						<>
-							{" · "}
 							<button type="button" onClick={onComplete} className="text-primary font-medium hover:underline">
 								{t("complete")}
 							</button>

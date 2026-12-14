@@ -43,7 +43,6 @@
     "age": "Âge",
     "coverage": "Couverture",
     "source": "Sources des patients",
-    "noSource": "Non renseignée",
     "sourceNew": "{count, plural, one {# nouveau} other {# nouveaux}}"
   },
   "ages": {

@@ -230,7 +230,7 @@ function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; do
 									)}
 								</TableCell>
 								<TableCell data-col="source" className="text-muted-foreground hidden max-w-48 truncate lg:table-cell">
-									{a.patient.source ? sourceLabel(a.patient.source, common) : <span className="text-muted-foreground/60 italic">{t("noSource")}</span>}
+									{a.patient.source ? sourceLabel(a.patient.source, common) : <EmptyValue kind="notProvidedFem" />}
 								</TableCell>
 								<TableCell data-col="coverage" className="hidden lg:table-cell">
 									{a.patient.coverage && a.patient.coverage !== "none" ? (

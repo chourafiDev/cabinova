@@ -2,6 +2,7 @@ import { moroccoDay } from "@cabinova/morocco-time";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { IconCalendarRemove, IconChart, IconReceipt, IconStethoscope, IconUserAdd, IconUsers, IconWallet } from "@/components/icons";
+import { EmptyValue } from "@/components/empty-value";
 import { pageTitle } from "@/i18n/titles";
 import { COVERAGE_LABELS, type Coverage, sourceLabel } from "@/lib/patients";
 import { getFormat } from "@/lib/get-format";
@@ -253,7 +254,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 										label: s.key ? (
 											sourceLabel(s.key, common)
 										) : (
-											<span className="text-muted-foreground italic">{m("patients.noSource")}</span>
+											<EmptyValue kind="notProvidedFem" />
 										),
 										value: s.count,
 										detail: s.newPatients > 0 ? m("patients.sourceNew", { count: s.newPatients }) : undefined,
