@@ -449,7 +449,8 @@
     "exampleSearch": "Rechercher (adressage, urgences, cardiologue…)",
     "exampleEmpty": "Aucun modèle ne correspond.",
     "exampleApplied": "Modèle « {name} » appliqué",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "savedWithFinish": "Enregistrée avec « Terminer » la consultation ; réimprimez-la depuis l’historique."
   },
   "reports": {
     "title": "Nouveau compte rendu",
@@ -473,7 +474,8 @@
     "exampleSearch": "Rechercher (consultation, ECG, échographie…)",
     "exampleEmpty": "Aucun modèle ne correspond.",
     "exampleApplied": "Modèle « {name} » appliqué",
-    "undo": "Annuler"
+    "undo": "Annuler",
+    "savedWithFinish": "Enregistré avec « Terminer » la consultation ; réimprimez-le depuis l’historique."
   },
   "book": "Rendez-vous",
   "alerts": {

@@ -3,7 +3,7 @@
 import { moroccoDay } from "@cabinova/morocco-time";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useState } from "react";
 import { toast } from "sonner";
 import { useCurrentUser } from "@/components/current-user";
 import { IconCheck, IconChevronsUpDown, IconDocument, IconEdit, IconHistory, IconMail, IconPlus, IconPrinter, IconSave, IconSpinner } from "@/components/icons";
@@ -27,18 +27,25 @@ import { PrintLink, usePrintDialog } from "@/components/print-dialog";
  * Lettres (to a colleague, a hospital, an employer) and Comptes rendus,
  * the same way: written in the rich editor, saved, printed on the
  * letterhead. Below, the patient's ones of that kind, to reprint or correct.
+ *
+ * During a visit, « Terminer » saves it (`handle`): no buttons of its own.
+ * Outside a visit, Enregistrer and Imprimer.
  */
+export type LetterHandle = { flush: () => Promise<boolean> };
+
 export function LettersTab({
 	patient,
 	appointmentId,
 	kind = "letter",
 	onUnsavedChange,
+	handle,
 }: {
 	patient: PatientFile;
 	appointmentId: string | null;
 	kind?: LetterKind;
 	/** Tells the dossier's tab bar whether text is waiting to be saved (its dot). */
 	onUnsavedChange?: (unsaved: boolean) => void;
+	handle?: React.Ref<LetterHandle>;
 }) {
 	const t = useTranslations(kind === "report" ? "dossier.reports" : "dossier.letters");
 	const queryClient = useQueryClient();
@@ -98,6 +105,19 @@ export function LettersTab({
 		}
 	};
 
+	// « Terminer »: saved when something is written (nothing written: nothing to do).
+	useImperativeHandle(handle, () => ({
+		flush: async () => {
+			if (!hasText(body) || (saved && !dirty)) return true;
+			try {
+				return (await save()) !== null;
+			} catch {
+				return false;
+			}
+		},
+	}));
+	const withVisit = !!appointmentId && !!handle;
+
 	/** A past letter, opened to correct it (Enregistrer updates that one). */
 	const open = (letter: Letter) => {
 		setBody(letter.body);
@@ -129,8 +149,17 @@ export function LettersTab({
 					<RichTextEditor id={`${kind}-text`} value={body} onChange={setBody} minHeight="min-h-64" />
 					<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
 						<p className="text-muted-foreground text-xs">
-							{saved ? (dirty ? t("unsaved") : t("savedHint")) : t("hint")}
+							{withVisit
+								? saved && !dirty
+									? t("savedHint")
+									: t("savedWithFinish")
+								: saved
+									? dirty
+										? t("unsaved")
+										: t("savedHint")
+									: t("hint")}
 						</p>
+						{!withVisit && (
 						<div className="flex gap-2">
 							<Button
 								type="button"
@@ -144,6 +173,7 @@ export function LettersTab({
 								{busy === "print" ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {t("print")}
 							</Button>
 						</div>
+						)}
 					</div>
 				</div>
 			</Card>

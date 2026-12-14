@@ -58,8 +58,8 @@ import {
 } from "./consultation-workspace";
 import { FinishButton } from "./finish-button";
 import { LabRequestTab } from "./lab-request-tab";
-import { PrintMenu, RenewButton, ShortcutsHelp } from "./header-actions";
-import { LettersTab } from "./letters-tab";
+import { RenewButton, ShortcutsHelp } from "./header-actions";
+import { type LetterHandle, LettersTab } from "./letters-tab";
 import { PatientAside } from "./patient-aside";
 import { PaymentHistory } from "./payment-history";
 import { PrescriptionEditor, type PrescriptionHandle } from "./prescription-editor";
@@ -208,12 +208,17 @@ export function DossierView({
 		return false;
 	};
 
+	// Compte rendu and lettre: saved by « Terminer » too, when something is written.
+	const reportTab = useRef<LetterHandle>(null);
+	const letterTab = useRef<LetterHandle>(null);
 	const flush = async () => {
-		const [notes, rx] = await Promise.all([
+		const results = await Promise.all([
 			workspace.current?.flush() ?? true,
 			prescriptionEditor.current?.flush() ?? true,
+			reportTab.current?.flush() ?? true,
+			letterTab.current?.flush() ?? true,
 		]);
-		return notes && rx;
+		return results.every(Boolean);
 	};
 
 	// Back where the doctor came from: the waiting room for a visit, else the patient list.
@@ -388,6 +393,7 @@ export function DossierView({
 							<LettersTab
 								onUnsavedChange={markUnsaved("compte-rendu")}
 								kind="report"
+								handle={reportTab}
 								patient={p}
 								appointmentId={
 									visitId && visit.data ? visit.data.appointment.id : null
@@ -399,6 +405,7 @@ export function DossierView({
 						{p && (
 							<LettersTab
 								onUnsavedChange={markUnsaved("lettres")}
+								handle={letterTab}
 								patient={p}
 								appointmentId={
 									visitId && visit.data ? visit.data.appointment.id : null
@@ -464,14 +471,6 @@ export function DossierView({
 									}}
 								/>
 							)}
-						{visitId && appointment && (
-							<PrintMenu
-								patientId={patientId}
-								appointmentId={appointment.id}
-								prescriptionLines={lines}
-								beforePrint={flush}
-							/>
-						)}
 						<div className="h-5 w-px bg-border" />
 						<ShortcutsHelp tabs={tabs.map((tab) => tab.label)} />
 					</div>
