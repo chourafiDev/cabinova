@@ -1,5 +1,6 @@
 "use client";
 
+import { openQuickBooking } from "@/components/quick-booking";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -79,11 +80,10 @@ export function PatientSheet({
 							defaultValues={EMPTY_PATIENT}
 							onCancel={close}
 							onSaved={(created, next) => {
-								// Navigating away loads fresh data anyway; a refresh racing the push
-								// would remount the agenda and lose its booking dialog.
-								if (next === "book") return router.push(`/appointments?book=${created.id}`);
 								router.refresh();
 								void setParams({ nouveau: null, patient: created.id });
+								// « Enregistrer et prendre rendez-vous »: booked over the page, the new file under it.
+								if (next === "book") openQuickBooking(created);
 							}}
 						/>
 					</>

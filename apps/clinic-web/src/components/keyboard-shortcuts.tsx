@@ -1,5 +1,6 @@
 "use client";
 
+import { openQuickBooking } from "@/components/quick-booking";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { Fragment, useEffect, useRef, useState } from "react";
@@ -43,7 +44,14 @@ export function Kbd({ children }: { children: React.ReactNode }) {
  * for the list of shortcuts. ⌘K and "/" belong to the command palette;
  * ⌘B / Ctrl+B (sidebar) to the sidebar itself. Never while typing.
  */
-export function KeyboardShortcuts({ navigation }: { navigation: NavShortcut[] }) {
+export function KeyboardShortcuts({
+	navigation,
+	book = false,
+}: {
+	navigation: NavShortcut[];
+	/** « R »: a new appointment over the current page (agenda right). */
+	book?: boolean;
+}) {
 	const router = useRouter();
 	const modifier = useModifierLabel();
 	const [helpOpen, setHelpOpen] = useState(false);
@@ -74,6 +82,11 @@ export function KeyboardShortcuts({ navigation }: { navigation: NavShortcut[] })
 				}
 				return;
 			}
+			if (key === "r" && book && !e.shiftKey) {
+				e.preventDefault();
+				openQuickBooking();
+				return;
+			}
 			if (key === "g" && !e.shiftKey) {
 				gAt.current = Date.now();
 				setPendingG(true);
@@ -89,7 +102,7 @@ export function KeyboardShortcuts({ navigation }: { navigation: NavShortcut[] })
 			window.removeEventListener(SHORTCUTS_HELP_EVENT, openHelp);
 			clearTimeout(clear);
 		};
-	}, [navigation, router]);
+	}, [navigation, router, book]);
 
 	const groups: { title: string; rows: { keys: string[]; label: string }[] }[] = [
 		{
@@ -98,6 +111,7 @@ export function KeyboardShortcuts({ navigation }: { navigation: NavShortcut[] })
 				{ keys: [modifier, "K"], label: t("openPalette") },
 				{ keys: ["/"], label: t("search") },
 				{ keys: [modifier, "B"], label: t("toggleSidebar") },
+				...(book ? [{ keys: ["R"], label: t("book") }] : []),
 				{ keys: ["?"], label: t("show") },
 				{ keys: ["Esc"], label: t("closeWindow") },
 			],

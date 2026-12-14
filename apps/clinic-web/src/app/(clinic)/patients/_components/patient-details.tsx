@@ -1,5 +1,6 @@
 "use client";
 
+import { openQuickBooking, QuickBookingTrigger } from "@/components/quick-booking";
 import Link from "next/link";
 import { differenceInCalendarDays, differenceInMinutes } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -140,11 +141,9 @@ export function PatientHeader({
 				) : (
 					<>
 						{!withinDossier && (
-							<Button asChild size="sm">
-								<Link href={`/appointments?book=${patient.id}`}>
-									<IconCalendarAdd /> {t("book")}
-								</Link>
-							</Button>
+							<QuickBookingTrigger size="sm" patient={{ id: patient.id, firstName: patient.firstName, lastName: patient.lastName, fileNumber: patient.fileNumber, noShows: patient.noShows }}>
+								<IconCalendarAdd /> {t("book")}
+							</QuickBookingTrigger>
 						)}
 						{medical && !withinDossier && (
 							<Button asChild variant="outline" size="sm">
@@ -408,12 +407,13 @@ export function PatientDetails({
 									{!archived && !withinDossier && (
 										<>
 											{" · "}
-											<Link
-												href={`/appointments?book=${patient.id}`}
+											<button
+												type="button"
+												onClick={() => openQuickBooking({ id: patient.id, firstName: patient.firstName, lastName: patient.lastName, fileNumber: patient.fileNumber, noShows: patient.noShows })}
 												className="text-primary font-medium hover:underline"
 											>
 												{t("planOne")}
-											</Link>
+											</button>
 										</>
 									)}
 								</p>
@@ -488,11 +488,9 @@ export function PatientDetails({
 							<IconCalendarClock className="text-muted-foreground size-6" />
 							<p className="text-muted-foreground text-sm">{t("noAppointments")}</p>
 							{!archived && !withinDossier && (
-								<Button asChild size="sm" variant="outline">
-									<Link href={`/appointments?book=${patient.id}`}>
-										<IconCalendarAdd /> {t("book")}
-									</Link>
-								</Button>
+								<QuickBookingTrigger size="sm" variant="outline" patient={{ id: patient.id, firstName: patient.firstName, lastName: patient.lastName, fileNumber: patient.fileNumber, noShows: patient.noShows }}>
+									<IconCalendarAdd /> {t("book")}
+								</QuickBookingTrigger>
 							)}
 						</div>
 					) : (

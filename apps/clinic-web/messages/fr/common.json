@@ -78,7 +78,8 @@
     "closeWindow": "Fermer une fenêtre",
     "then": "puis",
     "hint": "puis une lettre…",
-    "hintList": "(? pour la liste)"
+    "hintList": "(? pour la liste)",
+    "book": "Nouveau rendez-vous"
   },
   "notifications": {
     "title": "Notifications",
@@ -286,5 +287,9 @@
     "empty": "Aucun motif trouvé.",
     "add": "Ajouter « {name} »",
     "addError": "Ajout impossible"
+  },
+  "quickBooking": {
+    "button": "Nouveau rendez-vous",
+    "palette": "Nouveau rendez-vous"
   }
 }

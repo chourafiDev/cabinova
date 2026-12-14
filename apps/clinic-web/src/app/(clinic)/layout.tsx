@@ -17,6 +17,8 @@ import { SiteFooter } from './_components/site-footer';
 import { SiteHeader } from './_components/site-header';
 import { StaffAlerts } from './_components/staff-alerts';
 import { PatientSheet } from './patients/_components/patient-sheet';
+import { QuickBooking } from '@/components/quick-booking';
+import { DEFAULT_OPENING_HOURS } from '@/lib/settings';
 import { can } from '@/lib/permissions';
 
 /** The cabinet comes from the subdomain (clinic-api); every page needs a session. */
@@ -61,7 +63,14 @@ export default async function ClinicLayout({ children }: LayoutProps<'/'>) {
           <Suspense>
             <PatientSheet medical={can(session.user, 'medical')} />
           </Suspense>
+          {/* A patient calls: booked over any page (top bar, R, ⌘K). */}
+          <QuickBooking
+            openingHours={
+              session.spaces?.current.openingHours ?? DEFAULT_OPENING_HOURS
+            }
+          />
           <KeyboardShortcuts
+            book={can(session.user, 'agenda')}
             navigation={allNavItems
               .filter((i) => i.shortcut)
               .map((i) => ({ key: i.shortcut!, name: i.key, href: i.href }))}

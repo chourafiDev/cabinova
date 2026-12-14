@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { IconCalendarAdd, IconUserAdd } from "@/components/icons";
+import { QuickBookingTrigger } from "@/components/quick-booking";
 import { Button } from "@/components/ui/button";
 import { NEW_PATIENT_HREF } from "@/lib/patients";
 import type { ClinicSession } from "@/lib/session";
@@ -32,11 +33,9 @@ export function WelcomeBanner({
 				</p>
 				<div className="mt-4 flex flex-wrap gap-2">
 					{can(session.user, "agenda") && (
-						<Button asChild size="sm" className="bg-white text-black hover:bg-white/90">
-							<Link href="/appointments?view=day">
-								<IconCalendarAdd /> {t("newAppointment")}
-							</Link>
-						</Button>
+						<QuickBookingTrigger size="sm" className="bg-white text-black hover:bg-white/90">
+							<IconCalendarAdd /> {t("newAppointment")}
+						</QuickBookingTrigger>
 					)}
 					{can(session.user, "patients") && (
 						<Button asChild size="sm" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white">

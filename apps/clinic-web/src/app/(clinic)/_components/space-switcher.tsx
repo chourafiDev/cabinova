@@ -114,7 +114,7 @@ export function SpaceSwitcher({
 							className="border border-white/10 hover:text-white data-[state=open]:text-white data-[state=open]:bg-sidebar-accent/10 bg-sidebar-accent/10 hover:bg-sidebar-accent/10 focus-visible:bg-sidebar-accent/10"
 							aria-label={t("switch", { cabinet: cabinet.name, space: current.name })}
 						>
-							<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary text-sm font-semibold text-sidebar-primary-foreground">
+							<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white text-sm font-semibold text-sidebar">
 								{initial(cabinet.name)}
 							</span>
 							<span className="grid min-w-0 flex-1 leading-tight">

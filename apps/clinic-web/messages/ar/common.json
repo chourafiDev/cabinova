@@ -78,7 +78,8 @@
     "closeWindow": "إغلاق نافذة",
     "then": "ثم",
     "hint": "ثم حرف…",
-    "hintList": "(? لعرض القائمة)"
+    "hintList": "(? لعرض القائمة)",
+    "book": "موعد جديد"
   },
   "notifications": {
     "title": "الإشعارات",
@@ -286,5 +287,9 @@
     "empty": "لا يوجد سبب.",
     "add": "إضافة « {name} »",
     "addError": "تعذّرت الإضافة"
+  },
+  "quickBooking": {
+    "button": "موعد جديد",
+    "palette": "موعد جديد"
   }
 }

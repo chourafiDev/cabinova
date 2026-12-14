@@ -1,5 +1,6 @@
 "use client";
 
+import { openQuickBooking } from "@/components/quick-booking";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePatientHref } from "@/lib/use-patient-href";
 import { useTranslations } from "next-intl";
@@ -8,6 +9,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
 	type AppIcon,
+	IconCalendarAdd,
 	IconCompass,
 	IconKeyboard,
 	IconLocation,
@@ -22,6 +24,7 @@ import {
 } from "@/components/icons";
 import { Kbd, SHORTCUTS_HELP_EVENT, useModifierLabel } from "@/components/keyboard-shortcuts";
 import { Button } from "@/components/ui/button";
+import { can } from "@/lib/permissions";
 import { cn } from "@/lib/utils";
 import {
 	Command,
@@ -128,6 +131,10 @@ export function CommandPalette({
 				}),
 		}));
 	const actions: Action[] = [
+		// A patient calls: the booking opens over this page.
+		...(can(user, "agenda")
+			? [{ id: "book", label: tc("quickBooking.palette"), icon: IconCalendarAdd, keywords: "rendez-vous rdv appel téléphone réserver ajouter", run: () => pick(() => openQuickBooking()) }]
+			: []),
 		...spaceActions,
 		{ id: "tour", label: t("tour"), icon: IconCompass, keywords: "aide découvrir tutoriel", run: () => go(TOUR_REPLAY_HREF) },
 		{ id: "theme-light", label: t("themeLight"), icon: IconSun, keywords: "apparence mode jour", run: () => pick(() => setTheme("light")) },

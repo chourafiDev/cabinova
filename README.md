@@ -237,6 +237,7 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-12**
+  - **Nouveau rendez-vous from any page**: a patient calls, the desk books without leaving the page. « Nouveau rendez-vous » at the top of the sidebar, the « R » key and ⌘K › Nouveau rendez-vous open the booking dialog over the current page: search the patient or create the file, the day's appointments beside the form. The dashboard's button and the patient sheet's « Prendre rendez-vous » / « En planifier un » / « Enregistrer et prendre rendez-vous » open it too, patient filled in. Shown to members with the agenda right.
   - **Page header icons in brand**: the icon box beside each page title (Patients, Caisse, Paramètres, Absences, Dépenses, Réunions, Notifications, Équipe) is a plum circle with a white icon.
   - **Dossier header: no « Imprimer » menu**: each document is printed from its own tab (ordonnance, certificat, bilan biologique) or reprinted from its history.
   - **Compte rendu and Lettre saved by « Terminer »**: during a visit the two tabs have no Enregistrer / Imprimer; « Terminer la consultation » saves what was written (nothing written: nothing saved) with the notes, and reprinting is from each tab's history. Outside a visit they keep their buttons.
