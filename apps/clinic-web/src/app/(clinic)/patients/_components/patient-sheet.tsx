@@ -22,9 +22,10 @@ const params = {
 };
 
 /**
- * The patient sheet over the Patients list: the file, the edit form, or a
+ * The patient sheet, over any page (mounted in the clinic layout; links from
+ * usePatientHref): the file, the edit form, or a
  * new patient — all in the URL (?patient=…, &modifier=1, ?nouveau=1), so
- * refresh, back and shared links reopen it. The list behind refreshes after
+ * refresh, back and shared links reopen it. The page behind refreshes after
  * a change.
  */
 export function PatientSheet({
@@ -59,7 +60,7 @@ export function PatientSheet({
 	const refresh = () => {
 		void queryClient.invalidateQueries({ queryKey: ["patient", id] });
 		void queryClient.invalidateQueries({ queryKey: ["patient-appointments", id] });
-		router.refresh(); // the list behind
+		router.refresh(); // the page behind
 	};
 
 	const p = patient.data;

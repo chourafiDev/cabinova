@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyValue } from "@/components/empty-value";
+import { usePatientHref } from "@/lib/use-patient-href";
 import { differenceInMinutes } from "date-fns";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -14,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TableColumns } from "@/components/table-columns";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { Appointment, Practitioner } from "@/lib/appointments";
-import { dossierHref, formatFileNumber, fullName, patientHref, sourceLabel } from "@/lib/patients";
+import { dossierHref, formatFileNumber, fullName, sourceLabel } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { useNow } from "@/lib/use-now";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
@@ -134,6 +135,7 @@ function InConsultation({ visits, doctor }: { visits: Appointment[]; doctor: boo
 }
 
 function WaitingTable({ waiting, doctor, actions }: { waiting: Appointment[]; doctor: boolean; actions: Actions }) {
+	const patientHref = usePatientHref();
 	const now = useNow();
 	const t = useTranslations("agenda.waiting");
 	const common = useTranslations("common");
@@ -302,19 +304,20 @@ function LeftToday({ visits, actions }: { visits: Appointment[]; actions: Action
 			<h2 className="text-muted-foreground flex items-center gap-1.5 text-sm font-medium">
 				<IconLogout className="size-3.5 rtl:-scale-x-100" /> {t("leftTitle")}
 			</h2>
-			<ul className="bg-card divide-y rounded-xl border">
+			{/* Highlighted: the desk should notice who left unseen. */}
+			<ul className="bg-highlight divide-y divide-white/20 rounded-xl text-white">
 				{visits.map((a) => (
 					<li key={a.id} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
 						<div className="min-w-0 flex-1">
-							<p className="text-muted-foreground truncate text-sm font-medium">
+							<p className="truncate text-sm font-semibold">
 								{fullName(a.patient)}
 							</p>
-							<p className="text-muted-foreground text-xs">
+							<p className="text-xs text-white/85">
 								{t("leftAt", { time: a.leftAt ? fmt.clock(a.leftAt) : empty("notRecorded") })} ·{" "}
 								{a.walkIn ? t("noAppointment") : t("appointmentAt", { time: fmt.clock(a.startsAt) })}
 							</p>
 						</div>
-						<Button size="sm" variant="outline" disabled={actions.busy === a.id} onClick={() => actions.back(a)}>
+						<Button size="sm" variant="outline" className="bg-background text-foreground border-transparent" disabled={actions.busy === a.id} onClick={() => actions.back(a)}>
 							<IconUndo className="rtl:-scale-x-100" /> {t("back")}
 						</Button>
 					</li>

@@ -7,16 +7,18 @@ import {
 	IconCalendar,
 	IconClock,
 	IconKanban,
+	IconTable,
 	IconUserCheck,
 } from "@/components/icons";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Practitioner } from "@/lib/appointments";
+import { DayList } from "./day-list";
 import { FlowBoard } from "./flow-board";
 import { SeenToday } from "./seen-today";
 import { useWaiting } from "./use-today";
 import { WaitingRoom } from "./waiting-room";
 
-const TABS = ["waiting", "board", "seen", "agenda"] as const;
+const TABS = ["waiting", "board", "seen", "day", "agenda"] as const;
 type Tab = (typeof TABS)[number];
 
 const searchParams = {
@@ -27,7 +29,7 @@ const searchParams = {
 	book: parseAsString,
 };
 
-/** Waiting room first, then the day's flow board, who was seen today, then the agenda. The tab lives in the URL. */
+/** Waiting room first, then the day's flow board, who was seen today, the day's appointments as a table (État du jour), then the agenda. The tab lives in the URL. */
 export function AppointmentsTabs({
 	agenda,
 	practitioners,
@@ -71,6 +73,9 @@ export function AppointmentsTabs({
 							</span>
 						)}
 					</TabsTrigger>
+					<TabsTrigger value="day" className="px-3">
+						<IconTable /> {t("day")}
+					</TabsTrigger>
 					<TabsTrigger value="agenda" className="px-3">
 						<IconCalendar /> {t("agenda")}
 					</TabsTrigger>
@@ -84,6 +89,9 @@ export function AppointmentsTabs({
 			</TabsContent>
 			<TabsContent value="seen" className="min-w-0">
 				<SeenToday />
+			</TabsContent>
+			<TabsContent value="day" className="min-w-0">
+				<DayList practitioners={practitioners} />
 			</TabsContent>
 			<TabsContent value="agenda" className="grid min-w-0 gap-3">
 				{agenda}

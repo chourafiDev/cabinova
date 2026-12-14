@@ -94,7 +94,8 @@
     "waiting": "Salle d’attente",
     "agenda": "Agenda",
     "seen": "Patients vus",
-    "board": "Patient aujourd’hui"
+    "board": "Patient aujourd’hui",
+    "day": "État du jour"
   },
   "waiting": {
     "order": "N°",
@@ -224,6 +225,23 @@
     "paidAmount": "Réglé · {amount}",
     "partialAmount": "Partiel · {amount}",
     "unpaid": "Non réglé"
+  },
+  "dayList": {
+    "search": "Nom ou N° de dossier",
+    "status": "Statut",
+    "allStatuses": "Tous les statuts",
+    "act": "Acte",
+    "allActs": "Tous les actes",
+    "reset": "Réinitialiser les filtres",
+    "time": "Heure",
+    "patient": "Patient",
+    "phone": "Téléphone",
+    "doctor": "Médecin",
+    "columns": "Colonnes",
+    "count": "{count, plural, =0 {Aucun rendez-vous aujourd’hui} one {# rendez-vous aujourd’hui} other {# rendez-vous aujourd’hui}}",
+    "countOn": "{count, plural, =0 {Aucun rendez-vous le {date}} one {# rendez-vous le {date}} other {# rendez-vous le {date}}}",
+    "empty": "Aucun rendez-vous ne correspond à ces filtres.",
+    "loadError": "Impossible de charger les rendez-vous. Réessayez."
   },
   "statusFilter": {
     "label": "Filtrer par statut",

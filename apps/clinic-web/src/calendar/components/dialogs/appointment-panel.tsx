@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { usePatientHref } from "@/lib/use-patient-href";
 import { differenceInMinutes, parseISO } from "date-fns";
 import { useTranslations } from "next-intl";
 import { useEffect, useState, useSyncExternalStore } from "react";
@@ -57,8 +58,7 @@ import {
   formatFileNumber,
   formatPhone,
   type PatientFile,
-  patientHref,
-} from "@/lib/patients";
+  } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
 import { can } from "@/lib/permissions";
@@ -138,6 +138,7 @@ export function AppointmentPanel() {
 }
 
 function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }) {
+  const patientHref = usePatientHref();
   const { canWrite } = useCalendar();
   const { openEdit } = useAppointmentDialogs();
   const user = useCurrentUser();
@@ -209,6 +210,7 @@ function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }
           <AppointmentStatusBadge status={event.status} />
           <Link
             href={patientHref(patientId)}
+            onClick={onClose}
             className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-xs"
           >
             {panel("openFile")} <IconExternal className="size-3 rtl:-scale-x-100" />

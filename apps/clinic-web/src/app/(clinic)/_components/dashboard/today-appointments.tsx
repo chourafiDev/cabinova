@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { usePatientHref } from "@/lib/use-patient-href";
 import { useTranslations } from "next-intl";
 import { differenceInMinutes } from "date-fns";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
@@ -6,7 +7,7 @@ import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { DashboardData } from "@/lib/dashboard";
 import { initials } from "@/lib/format";
-import { ageOf, fullName, patientHref } from "@/lib/patients";
+import { ageOf, fullName } from "@/lib/patients";
 import { NoShowBadge } from "@/components/no-show-badge";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
@@ -16,6 +17,7 @@ const FINISHED = new Set(["completed", "no_show", "cancelled"]);
 
 /** Today's schedule, in time order; finished ones are dimmed. */
 export function TodayAppointments({ appointments }: { appointments: NonNullable<DashboardData["appointments"]> }) {
+	const patientHref = usePatientHref();
 	const done = appointments.filter((a) => FINISHED.has(a.status)).length;
 	const t = useTranslations();
 	const format = useFormat();

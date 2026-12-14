@@ -20,7 +20,6 @@ import { apiGet } from "@/lib/server-api";
 import { getClinicState } from "@/lib/session";
 import { spaceLabel } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
-import { PatientSheet } from "./_components/patient-sheet";
 import { PatientsSearch } from "./_components/patients-search";
 import { can } from "@/lib/permissions";
 
@@ -45,7 +44,6 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 		getClinicState(),
 	]);
 	const space = state.status === "signed-in" ? state.session.spaces?.current : undefined;
-	const medical = state.status === "signed-in" && can(state.session.user, "medical");
 	const canCreate = state.status === "signed-in" && can(state.session.user, "patients");
 	const t = await getTranslations("patients");
 	const common = await getTranslations("common");
@@ -206,9 +204,6 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 					</Button>
 				</nav>
 			)}
-			<Suspense>
-				<PatientSheet medical={medical} />
-			</Suspense>
 		</div>
 	);
 }

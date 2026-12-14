@@ -237,6 +237,10 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-12**
+  - **Salle d'attente › Partis sans consultation** highlighted: the list on the teal highlight (`bg-highlight`, #119DA4) with white text; « Il est revenu » stays a white button.
+  - **The patient sheet opens over any page**: a patient's name (Salle d'attente, Patients vus, État du jour, Patient aujourd'hui, the dashboard, the agenda's panel, ⌘K) adds `?patient=…` to the current page instead of leaving for Patients; closing it leaves you where you were. Mounted once in the clinic layout (`usePatientHref`).
+  - **Patient aujourd'hui cards are lighter**: no N° de dossier, no doctor (name or initials); the time, act and status (« En retard », the wait or consultation time, « Fini à ») share the top line, the patient's name below. Search by N° still works.
+  - **Rendez-vous › État du jour** (new tab before Agenda): the day's appointments as a table, by start time: Heure, Patient (N° de dossier), Téléphone, Médecin (with several doctors), Acte, Statut. Filters: name or N° de dossier, statut (« Confirmé » by default), acte (Paramètres › Tarifs), jour (today by default; refreshed every 30 s on today); « Réinitialiser les filtres » brings the defaults back. Also in the sidebar under Agenda (shortcut J).
   - **Deep plum sidebar** (`#2c1320`, light and dark mode): the frame around the page, light text; active, hovered and focused items are a white pill with plum text and a plum marker; light-plum cabinet tile and unread badge.
   - **« Non renseigné(e) » the same everywhere**: italic, in a dashed rounded pill (`EmptyValue`, new kind `notProvidedFem` for « Non renseignée »): tables (Patients, Salle d'attente, Patients vus, Charges), the patient sheet's empty blocks (with « Compléter » beside it), Statistiques › Sources.
   - **Salle d'attente: Motif column** after Acte: why the patient comes, as typed at booking (the dossier's « Motif donné à la prise de rendez-vous »), two lines at most with the full text on hover; can be hidden from the columns menu.

@@ -23,7 +23,8 @@
     "calendar": "Calendrier",
     "waiting": "Salle d’attente",
     "board": "Patient aujourd’hui",
-    "seen": "Patients vus"
+    "seen": "Patients vus",
+    "dayList": "État du jour"
   },
   "home": "{cabinet} — tableau de bord",
   "titles": {

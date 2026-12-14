@@ -206,7 +206,7 @@ export type PatientFile = Patient & { medicalProfile?: MedicalProfile | null };
 /** Roles that see medical data, as in clinic-api auth/roles.ts. */
 
 
-/** The patient sheet on the Patients list (file, edit, new): links from anywhere. */
+/** The file over the Patients list: from the server (redirects). In the app, usePatientHref keeps the current page. */
 export const patientHref = (id: string) => `/patients?patient=${id}`;
 
 /** The doctor's page for a patient; with a visit, its consultation is open for writing. */

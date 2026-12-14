@@ -1,6 +1,7 @@
 "use client";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { usePatientHref } from "@/lib/use-patient-href";
 import { differenceInMinutes } from "date-fns";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,8 +18,7 @@ import {
 	IconStethoscope,
 	IconTimer,
 } from "@/components/icons";
-import { NoShowBadge } from "@/components/no-show-badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { NO_SHOW_RISK, NoShowBadge } from "@/components/no-show-badge";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -38,7 +38,7 @@ import {
 	patchAppointment,
 	type Practitioner,
 } from "@/lib/appointments";
-import { dossierHref, formatFileNumber, fullName, patientHref } from "@/lib/patients";
+import { dossierHref, formatFileNumber, fullName } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
@@ -91,14 +91,6 @@ const SORT: Record<Column, (a: Appointment, b: Appointment) => number> = {
 	in_consultation: byArrival,
 	completed: byCompleted,
 };
-
-const initials = (name: string) =>
-	name
-		.replace(/^(Dr\.?|Pr\.?)\s+/i, "")
-		.split(/\s+/)
-		.slice(0, 2)
-		.map((w) => w[0]?.toUpperCase() ?? "")
-		.join("");
 
 /**
  * Today's patient flow as a board: one column per step, a card per visit.
@@ -320,6 +312,7 @@ function FlowCard({
 	onMove: (to: Column) => void;
 	onOpenFile: () => void;
 }) {
+	const patientHref = usePatientHref();
 	const t = useTranslations("agenda.board");
 	const waiting = useTranslations("agenda.waiting");
 	const status = useTranslations("common.appointmentStatus");
@@ -369,6 +362,32 @@ function FlowCard({
 						{a.reasonShort ?? a.reason}
 					</span>
 				)}
+				{/* Beside the act: how long they've waited / been in, done at, or late. */}
+				{since !== null ? (
+					<span
+						className={cn(
+							"flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
+							a.status === "in_consultation"
+								? "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
+								: since >= VERY_LONG_WAIT
+									? "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"
+									: since >= LONG_WAIT
+										? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+										: "bg-muted text-muted-foreground",
+						)}
+					>
+						{a.status === "in_consultation" ? <IconTimer className="size-3" /> : <IconClock className="size-3" />}
+						{since < 1 ? waiting("justNow") : fmt.duration(since)}
+					</span>
+				) : a.status === "completed" && a.completedAt ? (
+					<span className="text-muted-foreground shrink-0 text-xs whitespace-nowrap tabular-nums">
+						{t("doneAt", { time: fmt.clock(a.completedAt) })}
+					</span>
+				) : late ? (
+					<span className="shrink-0 rounded-md bg-amber-50 px-1.5 whitespace-nowrap py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
+						{t("late")}
+					</span>
+				) : null}
 				{targets.length > 0 && (
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
@@ -402,44 +421,11 @@ function FlowCard({
 				>
 					{fullName(a.patient)}
 				</Link>
-				<div className="mt-0.5 flex items-center gap-1.5">
-					<span className="text-muted-foreground font-mono text-xs">{formatFileNumber(a.patient.fileNumber)}</span>
-					<NoShowBadge count={a.patient.noShows} />
-				</div>
-			</div>
-
-			<div className="flex items-center gap-2 border-t pt-2.5">
-				<Avatar className="size-6" title={a.practitioner.name}>
-					<AvatarFallback className="bg-primary/10 text-primary text-[10px] font-semibold">
-						{initials(a.practitioner.name)}
-					</AvatarFallback>
-				</Avatar>
-				<span className="text-muted-foreground min-w-0 flex-1 truncate text-xs">{a.practitioner.name}</span>
-				{since !== null ? (
-					<span
-						className={cn(
-							"flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
-							a.status === "in_consultation"
-								? "bg-orange-50 text-orange-700 dark:bg-orange-950 dark:text-orange-300"
-								: since >= VERY_LONG_WAIT
-									? "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300"
-									: since >= LONG_WAIT
-										? "bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-										: "bg-muted text-muted-foreground",
-						)}
-					>
-						{a.status === "in_consultation" ? <IconTimer className="size-3" /> : <IconClock className="size-3" />}
-						{since < 1 ? waiting("justNow") : fmt.duration(since)}
-					</span>
-				) : a.status === "completed" && a.completedAt ? (
-					<span className="text-muted-foreground text-xs tabular-nums">
-						{t("doneAt", { time: fmt.clock(a.completedAt) })}
-					</span>
-				) : late ? (
-					<span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-						{t("late")}
-					</span>
-				) : null}
+				{a.patient.noShows >= NO_SHOW_RISK && (
+					<div className="mt-0.5 flex items-center gap-1.5">
+						<NoShowBadge count={a.patient.noShows} />
+					</div>
+				)}
 			</div>
 
 			{doctor && a.status === "in_consultation" && (

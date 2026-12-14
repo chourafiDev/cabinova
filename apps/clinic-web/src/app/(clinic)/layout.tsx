@@ -16,6 +16,8 @@ import { Dock } from './_components/dock';
 import { SiteFooter } from './_components/site-footer';
 import { SiteHeader } from './_components/site-header';
 import { StaffAlerts } from './_components/staff-alerts';
+import { PatientSheet } from './patients/_components/patient-sheet';
+import { can } from '@/lib/permissions';
 
 /** The cabinet comes from the subdomain (clinic-api); every page needs a session. */
 export default async function ClinicLayout({ children }: LayoutProps<'/'>) {
@@ -55,6 +57,10 @@ export default async function ClinicLayout({ children }: LayoutProps<'/'>) {
           <SiteFooter />
           <Dock spaces={session.spaces} />
           <StaffAlerts />
+          {/* A patient's file opens over any page (?patient=…), not only the Patients list. */}
+          <Suspense>
+            <PatientSheet medical={can(session.user, 'medical')} />
+          </Suspense>
           <KeyboardShortcuts
             navigation={allNavItems
               .filter((i) => i.shortcut)

@@ -10,6 +10,7 @@ import {
 	IconKanban,
 	IconReceipt,
 	IconSettings,
+	IconTable,
 	IconTag,
 	IconUserCheck,
 	IconUsers,
@@ -54,6 +55,12 @@ export const navGroups: { key: string; items: NavItem[] }[] = [
 				href: "/appointments?tab=seen",
 				icon: IconUserCheck,
 				shortcut: "v",
+			},
+			{
+				key: "dayList",
+				href: "/appointments?tab=day",
+				icon: IconTable,
+				shortcut: "j",
 			},
 			{
 				key: "calendar",

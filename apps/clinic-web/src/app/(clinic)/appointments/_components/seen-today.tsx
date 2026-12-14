@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyValue } from "@/components/empty-value";
+import { usePatientHref } from "@/lib/use-patient-href";
 import { differenceInMinutes, format } from "date-fns";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -15,7 +16,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableColumns } from "@/components/table-columns";
 import type { Appointment } from "@/lib/appointments";
-import { dossierHref, formatFileNumber, fullName, patientHref, sourceLabel } from "@/lib/patients";
+import { dossierHref, formatFileNumber, fullName, sourceLabel } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { VisitSheet } from "./visit-sheet";
@@ -108,6 +109,7 @@ function SeenTable({
 	doctor: boolean;
 	onDetail: (id: string) => void;
 }) {
+	const patientHref = usePatientHref();
 	const t = useTranslations("agenda.seen");
 	const common = useTranslations("common");
 	const fmt = useFormat();

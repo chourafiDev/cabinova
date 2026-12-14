@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { usePatientHref } from "@/lib/use-patient-href";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { usePathname, useRouter } from "next/navigation";
@@ -35,7 +36,7 @@ import {
 import { NoShowBadge } from "@/components/no-show-badge";
 import { useDebouncedCallback } from "@/hooks/use-debounced-callback";
 import { api } from "@/lib/api-client";
-import { formatFileNumber, formatPhone, fullName, patientHref, type PatientsPage } from "@/lib/patients";
+import { formatFileNumber, formatPhone, fullName, type PatientsPage } from "@/lib/patients";
 import type { ClinicSession } from "@/lib/session";
 import { spaceLabel, switchSpace } from "@/lib/spaces";
 import { allNavItems, visibleNavItems } from "./nav";
@@ -65,6 +66,7 @@ export function CommandPalette({
 	/** "bar": the search field of the header; "icon": a floating button like Inbox and Accueil (the dossier, which has no app header). */
 	variant?: "bar" | "icon";
 }) {
+	const patientHref = usePatientHref();
 	const router = useRouter();
 	const user = useCurrentUser();
 	const pathname = usePathname();
