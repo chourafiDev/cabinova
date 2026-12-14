@@ -204,15 +204,15 @@
     --chart-4: #71717a;
     --chart-5: color-mix(in oklab, var(--brand) 35%, white);
 
-    /* A deep plum frame (both modes), light text on it. */
-    --sidebar: #24122e;
-    --sidebar-foreground: color-mix(in oklab, white 82%, #24122e);
+    /* A darker plum frame in dark mode, light text on it. */
+    --sidebar: #160a1c;
+    --sidebar-foreground: color-mix(in oklab, white 82%, #160a1c);
     --sidebar-primary: color-mix(in oklab, var(--brand) 45%, white);
     --sidebar-primary-foreground: #24122e;
     /* Active, hovered & focused items: a white pill, plum text. */
     --sidebar-accent: #ffffff;
     --sidebar-accent-foreground: #24122e;
-    --sidebar-border: color-mix(in oklab, white 12%, #24122e);
+    --sidebar-border: color-mix(in oklab, white 12%, #160a1c);
     --sidebar-ring: color-mix(in oklab, var(--brand) 45%, white);
 
     color-scheme: dark;
