@@ -22,10 +22,10 @@ export function WelcomeBanner({
 	const format = useFormat();
 	const cabinet = session.cabinet.name;
 	return (
-		<section className="mb-4 flex flex-col gap-5 rounded-2xl bg-brand px-8 dark:bg-brand/10 py-6 md:flex-row md:items-center md:gap-10 md:py-8">
+		<section className="mb-4 flex flex-col gap-5 rounded-2xl bg-sidebar px-8 dark:bg-brand/10 py-6 md:flex-row md:items-center md:gap-10 md:py-8">
 			<div className="min-w-0 flex-1">
-				<h1 className="mb-0.5 text-xl font-medium tracking-[0.015rem] text-white">
-					{t("hello")} <span className="font-semibold text-brand-light">{session.user.name}</span>
+				<h1 className="mb-0.5 text-xl font-semibold tracking-[0.015rem] text-white">
+					{t("hello")} <span className="font-semibold text-warning">{session.user.name}</span>
 				</h1>
 				<p className="text-sm text-white/80">
 					{upcoming > 0 ? t("upcoming", { count: upcoming, cabinet }) : t("none", { cabinet })}
