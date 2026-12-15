@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
 	IconCheck,
@@ -46,32 +46,169 @@ import { LabModelsSheet } from "./lab-request-models";
 import { Card } from "./patient-aside";
 import { PrintLink, usePrintDialog } from "@/components/print-dialog";
 
+/** What « Terminer » and the history ask of one bilan form. */
+type LabFormHandle = {
+	/** Saves it (or its correction): false when it can't be (shown). */
+	flush: () => Promise<boolean>;
+	/** A past bilan as the start of this one (outside a visit). */
+	reuse: (request: LabRequest) => void;
+};
+
+/** During a visit, « Terminer » saves the bilans the doctor added. */
+export type LabRequestHandle = { flush: () => Promise<"none" | "saved" | "error"> };
+
 /**
- * Bilan biologique: the doctor picks one or more bilans (Cabinova's or their
- * own), the text follows the choice until edited by hand; saved, then
- * printed on the letterhead. Below, the patient's bilans.
+ * Bilan biologique tab. During a visit, « Ajouter un bilan » adds the
+ * patient's and « Ajouter un bilan pour un accompagnant » one in a
+ * companion's name; « Terminer » saves them all, printed from the summary
+ * after. Outside a visit, one form saved and printed here. Below, the
+ * patient's bilans.
  */
 export function LabRequestTab({
 	patient,
 	appointmentId,
+	handle,
 	onUnsavedChange,
 }: {
 	patient: PatientFile;
 	appointmentId: string | null;
-	/** Tells the dossier's tab bar whether text is waiting to be saved (its dot). */
+	handle?: React.Ref<LabRequestHandle>;
+	/** Tells the dossier's tab bar whether a bilan is waiting to be saved (its dot). */
 	onUnsavedChange?: (unsaved: boolean) => void;
 }) {
 	const t = useTranslations("dossier.labRequest");
+	const withVisit = !!appointmentId && !!handle;
+	const archived = patient.archivedAt !== null;
+	const [drafts, setDrafts] = useState<{ id: number; companion: boolean; from?: LabRequest }[]>([]);
+	const nextDraft = useRef(0);
+	const forms = useRef(new Map<number, LabFormHandle>());
+	const single = useRef<LabFormHandle>(null);
+	const [singleUnsaved, setSingleUnsaved] = useState(false);
+
+	const unsaved = withVisit ? drafts.length > 0 : singleUnsaved;
+	useEffect(() => onUnsavedChange?.(unsaved), [unsaved, onUnsavedChange]);
+	useImperativeHandle(handle, () => ({
+		flush: async () => {
+			if (drafts.length === 0) return "none";
+			for (const { id } of drafts) {
+				if (!(await forms.current.get(id)?.flush())) return "error";
+			}
+			return "saved";
+		},
+	}));
+	const add = (companion: boolean, from?: LabRequest) =>
+		setDrafts((d) => [...d, { id: nextDraft.current++, companion, from }]);
+	const hasPatient = drafts.some((d) => !d.companion);
+
+	return (
+		<div className="grid gap-4">
+			{!withVisit ? (
+				<LabRequestForm
+					handle={single}
+					patient={patient}
+					appointmentId={appointmentId}
+					withVisit={false}
+					title={t("title")}
+					onUnsavedChange={setSingleUnsaved}
+				/>
+			) : drafts.length === 0 ? (
+				<Card icon={IconLab} title={t("title")}>
+					<div className="flex flex-col items-center gap-3 py-8 text-center">
+						<p className="text-muted-foreground text-sm">{t("noneForVisit")}</p>
+						<div className="flex flex-wrap justify-center gap-2">
+							<Button type="button" variant="highlight" onClick={() => add(false)} disabled={archived}>
+								<IconPlus /> {t("add")}
+							</Button>
+							<Button type="button" variant="highlight" onClick={() => add(true)} disabled={archived}>
+								<IconUsers /> {t("addForCompanion")}
+							</Button>
+						</div>
+					</div>
+				</Card>
+			) : (
+				<>
+					{drafts.map(({ id, companion, from }) => (
+						<LabRequestForm
+							key={id}
+							handle={(h) => {
+								if (h) forms.current.set(id, h);
+								else forms.current.delete(id);
+							}}
+							patient={patient}
+							appointmentId={appointmentId}
+							withVisit
+							from={from}
+							title={companion ? t("titleCompanion") : t("titleFor", { patient: `${patient.firstName} ${patient.lastName}` })}
+							forWhom={companion ? "companion" : "patient"}
+							onRemove={() => setDrafts((d) => d.filter((x) => x.id !== id))}
+						/>
+					))}
+					<div className="flex flex-wrap gap-2">
+						{!hasPatient && (
+							<Button type="button" variant="highlight" onClick={() => add(false)}>
+								<IconPlus /> {t("add")}
+							</Button>
+						)}
+						<Button type="button" variant="highlight" onClick={() => add(true)}>
+							<IconUsers /> {t("addForCompanion")}
+						</Button>
+					</div>
+				</>
+			)}
+			<LabRequestHistory
+				patientId={patient.id}
+				onReuse={(r) => {
+					// During a visit: a new bilan from it, for the same person.
+					if (withVisit) add(!!r.companion, r);
+					else single.current?.reuse(r);
+					window.scrollTo({ top: 0, behavior: "smooth" });
+				}}
+			/>
+		</div>
+	);
+}
+
+/**
+ * One bilan: the doctor picks one or more bilans (Cabinova's or their own),
+ * the text follows the choice until edited by hand; saved (and corrected) for
+ * the patient or a companion.
+ */
+function LabRequestForm({
+	patient,
+	appointmentId,
+	withVisit,
+	title,
+	handle,
+	forWhom,
+	from,
+	onRemove,
+	onUnsavedChange,
+}: {
+	patient: PatientFile;
+	appointmentId: string | null;
+	/** Saved by « Terminer » (no buttons of its own). */
+	withVisit: boolean;
+	title: string;
+	handle?: React.Ref<LabFormHandle>;
+	/** During a visit, who it is for is set (no « Pour » choice). */
+	forWhom?: "patient" | "companion";
+	/** Renewed from a past bilan. */
+	from?: LabRequest;
+	onRemove?: () => void;
+	onUnsavedChange?: (unsaved: boolean) => void;
+}) {
+	const t = useTranslations("dossier.labRequest");
+	const uid = useId();
 	const queryClient = useQueryClient();
 	const openPrint = usePrintDialog();
 	const [picked, setPicked] = useState<PickedBilan[]>([]);
 	// Edited by hand: the choice no longer rewrites the text (a new pick is added at the end).
-	const [edited, setEdited] = useState(false);
-	const [text, setText] = useState("");
+	const [edited, setEdited] = useState(!!from);
+	const [text, setText] = useState(from?.body ?? "");
 	// For someone with the patient (a spouse, a parent…) instead of the patient.
-	const [forCompanion, setForCompanion] = useState(false);
-	const [companionName, setCompanionName] = useState("");
-	// The bilan saved from this form, its text and who it was for then: Enregistrer again corrects it.
+	const [forCompanion, setForCompanion] = useState(forWhom === "companion");
+	const [companionName, setCompanionName] = useState(from?.companion?.name ?? "");
+	// The bilan saved from this form, its text and who it was for then: saving again corrects it.
 	const [saved, setSaved] = useState<{ id: string; body: string; companion: string } | null>(null);
 	const [busy, setBusy] = useState<"save" | "print" | null>(null);
 	const [managing, setManaging] = useState(false);
@@ -140,38 +277,53 @@ export function LabRequestTab({
 		setCompanionName("");
 	};
 
-	/** A past bilan as the start of a new one. */
-	const reuse = (request: LabRequest) => {
-		setPicked([]);
-		setText(request.body);
-		setEdited(true);
-		setSaved(null);
-		// Renewed for the same person.
-		setForCompanion(!!request.companion);
-		setCompanionName(request.companion?.name ?? "");
-		window.scrollTo({ top: 0, behavior: "smooth" });
-	};
+	useImperativeHandle(handle, () => ({
+		flush: async () => {
+			try {
+				return (await save()) !== null;
+			} catch (err) {
+				toast.error(err instanceof Error ? err.message : t("saveError"));
+				return false;
+			}
+		},
+		reuse: (request) => {
+			setPicked([]);
+			setText(request.body);
+			setEdited(true);
+			setSaved(null);
+			// Renewed for the same person.
+			setForCompanion(!!request.companion);
+			setCompanionName(request.companion?.name ?? "");
+		},
+	}));
 
 	return (
-		<div className="grid gap-4">
+		<>
 			<Card
 				icon={IconLab}
-				title={t("title")}
+				title={title}
 				aside={
-					saved && (
-						<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={reset}>
-							<IconPlus /> {t("new")}
-						</Button>
-					)
+					withVisit
+						? onRemove && (
+								<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={onRemove}>
+									<IconClose /> {t("removeForm")}
+								</Button>
+							)
+						: saved && (
+								<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={reset}>
+									<IconPlus /> {t("new")}
+								</Button>
+							)
 				}
 			>
 				<div className="grid gap-3">
+					{!forWhom && (
 					<div className="flex flex-wrap items-center gap-2">
-						<span id="lab-request-for" className="text-muted-foreground text-sm">
+						<span id={`${uid}-for`} className="text-muted-foreground text-sm">
 							{t("for")}
 						</span>
 						<Segmented
-							labelledBy="lab-request-for"
+							labelledBy={`${uid}-for`}
 							value={forCompanion ? "companion" : "patient"}
 							onChange={(v) => setForCompanion(v === "companion")}
 							options={[
@@ -197,6 +349,7 @@ export function LabRequestTab({
 							]}
 						/>
 					</div>
+					)}
 					{forCompanion && (
 						<div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border p-2">
 							<Input
@@ -242,7 +395,7 @@ export function LabRequestTab({
 					)}
 
 					<RichTextEditor
-						id="lab-request-text"
+						id={`${uid}-text`}
 						value={body}
 						onChange={(html) => {
 							setText(html);
@@ -260,30 +413,32 @@ export function LabRequestTab({
 						</button>
 					)}
 
-					<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-						<p className="text-muted-foreground text-xs">
-							{saved ? (dirty ? t("unsaved") : t("savedHint")) : t("hint")}
-						</p>
-						<div className="flex gap-2">
-							<Button
-								type="button"
-								variant="outline"
-								onClick={() => void run("save")}
-								disabled={!!busy || archived || (!!saved && !dirty)}
-							>
-								{busy === "save" ? <IconSpinner className="animate-spin" /> : <IconSave />} {t("save")}
-							</Button>
-							<Button type="button" onClick={() => void run("print")} disabled={!!busy || archived}>
-								{busy === "print" ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {t("print")}
-							</Button>
+					{withVisit ? (
+						<p className="text-muted-foreground border-t pt-4 text-xs">{t("savedWithFinish")}</p>
+					) : (
+						<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+							<p className="text-muted-foreground text-xs">
+								{saved ? (dirty ? t("unsaved") : t("savedHint")) : t("hint")}
+							</p>
+							<div className="flex gap-2">
+								<Button
+									type="button"
+									variant="outline"
+									onClick={() => void run("save")}
+									disabled={!!busy || archived || (!!saved && !dirty)}
+								>
+									{busy === "save" ? <IconSpinner className="animate-spin" /> : <IconSave />} {t("save")}
+								</Button>
+								<Button type="button" onClick={() => void run("print")} disabled={!!busy || archived}>
+									{busy === "print" ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {t("print")}
+								</Button>
+							</div>
 						</div>
-					</div>
+					)}
 				</div>
 			</Card>
-
-			<LabRequestHistory patientId={patient.id} onReuse={reuse} />
 			<LabModelsSheet open={managing} onOpenChange={setManaging} />
-		</div>
+		</>
 	);
 }
 

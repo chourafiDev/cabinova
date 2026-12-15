@@ -351,18 +351,13 @@ function FlowCard({
 			<div className="flex items-center gap-1.5">
 				<span
 					className={cn(
-						"rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums",
+						"shrink-0 rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
 						a.walkIn ? "bg-sky-50 text-sky-700 dark:bg-sky-950 dark:text-sky-300" : "bg-muted text-foreground",
 					)}
 				>
 					{a.walkIn ? waiting("noAppointment") : fmt.clock(a.startsAt)}
 				</span>
-				{(a.reasonShort || a.reason) && (
-					<span className="text-muted-foreground truncate text-xs" title={a.reason ?? undefined}>
-						{a.reasonShort ?? a.reason}
-					</span>
-				)}
-				{/* Beside the act: how long they've waited / been in, done at, or late. */}
+				{/* Beside the time: how long they've waited / been in, done at, or late. */}
 				{since !== null ? (
 					<span
 						className={cn(
@@ -421,6 +416,12 @@ function FlowCard({
 				>
 					{fullName(a.patient)}
 				</Link>
+				{/* The act on its own line: the top one keeps the times whole. */}
+				{(a.reasonShort || a.reason) && (
+					<p className="text-muted-foreground mt-0.5 truncate text-xs" title={a.reason ?? undefined}>
+						{a.reasonShort ?? a.reason}
+					</p>
+				)}
 				{a.patient.noShows >= NO_SHOW_RISK && (
 					<div className="mt-0.5 flex items-center gap-1.5">
 						<NoShowBadge count={a.patient.noShows} />

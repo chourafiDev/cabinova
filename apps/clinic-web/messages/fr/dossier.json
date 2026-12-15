@@ -36,8 +36,6 @@
     "diagnosis": "Diagnostic",
     "plan": "Conduite à tenir"
   },
-  "bookedMotif": "Motif donné à la prise de rendez-vous",
-  "useBookedMotif": "Reprendre",
   "placeholders": {
     "complaint": "Pourquoi le patient consulte-t-il aujourd’hui ?",
     "complaintWithAct": "Pourquoi le patient consulte-t-il ? (acte prévu : {act})",
@@ -277,7 +275,15 @@
     "companionHint": "Son nom remplace celui du patient dans le texte (pour un certificat de présence, il complète le blanc « accompagnant ») ; le certificat reste dans le dossier de {patient}.",
     "companionNameMissing": "Saisissez le nom de l’accompagnant.",
     "forCompanion": "Pour {name}",
-    "historyTitle": "{count, plural, one {# certificat} other {# certificats}}"
+    "historyTitle": "{count, plural, one {# certificat} other {# certificats}}",
+    "add": "Ajouter un certificat",
+    "remove": "Retirer",
+    "noneForVisit": "Aucun certificat pour cette consultation.",
+    "deliveredWithFinish": "Délivré avec « Terminer » la consultation ; vous l’imprimerez juste après.",
+    "textMissing": "Choisissez un modèle de certificat ou écrivez son texte.",
+    "addForCompanion": "Ajouter un certificat pour un accompagnant",
+    "titleCompanion": "Certificat · accompagnant",
+    "titleFor": "Certificat · {patient}"
   },
   "backToPatients": "Liste des patients",
   "payments": {
@@ -425,7 +431,14 @@
     "companionName": "Nom et prénom de l’accompagnant",
     "companionHint": "Son nom est imprimé à la place de celui du patient ; le bilan reste dans le dossier de {patient}.",
     "companionNameMissing": "Saisissez le nom de l’accompagnant.",
-    "forCompanion": "Pour {name}"
+    "forCompanion": "Pour {name}",
+    "add": "Ajouter un bilan",
+    "addForCompanion": "Ajouter un bilan pour un accompagnant",
+    "noneForVisit": "Aucun bilan biologique pour cette consultation.",
+    "titleFor": "Bilan biologique · {patient}",
+    "titleCompanion": "Bilan biologique · accompagnant",
+    "removeForm": "Retirer",
+    "savedWithFinish": "Enregistré avec « Terminer » la consultation ; vous l’imprimerez juste après."
   },
   "letters": {
     "title": "Nouvelle lettre",
@@ -532,5 +545,10 @@
     }
   },
   "priceMissing": "Ajoutez le prix de la consultation avant de terminer.",
-  "priceError": "Le prix de la consultation n’a pas pu être enregistré."
+  "priceError": "Le prix de la consultation n’a pas pu être enregistré.",
+  "finishSummary": {
+    "title": "Consultation terminée",
+    "description": "Imprimez les documents à remettre au patient.",
+    "back": "Retour à l’agenda"
+  }
 }

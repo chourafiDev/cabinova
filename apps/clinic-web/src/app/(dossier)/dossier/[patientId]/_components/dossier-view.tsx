@@ -49,7 +49,7 @@ import { BackToWaitingRoom } from "./back-to-waiting-room";
 import { BilanTab } from "./bilan-tab";
 import { type DossierTab, DossierTabs } from "./dossier-tabs";
 import { BookAppointment, type BookingSettings } from "./book-appointment";
-import { CertificateTab } from "./certificate-tab";
+import { type CertificateHandle, CertificateTab } from "./certificate-tab";
 import { ClinicalAlerts } from "./clinical-alerts";
 import {
 	ConsultationDraft,
@@ -57,9 +57,10 @@ import {
 	type WorkspaceHandle,
 } from "./consultation-workspace";
 import { FinishButton } from "./finish-button";
-import { LabRequestTab } from "./lab-request-tab";
+import { type LabRequestHandle, LabRequestTab } from "./lab-request-tab";
 import { RenewButton, ShortcutsHelp } from "./header-actions";
 import { type LetterHandle, LettersTab } from "./letters-tab";
+import { FinishSummary } from "./finish-summary";
 import { PatientAside } from "./patient-aside";
 import { PaymentHistory } from "./payment-history";
 import { PrescriptionEditor, type PrescriptionHandle } from "./prescription-editor";
@@ -199,13 +200,29 @@ export function DossierView({
 	/** Saves what is still being typed (notes, ordonnance): false when it can't be. */
 	// The price of the visit: saved with « Terminer », which stops while no act is entered.
 	const price = useRef<PriceHandle>(null);
+	const certificateTab = useRef<CertificateHandle>(null);
+	const labTab = useRef<LabRequestHandle>(null);
+	const [finished, setFinished] = useState(false);
 	const checkPrice = async () => {
-		if (!visitId || !price.current) return true;
-		const result = await price.current.flush();
-		if (result === "saved") return true;
-		toast.error(t(result === "missing" ? "priceMissing" : "priceError"));
-		void setTab("prix");
-		return false;
+		if (visitId && price.current) {
+			const result = await price.current.flush();
+			if (result !== "saved") {
+				toast.error(t(result === "missing" ? "priceMissing" : "priceError"));
+				void setTab("prix");
+				return false;
+			}
+		}
+		// The bilans biologiques added (saved, corrected if saved before).
+		if ((await labTab.current?.flush()) === "error") {
+			void setTab("bilan-biologique");
+			return false;
+		}
+		// Last, once the visit can be finished: the certificate added (created once).
+		if ((await certificateTab.current?.flush()) === "error") {
+			void setTab("certificat");
+			return false;
+		}
+		return true;
 	};
 
 	// Compte rendu and lettre: saved by « Terminer » too, when something is written.
@@ -261,7 +278,7 @@ export function DossierView({
 		{ value: "interrogatoire", icon: IconMessage, label: t("tabs.interrogatoire"), dot: savingDot(notesState) },
 		{ value: "bilan", icon: IconClipboard, label: t("tabs.bilan"), badge: labResults.data?.length },
 		{ value: "documents", icon: IconFolderOpen, label: t("tabs.documents"), badge: documents.data?.length },
-		{ value: "certificat", icon: IconSignature, label: t("tabs.certificat") },
+		{ value: "certificat", icon: IconSignature, label: t("tabs.certificat"), dot: draftDot("certificat") },
 		{ value: "bilan-biologique", icon: IconLab, label: t("tabs.bilanBiologique"), dot: draftDot("bilan-biologique") },
 		{ value: "ordonnance", icon: IconPill, label: t("tabs.prescription"), badge: lines, dot: savingDot(rxState) },
 		{ value: "prix", icon: IconReceipt, label: t("tabs.prix") },
@@ -322,9 +339,12 @@ export function DossierView({
 					<TabsContent value="documents">
 						{p && <DocumentsTab patientId={p.id} archived={!!p.archivedAt} />}
 					</TabsContent>
-					<TabsContent value="certificat">
+					{/* Kept mounted: « Terminer » delivers the certificate added here. */}
+					<TabsContent value="certificat" forceMount className="data-[state=inactive]:hidden">
 						{p && (
 							<CertificateTab
+								handle={certificateTab}
+								onUnsavedChange={markUnsaved("certificat")}
 								patient={p}
 								appointmentId={
 									visitId && visit.data ? visit.data.appointment.id : null
@@ -336,6 +356,7 @@ export function DossierView({
 					<TabsContent value="bilan-biologique" forceMount className="data-[state=inactive]:hidden">
 						{p && (
 							<LabRequestTab
+								handle={labTab}
 								onUnsavedChange={markUnsaved("bilan-biologique")}
 								patient={p}
 								appointmentId={
@@ -507,7 +528,10 @@ export function DossierView({
 						)}
 						{appointment && (
 							<div className="shrink-0">
-								<FinishButton appointment={appointment} beforeFinish={flush} checkPrice={checkPrice} onPriceMissing={() => void setTab("prix")} />
+								<FinishButton appointment={appointment} beforeFinish={flush} checkPrice={checkPrice} onPriceMissing={() => void setTab("prix")}
+									onFinished={() => setFinished(true)}
+								/>
+								{finished && <FinishSummary patientId={patientId} appointmentId={appointment.id} />}
 							</div>
 						)}
 					</div>

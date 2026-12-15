@@ -36,8 +36,6 @@
     "diagnosis": "التشخيص",
     "plan": "الإجراء المتبع"
   },
-  "bookedMotif": "السبب المذكور عند حجز الموعد",
-  "useBookedMotif": "استعماله",
   "placeholders": {
     "complaint": "لماذا يستشير المريض اليوم؟",
     "complaintWithAct": "لماذا يستشير المريض؟ (العمل المبرمج: {act})",
@@ -277,7 +275,15 @@
     "companionHint": "يحلّ اسمه محلّ اسم المريض في النص (وفي شهادة الحضور يملأ خانة «المرافق»)؛ وتبقى الشهادة في ملف {patient}.",
     "companionNameMissing": "أدخل اسم المرافق.",
     "forCompanion": "لِـ {name}",
-    "historyTitle": "{count, plural, one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}}"
+    "historyTitle": "{count, plural, one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}}",
+    "add": "إضافة شهادة",
+    "remove": "إزالة",
+    "noneForVisit": "لا توجد شهادة لهذا الفحص.",
+    "deliveredWithFinish": "تُسلَّم عند « إنهاء » الفحص؛ تطبعها مباشرة بعد ذلك.",
+    "textMissing": "اختر نموذج شهادة أو اكتب نصها.",
+    "addForCompanion": "إضافة شهادة لمرافق",
+    "titleCompanion": "شهادة · مرافق",
+    "titleFor": "شهادة · {patient}"
   },
   "backToPatients": "قائمة المرضى",
   "payments": {
@@ -425,7 +431,14 @@
     "companionName": "الاسم الكامل للمرافق",
     "companionHint": "يُطبع اسمه بدل اسم المريض؛ ويبقى التحليل في ملف {patient}.",
     "companionNameMissing": "أدخل اسم المرافق.",
-    "forCompanion": "لـ {name}"
+    "forCompanion": "لـ {name}",
+    "add": "إضافة تحليل",
+    "addForCompanion": "إضافة تحليل لمرافق",
+    "noneForVisit": "لا توجد تحاليل بيولوجية لهذا الفحص.",
+    "titleFor": "تحليل بيولوجي · {patient}",
+    "titleCompanion": "تحليل بيولوجي · مرافق",
+    "removeForm": "إزالة",
+    "savedWithFinish": "يُحفظ عند « إنهاء » الفحص؛ تطبعه مباشرة بعد ذلك."
   },
   "letters": {
     "title": "رسالة جديدة",
@@ -532,5 +545,10 @@
     }
   },
   "priceMissing": "أضف ثمن الفحص قبل الإنهاء.",
-  "priceError": "تعذّر حفظ ثمن الفحص."
+  "priceError": "تعذّر حفظ ثمن الفحص.",
+  "finishSummary": {
+    "title": "انتهى الفحص",
+    "description": "اطبع الوثائق التي ستُسلَّم للمريض.",
+    "back": "العودة إلى المواعيد"
+  }
 }

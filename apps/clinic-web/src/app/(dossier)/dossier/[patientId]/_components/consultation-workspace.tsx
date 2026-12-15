@@ -8,16 +8,13 @@ import { useTranslations } from "next-intl";
 import { createContext, useCallback, useContext, useEffect, useImperativeHandle, useRef, useState } from "react";
 import {
 	IconActivity,
-	IconCalendar,
 	IconCalendarClock,
 	IconClipboard,
-	IconCopy,
 	IconMessage,
 	IconScanSearch,
 	IconStethoscope,
 } from "@/components/icons";
 import { RichTextEditor } from "@/components/rich-text-editor";
-import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
 import {
@@ -109,7 +106,12 @@ export function ConsultationDraft({
 	const t = useTranslations("dossier");
 	const queryClient = useQueryClient();
 	const appointmentId = visit.appointment.id;
-	const [draft, setDraft] = useState<ConsultationDraft>(() => toDraft(visit.consultation));
+	// The Motif starts from what was given at booking, while the doctor hasn't written one.
+	const [draft, setDraft] = useState<ConsultationDraft>(() => {
+		const start = toDraft(visit.consultation);
+		const booked = motifText(visit.appointment);
+		return booked && !htmlToText(start.complaint).trim() ? { ...start, complaint: textToHtml(booked) } : start;
+	});
 	const saved = useRef(JSON.stringify(toDraft(visit.consultation)));
 	const latest = useRef(draft);
 	const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -171,6 +173,11 @@ export function ConsultationDraft({
 		if (timer.current) clearTimeout(timer.current);
 		timer.current = setTimeout(() => void save(), AUTOSAVE_MS);
 	};
+
+	// The booking's motif put in the Motif: saved like a change of the doctor's.
+	useEffect(() => {
+		if (JSON.stringify(latest.current) !== saved.current) void save();
+	}, [save]);
 
 	// Leaving with unsaved notes: the browser asks first; ⌘S / Ctrl+S saves now.
 	useEffect(() => {
@@ -250,34 +257,11 @@ export function ConsultationSections({ sections }: { sections: SectionKey[] }) {
 	const t = useTranslations("dossier");
 	const context = useContext(DraftContext);
 	if (!context) throw new Error("ConsultationSections outside ConsultationDraft");
-	const { draft, change, invalid, previous, visit, phrases, note, rich } = context;
-	// What the patient said when booking: shown above the doctor's own Motif.
-	const booked = motifText(visit.appointment);
-	const bookedTaken = !!booked && htmlToText(draft.complaint).includes(booked);
+	const { draft, change, invalid, previous, phrases, note, rich } = context;
 
 	const parts: Record<SectionKey, React.ReactNode> = {
 		complaint: (
 			<Section key="complaint" flush icon={IconMessage} title={t("sections.complaint")} aside={phrases("complaint")}>
-				{booked && (
-					<div className="bg-muted/60 m-3 flex items-start gap-3 rounded-lg px-3 py-2 text-sm">
-						<IconCalendar className="text-muted-foreground mt-0.5 size-4 shrink-0" />
-						<div className="min-w-0 flex-1">
-							<p className="text-muted-foreground text-xs font-medium">{t("bookedMotif")}</p>
-							<p className="break-words whitespace-pre-line">{booked}</p>
-						</div>
-						{!bookedTaken && (
-							<Button
-								type="button"
-								variant="ghost"
-								size="sm"
-								className="-me-1 shrink-0"
-								onClick={() => change("complaint", `${draft.complaint}${textToHtml(booked)}`)}
-							>
-								<IconCopy /> {t("useBookedMotif")}
-							</Button>
-						)}
-					</div>
-				)}
 				{rich("complaint", "min-h-24")}
 			</Section>
 		),

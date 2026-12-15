@@ -13,8 +13,8 @@ import { fullName } from "@/lib/patients";
 
 /**
  * Ends the visit: the notes and the price are saved first (no price, no
- * finish), then the visit is completed and
- * the doctor is back in the waiting room for the next patient.
+ * finish), then the certificate, then the visit is completed; `onFinished`
+ * shows what to print (else back to the waiting room for the next patient).
  *
  * Reopened after it was finished (patient already "vu"), the same button
  * just saves the corrections and goes back: the visit stays completed.
@@ -24,6 +24,7 @@ export function FinishButton({
 	beforeFinish,
 	checkPrice,
 	onPriceMissing,
+	onFinished,
 }: {
 	appointment: Appointment;
 	beforeFinish: () => Promise<boolean>;
@@ -31,6 +32,8 @@ export function FinishButton({
 	checkPrice?: () => Promise<boolean>;
 	/** The server refused to finish without a price: show where to add it. */
 	onPriceMissing?: () => void;
+	/** Done: the summary of this visit's documents (instead of going straight back). */
+	onFinished?: () => void;
 }) {
 	const router = useRouter();
 	const queryClient = useQueryClient();
@@ -54,7 +57,8 @@ export function FinishButton({
 			if (completed) {
 				toast.success(t("finishUpdated", { patient: fullName(appointment.patient) }));
 				void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
-				router.push("/appointments");
+				if (onFinished) onFinished();
+				else router.push("/appointments");
 				return;
 			}
 			await api(`/appointments/${appointment.id}/status`, {
@@ -63,7 +67,8 @@ export function FinishButton({
 			});
 			toast.success(t("finished", { patient: fullName(appointment.patient) }));
 			void queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
-			router.push("/appointments");
+			if (onFinished) onFinished();
+			else router.push("/appointments");
 		} catch (err) {
 			if (err instanceof ApiError && err.code === "PRICE_MISSING") onPriceMissing?.();
 			toast.error(err instanceof Error ? err.message : t("finishError"));

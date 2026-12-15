@@ -4,7 +4,7 @@ import { Segmented } from "./lab-request-tab";
 import { moroccoDay } from "@cabinova/morocco-time";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useId, useImperativeHandle, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useCurrentUser } from "@/components/current-user";
 import { DatePicker } from "@/components/date-picker";
@@ -43,6 +43,7 @@ import {
 	periodEnd,
 } from "@/lib/certificates";
 import type { PatientFile } from "@/lib/patients";
+import { hasText } from "@/lib/rich-text";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { ModelsSheet } from "./certificate-models";
@@ -53,12 +54,128 @@ import { PrintLink, usePrintDialog } from "@/components/print-dialog";
 type Template = { key: string; body: string };
 
 /**
- * Certificat tab: a certificate for one day or a period, from a model whose
- * blanks (patient, dates, days…) follow the form until the doctor edits the
- * text; then saved for good and printed. Below, the patient's certificates.
+ * During a visit, « Terminer » delivers the certificates the doctor added:
+ * "none" (none added), "saved", or "error" (shown, the visit stays open).
  */
-export function CertificateTab({ patient, appointmentId }: { patient: PatientFile; appointmentId: string | null }) {
+export type CertificateHandle = { flush: () => Promise<"none" | "saved" | "error"> };
+
+/**
+ * Certificat tab. During a visit, « Ajouter un certificat » adds one (and
+ * « Ajouter un autre certificat » more: the patient's and the
+ * accompagnant's, say); « Terminer » delivers them all, printed from the
+ * summary after. Outside a visit, one form saved and printed here. Below,
+ * the patient's certificates.
+ */
+export function CertificateTab({
+	patient,
+	appointmentId,
+	handle,
+	onUnsavedChange,
+}: {
+	patient: PatientFile;
+	appointmentId: string | null;
+	handle?: React.Ref<CertificateHandle>;
+	/** Certificates added and not delivered yet: the tab shows a dot. */
+	onUnsavedChange?: (unsaved: boolean) => void;
+}) {
 	const t = useTranslations("dossier.certificate");
+	const withVisit = !!appointmentId && !!handle;
+	// The patient's certificate first; each accompagnant's added with its own button.
+	const [drafts, setDrafts] = useState<{ id: number; companion: boolean }[]>([]);
+	const nextDraft = useRef(0);
+	const forms = useRef(new Map<number, CertificateHandle>());
+
+	useEffect(() => onUnsavedChange?.(drafts.length > 0), [drafts.length, onUnsavedChange]);
+	useImperativeHandle(handle, () => ({
+		flush: async () => {
+			if (drafts.length === 0) return "none";
+			// One after the other: one delivered stays delivered if a later one stops.
+			for (const { id } of drafts) {
+				if ((await forms.current.get(id)?.flush()) === "error") return "error";
+			}
+			return "saved";
+		},
+	}));
+	const add = (companion: boolean) => setDrafts((d) => [...d, { id: nextDraft.current++, companion }]);
+	const hasPatient = drafts.some((d) => !d.companion);
+
+	return (
+		<div className="grid gap-4">
+			{!withVisit ? (
+				<CertificateForm patient={patient} appointmentId={appointmentId} withVisit={false} title={t("title")} />
+			) : drafts.length === 0 ? (
+				<Card icon={IconSignature} title={t("title")}>
+					<div className="flex flex-col items-center gap-3 py-8 text-center">
+						<p className="text-muted-foreground text-sm">{t("noneForVisit")}</p>
+						<div className="flex flex-wrap justify-center gap-2">
+							<Button type="button" variant="highlight" onClick={() => add(false)} disabled={patient.archivedAt !== null}>
+								<IconPlus /> {t("add")}
+							</Button>
+							<Button type="button" variant="highlight" onClick={() => add(true)} disabled={patient.archivedAt !== null}>
+								<IconUsers /> {t("addForCompanion")}
+							</Button>
+						</div>
+					</div>
+				</Card>
+			) : (
+				<>
+					{drafts.map(({ id, companion }) => (
+						<CertificateForm
+							key={id}
+							handle={(h) => {
+								if (h) forms.current.set(id, h);
+								else forms.current.delete(id);
+							}}
+							patient={patient}
+							appointmentId={appointmentId}
+							withVisit
+							title={companion ? t("titleCompanion") : t("titleFor", { patient: `${patient.firstName} ${patient.lastName}` })}
+							forWhom={companion ? "companion" : "patient"}
+							onRemove={() => setDrafts((d) => d.filter((x) => x.id !== id))}
+						/>
+					))}
+					<div className="flex flex-wrap gap-2">
+						{!hasPatient && (
+							<Button type="button" variant="highlight" onClick={() => add(false)}>
+								<IconPlus /> {t("add")}
+							</Button>
+						)}
+						<Button type="button" variant="highlight" onClick={() => add(true)}>
+							<IconUsers /> {t("addForCompanion")}
+						</Button>
+					</div>
+				</>
+			)}
+			<CertificateHistory patientId={patient.id} />
+		</div>
+	);
+}
+
+/**
+ * One certificate for one day or a period, from a model whose blanks
+ * (patient, dates, days…) follow the form until the doctor edits the text.
+ */
+function CertificateForm({
+	patient,
+	appointmentId,
+	withVisit,
+	title,
+	handle,
+	forWhom,
+	onRemove,
+}: {
+	patient: PatientFile;
+	appointmentId: string | null;
+	/** Delivered by « Terminer » (no buttons of its own). */
+	withVisit: boolean;
+	title: string;
+	handle?: React.Ref<CertificateHandle>;
+	/** During a visit, who it is for is set (no « Pour » choice). */
+	forWhom?: "patient" | "companion";
+	onRemove?: () => void;
+}) {
+	const t = useTranslations("dossier.certificate");
+	const uid = useId();
 	const user = useCurrentUser();
 	const queryClient = useQueryClient();
 	const openPrint = usePrintDialog();
@@ -66,18 +183,22 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 	const [kind, setKind] = useState<CertificateKind>("period");
 	const [startsOn, setStartsOn] = useState(today);
 	const [endsOn, setEndsOn] = useState(periodEnd(today, 3));
-	const [template, setTemplate] = useState<Template>({ key: "rest", body: BUILT_IN[0].body });
+	// Empty at first: the doctor picks a model (or a certificate by name) or writes.
+	const [template, setTemplate] = useState<Template>({ key: "", body: "" });
 	// Edited by hand: the dates no longer rewrite the text.
 	const [edited, setEdited] = useState(false);
 	const [text, setText] = useState("");
 	const [saving, setSaving] = useState(false);
 	const [managing, setManaging] = useState(false);
 	// For someone with the patient (a parent, a spouse…): their name fills the text.
-	const [forCompanion, setForCompanion] = useState(false);
+	const [forCompanion, setForCompanion] = useState(forWhom === "companion");
 	const [companionName, setCompanionName] = useState("");
 	const companion = forCompanion ? companionName.trim() || null : null;
 	// The last certificate found by name, offered like a model.
 	const [picked, setPicked] = useState<{ key: string; name: string; body: string } | null>(null);
+
+	// Delivered by a « Terminer » that then stopped (price missing…): not twice.
+	const delivered = useRef<{ id: string; payload: string } | null>(null);
 
 	const models = useQuery({ queryKey: MODELS_KEY, queryFn: () => api<CertificateModel[]>("/certificate-models") });
 	const body = edited ? text : fillBlanks(template.body, { patient, doctor: user.name, kind, startsOn, endsOn, companion });
@@ -95,23 +216,55 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 		if (!edited && builtIn && BUILT_IN.some((m) => m.key === template.key)) setTemplate({ key: builtIn.key, body: builtIn.body });
 	};
 
+	const payload = () =>
+		JSON.stringify({
+			patientId: patient.id,
+			appointmentId,
+			kind,
+			startsOn,
+			endsOn: kind === "period" ? endsOn : null,
+			body,
+			companionName: companion,
+		});
+
+	useImperativeHandle(handle, () => ({
+		flush: async () => {
+			if (!hasText(body)) {
+				toast.error(t("textMissing"));
+				return "error";
+			}
+			if (kind === "period" && !days) {
+				toast.error(t("datesError"));
+				return "error";
+			}
+			if (forCompanion && !companion) {
+				toast.error(t("companionNameMissing"));
+				return "error";
+			}
+			const next = payload();
+			if (delivered.current?.payload === next) return "saved";
+			try {
+				// Changed since a « Terminer » that stopped: the one given is replaced.
+				if (delivered.current) await api(`/certificates/${delivered.current.id}/cancel`, { method: "POST" });
+				delivered.current = null;
+				const certificate = await api<Certificate>("/certificates", { method: "POST", body: next });
+				delivered.current = { id: certificate.id, payload: next };
+				void queryClient.invalidateQueries({ queryKey: certificatesKey(patient.id) });
+				return "saved";
+			} catch (err) {
+				toast.error(err instanceof Error ? err.message : t("saveError"));
+				return "error";
+			}
+		},
+	}));
+
 	const save = async () => {
+		if (!hasText(body)) return toast.error(t("textMissing"));
 		if (kind === "period" && !days) return toast.error(t("datesError"));
 		if (forCompanion && !companion) return toast.error(t("companionNameMissing"));
 		setSaving(true);
 		try {
-			const certificate = await api<Certificate>("/certificates", {
-				method: "POST",
-				body: JSON.stringify({
-					patientId: patient.id,
-					appointmentId,
-					kind,
-					startsOn,
-					endsOn: kind === "period" ? endsOn : null,
-					body,
-					companionName: companion,
-				}),
-			});
+			const certificate = await api<Certificate>("/certificates", { method: "POST", body: payload() });
 			await queryClient.invalidateQueries({ queryKey: certificatesKey(patient.id) });
 			toast.success(t("saved"));
 			openPrint(`/certificats/${certificate.id}`);
@@ -123,17 +276,42 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 		}
 	};
 
+	// Removed after a « Terminer » that stopped: the one already given is cancelled.
+	const remove = async () => {
+		if (delivered.current) {
+			try {
+				await api(`/certificates/${delivered.current.id}/cancel`, { method: "POST" });
+				void queryClient.invalidateQueries({ queryKey: certificatesKey(patient.id) });
+			} catch (err) {
+				return toast.error(err instanceof Error ? err.message : t("saveError"));
+			}
+		}
+		onRemove?.();
+	};
+
 	return (
-		<div className="grid gap-4">
-			<Card icon={IconSignature} title={t("title")}>
+		<>
+			<Card
+				icon={IconSignature}
+				title={title}
+				aside={
+					withVisit &&
+					onRemove && (
+						<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={() => void remove()}>
+							<IconBan /> {t("remove")}
+						</Button>
+					)
+				}
+			>
 				<div className="grid gap-4">
 					<div className="grid gap-2">
+						{!forWhom && (
 						<div className="flex flex-wrap items-center gap-2">
-							<span id="certificate-for" className="text-muted-foreground text-sm">
+							<span id={`${uid}-for`} className="text-muted-foreground text-sm">
 								{t("for")}
 							</span>
 							<Segmented
-								labelledBy="certificate-for"
+								labelledBy={`${uid}-for`}
 								value={forCompanion ? "companion" : "patient"}
 								onChange={(v) => setForCompanion(v === "companion")}
 								options={[
@@ -159,6 +337,7 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 								]}
 							/>
 						</div>
+						)}
 						{forCompanion && (
 							<div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border p-2">
 								<Input
@@ -259,7 +438,7 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 							</Button>
 						</div>
 						<RichTextEditor
-							id="certificate-text"
+							id={`${uid}-text`}
 							value={body}
 							onChange={(html) => {
 								setText(html);
@@ -277,18 +456,20 @@ export function CertificateTab({ patient, appointmentId }: { patient: PatientFil
 						)}
 					</div>
 
-					<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-						<p className="text-muted-foreground text-xs">{t("final")}</p>
-						<Button onClick={save} disabled={saving || patient.archivedAt !== null}>
-							{saving ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {t("saveAndPrint")}
-						</Button>
-					</div>
+					{withVisit ? (
+						<p className="text-muted-foreground border-t pt-4 text-xs">{t("deliveredWithFinish")}</p>
+					) : (
+						<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+							<p className="text-muted-foreground text-xs">{t("final")}</p>
+							<Button onClick={save} disabled={saving || patient.archivedAt !== null}>
+								{saving ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {t("saveAndPrint")}
+							</Button>
+						</div>
+					)}
 				</div>
 			</Card>
-
-			<CertificateHistory patientId={patient.id} />
 			<ModelsSheet open={managing} onOpenChange={setManaging} />
-		</div>
+		</>
 	);
 }
 
