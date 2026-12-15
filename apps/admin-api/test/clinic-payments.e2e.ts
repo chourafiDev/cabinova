@@ -511,4 +511,59 @@ describe('clinic: payments', () => {
       .expect(200);
     expect(shrunk).toMatchObject({ subtotal: 5000, discount: 5000, total: 0 });
   });
+
+  it('sums each patient’s visits for the Comptabilité, to the owner', async () => {
+    await cab().get('/accounting/patients').expect(403);
+    const { body } = await cab(owner).get('/accounting/patients').expect(200);
+    // Omar: 550 MAD billed, 300 paid then 100 refunded; Salma: a 50 MAD act
+    // fully reduced, nothing to pay.
+    expect(body.totals).toEqual({
+      patients: 2,
+      patientsDue: 1,
+      visits: 2,
+      acts: 60000,
+      discount: 5000,
+      billed: 55000,
+      paid: 20000,
+      due: 35000,
+    });
+    // Who owes most first.
+    expect(body.patients[0]).toMatchObject({
+      id: patientId,
+      lastName: 'Alaoui',
+      visits: 1,
+      mutuelleVisits: 1,
+      billed: 55000,
+      paid: 20000,
+      due: 35000,
+    });
+
+    const { body: due } = await cab(owner)
+      .get('/accounting/patients')
+      .query({ balance: 'due' })
+      .expect(200);
+    expect(due.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['Alaoui']);
+    expect(due.totals.due).toBe(35000);
+
+    const { body: found } = await cab(owner)
+      .get('/accounting/patients')
+      .query({ search: 'tazi', balance: 'settled' })
+      .expect(200);
+    expect(found.patients).toHaveLength(1);
+    expect(found.patients[0]).toMatchObject({ lastName: 'Tazi', discount: 5000, billed: 0, due: 0 });
+
+    const { body: none } = await cab(owner)
+      .get('/accounting/patients')
+      .query({ coverage: 'cnops' })
+      .expect(200);
+    expect(none.totals.patients).toBe(0);
+    await cab(owner).get('/accounting/patients').query({ sort: 'nope' }).expect(400);
+    // The exports take every line at once.
+    const { body: all } = await cab(owner)
+      .get('/accounting/patients')
+      .query({ all: '1', sort: 'name' })
+      .expect(200);
+    expect(all.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['Alaoui', 'Tazi']);
+    expect(all.pageCount).toBe(1);
+  });
 });

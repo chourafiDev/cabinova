@@ -1,5 +1,6 @@
 import {
 	type AppIcon,
+	IconCalculator,
 	IconCalendar,
 	IconCalendarClock,
 	IconChart,
@@ -87,6 +88,7 @@ export const navGroups: { key: string; items: NavItem[] }[] = [
 		key: "management",
 		items: [
 			{ key: "payments", href: "/payments", icon: IconWallet, shortcut: "e" },
+			{ key: "accounting", href: "/accounting", icon: IconCalculator, permission: "cashReports" },
 			{
 				key: "reports",
 				href: "/reports",

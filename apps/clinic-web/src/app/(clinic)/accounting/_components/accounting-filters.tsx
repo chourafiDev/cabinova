@@ -1,0 +1,147 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useEffect, useState } from "react";
+import { IconSearch } from "@/components/icons";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ACCOUNTING_BALANCES, COVERAGES } from "@/lib/accounting";
+import { HISTORY_PRESETS, type HistoryPreset } from "@/lib/payments";
+import { spaceLabel } from "@/lib/spaces";
+import { cn } from "@/lib/utils";
+import { RangePicker } from "../../payments/_components/history-filters";
+
+const ALL = "all";
+
+/**
+ * Above the table: the period (presets or Du … au …), then the patient, the
+ * mutuelle, the balance and the space. Everything lives in the URL.
+ */
+export function AccountingFilters({
+	preset,
+	range,
+	spaces,
+}: {
+	preset: HistoryPreset;
+	range: { from: string; to: string } | null;
+	spaces: { id: string; name: string; city: string | null }[];
+}) {
+	const router = useRouter();
+	const pathname = usePathname();
+	const params = useSearchParams();
+	const t = useTranslations("accounting");
+	const payments = useTranslations("payments");
+	const common = useTranslations("common");
+
+	const go = (changes: Record<string, string | null>) => {
+		const next = new URLSearchParams(params.toString());
+		next.delete("patient");
+		next.delete("page");
+		for (const [k, v] of Object.entries(changes)) {
+			if (v === null) next.delete(k);
+			else next.set(k, v);
+		}
+		const qs = next.toString();
+		router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+	};
+
+	// The search follows the typing, a moment after the last key.
+	const current = params.get("q") ?? "";
+	const [search, setSearch] = useState(current);
+	useEffect(() => {
+		if (search.trim() === current) return;
+		const timer = setTimeout(() => go({ q: search.trim() || null }), 350);
+		return () => clearTimeout(timer);
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [search]);
+
+	const balance = params.get("solde") ?? ALL;
+
+	return (
+		<div className="grid gap-2">
+			<div className="flex flex-wrap items-center gap-2">
+				<div className="bg-muted flex rounded-lg p-0.5 text-sm" role="group" aria-label={payments("presets.label")}>
+					{HISTORY_PRESETS.map((p) => (
+						<button
+							key={p.key}
+							type="button"
+							aria-pressed={!range && preset === p.key}
+							onClick={() => go({ periode: p.key, du: null, au: null })}
+							className={cn(
+								"rounded-md px-3 py-1 whitespace-nowrap transition-colors",
+								!range && preset === p.key
+									? "bg-background font-medium shadow-sm"
+									: "text-muted-foreground hover:text-foreground",
+							)}
+						>
+							{payments(`presets.${p.key}`)}
+						</button>
+					))}
+				</div>
+				<RangePicker
+					range={range}
+					onChange={(r) => (r ? go({ du: r.from, au: r.to, periode: null }) : go({ du: null, au: null }))}
+				/>
+				{spaces.length > 1 && (
+					<Select value={params.get("espace") ?? ALL} onValueChange={(v) => go({ espace: v === ALL ? null : v })}>
+						<SelectTrigger size="sm" className="w-auto min-w-40" aria-label={payments("filters.space")}>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							<SelectItem value={ALL}>{payments("filters.allSpaces")}</SelectItem>
+							{spaces.map((s) => (
+								<SelectItem key={s.id} value={s.id}>
+									{spaceLabel(s)}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				)}
+			</div>
+
+			<div className="flex flex-wrap items-center gap-2">
+				<div className="relative min-w-56 flex-1 sm:max-w-sm">
+					<IconSearch className="text-muted-foreground pointer-events-none absolute start-2.5 top-1/2 size-4 -translate-y-1/2" />
+					<Input
+						type="search"
+						value={search}
+						onChange={(e) => setSearch(e.target.value)}
+						placeholder={t("search")}
+						aria-label={t("search")}
+						className="h-8 ps-8"
+					/>
+				</div>
+				<Select value={params.get("mutuelle") ?? ALL} onValueChange={(v) => go({ mutuelle: v === ALL ? null : v })}>
+					<SelectTrigger size="sm" className="w-auto min-w-44" aria-label={t("coverage")}>
+						<SelectValue />
+					</SelectTrigger>
+					<SelectContent>
+						<SelectItem value={ALL}>{t("allCoverages")}</SelectItem>
+						{COVERAGES.map((c) => (
+							<SelectItem key={c} value={c}>
+								{common(`coverage.${c}`)}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
+				<div className="bg-muted flex rounded-lg p-0.5 text-sm" role="group" aria-label={t("balance.label")}>
+					{[ALL, ...ACCOUNTING_BALANCES].map((b) => (
+						<button
+							key={b}
+							type="button"
+							aria-pressed={balance === b}
+							onClick={() => go({ solde: b === ALL ? null : b })}
+							className={cn(
+								"rounded-md px-3 py-1 whitespace-nowrap transition-colors",
+								balance === b ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
+							)}
+						>
+							{t(`balance.${b}`)}
+						</button>
+					))}
+				</div>
+			</div>
+		</div>
+	);
+}

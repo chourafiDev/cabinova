@@ -26,7 +26,8 @@
     "board": "Patient aujourd’hui",
     "seen": "Patients vus",
     "dayList": "État du jour",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "accounting": "Comptabilité"
   },
   "home": "{cabinet} — tableau de bord",
   "titles": {

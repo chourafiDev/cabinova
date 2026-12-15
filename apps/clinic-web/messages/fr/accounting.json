@@ -1,0 +1,55 @@
+{
+  "title": "Comptabilité",
+  "subtitle": "Ce que chaque patient a été facturé, a payé et doit encore, sur la période.",
+  "search": "Rechercher un patient (nom, CIN, téléphone, N°)",
+  "coverage": "Mutuelle",
+  "allCoverages": "Toutes les mutuelles",
+  "balance": {
+    "label": "Solde",
+    "all": "Tous",
+    "due": "Reste dû",
+    "settled": "Soldés"
+  },
+  "kpi": {
+    "billed": "Facturé",
+    "billedHint": "Le prix des actes moins les remises, pour les visites de la période.",
+    "acts": "Actes {acts} · remises {discount}",
+    "paid": "Encaissé",
+    "paidHint": "Ce qui a été payé pour ces visites (remboursements déduits), quelle que soit la date du paiement.",
+    "rate": "{rate} % du facturé",
+    "due": "Reste dû",
+    "dueHint": "Ce que ces patients doivent encore pour les visites de la période.",
+    "patientsDue": "{count, plural, =0 {Aucun patient} one {# patient} other {# patients}}",
+    "patients": "Patients",
+    "patientsHint": "Les patients vus sur la période (avec des actes enregistrés).",
+    "visits": "{count, plural, one {# visite} other {# visites}}"
+  },
+  "table": {
+    "title": "Patients",
+    "count": "{count, plural, =0 {Aucun patient} one {# patient} other {# patients}}",
+    "patient": "Patient",
+    "coverage": "Mutuelle",
+    "visits": "Visites",
+    "mutuelleVisits": "{count} à la mutuelle",
+    "acts": "Actes",
+    "discount": "Remise",
+    "billed": "Facturé",
+    "paid": "Encaissé",
+    "due": "Reste dû",
+    "last": "Dernière visite",
+    "settled": "Soldé",
+    "empty": "Aucun patient pour ces filtres sur la période.",
+    "total": "Total",
+    "sortBy": "Trier par {column}"
+  },
+  "export": {
+    "pdf": "Exporter en PDF",
+    "excel": "Exporter en Excel",
+    "failed": "L’export a échoué. Réessayez.",
+    "fileNumber": "N° dossier",
+    "lastName": "Nom",
+    "firstName": "Prénom",
+    "phone": "Téléphone",
+    "mutuelleVisits": "Visites mutuelle"
+  }
+}

@@ -6,6 +6,7 @@ import {
   ArchiveBox,
   ArrowRotateLeft,
   Building,
+  Calculator,
   Calendar,
   Calendar1,
   Calendar2,
@@ -234,6 +235,7 @@ export const IconMail = bulk(Sms);
 export const IconMessage = bulk(MessageText);
 export const IconMobile = bulk(Mobile);
 export const IconMoney = bulk(Money);
+export const IconCalculator = bulk(Calculator);
 export const IconMute = bulk(VolumeSlash);
 export const IconMonitor = bulk(Monitor);
 export const IconMoon = bulk(Moon);

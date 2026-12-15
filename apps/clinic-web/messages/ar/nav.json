@@ -26,7 +26,8 @@
     "board": "مريض اليوم",
     "seen": "المرضى الذين تمت معاينتهم",
     "dayList": "حالة اليوم",
-    "notifications": "الإشعارات"
+    "notifications": "الإشعارات",
+    "accounting": "المحاسبة"
   },
   "home": "{cabinet} — لوحة التحكم",
   "titles": {

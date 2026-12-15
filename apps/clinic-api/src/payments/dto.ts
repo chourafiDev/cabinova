@@ -16,6 +16,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
+import { COVERAGES } from '../patients/dto.js';
 
 export const PAYMENT_METHODS = ['cash', 'card', 'cheque', 'transfer'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
@@ -217,4 +218,33 @@ export class PaymentsQuery {
   @IsInt()
   @Min(1)
   page?: number;
+}
+
+export const ACCOUNTING_BALANCES = ['due', 'settled'] as const;
+export const ACCOUNTING_SORTS = ['due', 'billed', 'paid', 'visits', 'last', 'name'] as const;
+
+/** Comptabilité: each patient's visits in a period, billed, paid and still owed. */
+export class AccountingQuery extends PaymentsQuery {
+  @IsOptional()
+  @IsString()
+  @MaxLength(100)
+  search?: string;
+
+  @IsOptional()
+  @IsIn(COVERAGES)
+  coverage?: (typeof COVERAGES)[number];
+
+  /** Only patients who still owe something, or only those settled. */
+  @IsOptional()
+  @IsIn(ACCOUNTING_BALANCES)
+  balance?: (typeof ACCOUNTING_BALANCES)[number];
+
+  @IsOptional()
+  @IsIn(ACCOUNTING_SORTS)
+  sort?: (typeof ACCOUNTING_SORTS)[number];
+
+  /** Every line at once (the PDF and Excel exports), not a page. */
+  @IsOptional()
+  @IsIn(['1'])
+  all?: '1';
 }

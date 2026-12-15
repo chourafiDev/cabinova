@@ -23,6 +23,7 @@ import type { Space } from '../spaces/spaces.service.js';
 import { Clinic } from '../tenancy/decorators.js';
 import type { ClinicContext } from '../tenancy/tenancy.service.js';
 import {
+  AccountingQuery,
   CancelPaymentDto,
   CashCloseDto,
   CheckoutDto,
@@ -171,6 +172,16 @@ export class PaymentsController {
     @Query() query: PaymentsQuery,
   ) {
     return this.payments.history(db, user, spaces, query);
+  }
+
+  @Get('accounting/patients')
+  accounting(
+    @Clinic() { db }: ClinicContext,
+    @CurrentUser() user: ClinicUser,
+    @AccessibleSpaces() spaces: Space[],
+    @Query() query: AccountingQuery,
+  ) {
+    return this.payments.accounting(db, user, spaces, query);
   }
 
   @Get('cashier/closes')

@@ -11,6 +11,7 @@ import { assertCan, can } from '../auth/roles.js';
 import { addDays, today } from '../reports/period.js';
 import type { Space } from '../spaces/spaces.service.js';
 import type {
+  AccountingQuery,
   CashCloseDto,
   CheckoutDto,
   PaymentMethod,
@@ -18,6 +19,7 @@ import type {
   RefundDto,
 } from './dto.js';
 import { PAYMENT_METHODS } from './dto.js';
+import { patientSearch } from '../patients/search.js';
 
 const TZ = `'Africa/Casablanca'`;
 const TODAY = `(now() at time zone ${TZ})::date`;
@@ -25,6 +27,8 @@ const TODAY = `(now() at time zone ${TZ})::date`;
 const PAID = `coalesce(sum(case when kind = 'payment' then amount else -amount end)
                 filter (where cancelled_at is null), 0)::int`;
 const PER_PAGE = 50;
+/** The most lines an export holds (a year of a busy cabinet fits). */
+const EXPORT_LIMIT = 20_000;
 
 /** "R-2026-000042" */
 export const receiptNumber = (year: string, sequence: number) =>
@@ -750,6 +754,107 @@ export class PaymentsService {
       payments: rows.rows,
       page,
       pageCount: Math.max(1, Math.ceil(Number(t.total) / PER_PAGE)),
+    };
+  }
+
+  /**
+   * Comptabilité: one line per patient seen in the period (by visit date),
+   * with the acts, the reductions, what was billed, paid and is still owed,
+   * and the totals of every line that matches. The responsible doctor only.
+   */
+  async accounting(
+    db: Pool,
+    user: ClinicUser,
+    accessible: Space[],
+    query: AccountingQuery,
+  ) {
+    assertCan(user, 'cashReports');
+    const { from, to, spaceIds } = this.scope(accessible, query);
+    const params: unknown[] = [from, to, spaceIds];
+    const where: string[] = [];
+    if (query.coverage) {
+      params.push(query.coverage);
+      where.push(`pa.coverage = $${params.length}`);
+    }
+    const search =
+      query.search && patientSearch(query.search, params.length + 1, 'pa.');
+    if (search) {
+      where.push(search.sql);
+      params.push(...search.values);
+    }
+    if (query.balance === 'due') where.push('l.due > 0');
+    if (query.balance === 'settled') where.push('l.due = 0');
+    const lines = `
+      with v as (
+        select c.patient_id, c.total, c.discount, c.mutuelle, a.starts_at,
+               (select ${PAID} from payments where charge_id = c.id) as paid
+          from charges c
+          join appointments a on a.id = c.appointment_id
+         where c.space_id = any($3::uuid[])
+           and a.starts_at >= ($1::date::timestamp at time zone ${TZ})
+           and a.starts_at < (($2::date + 1)::timestamp at time zone ${TZ})
+      ), l as (
+        select patient_id,
+               count(*)::int as visits,
+               count(*) filter (where mutuelle)::int as "mutuelleVisits",
+               sum(total + discount)::int as acts,
+               sum(discount)::int as discount,
+               sum(total)::int as billed,
+               sum(paid)::int as paid,
+               -- Still owed: an overpaid visit doesn't offset another's debt.
+               sum(greatest(total - paid, 0))::int as due,
+               max(starts_at) as "lastVisit"
+          from v group by patient_id
+      )
+      select l.*, pa.id, pa.first_name as "firstName", pa.last_name as "lastName",
+             pa.file_number as "fileNumber", pa.coverage, pa.insurer, pa.phone
+        from l join patients pa on pa.id = l.patient_id
+       ${where.length ? `where ${where.join(' and ')}` : ''}`;
+    const order = {
+      due: 'due desc, "lastVisit" desc',
+      billed: 'billed desc, "lastVisit" desc',
+      paid: 'paid desc, "lastVisit" desc',
+      visits: 'visits desc, "lastVisit" desc',
+      last: '"lastVisit" desc',
+      name: '"lastName", "firstName"',
+    }[query.sort ?? 'due'];
+    const page = query.page ?? 1;
+    const [rows, totals] = await Promise.all([
+      db.query(
+        `${lines} order by ${order}, id
+         ${query.all ? `limit ${EXPORT_LIMIT}` : `limit ${PER_PAGE} offset ${(page - 1) * PER_PAGE}`}`,
+        params,
+      ),
+      db.query<Record<string, string>>(
+        `select count(*) as patients,
+                coalesce(sum(visits), 0) as visits,
+                coalesce(sum(acts), 0) as acts,
+                coalesce(sum(discount), 0) as discount,
+                coalesce(sum(billed), 0) as billed,
+                coalesce(sum(paid), 0) as paid,
+                coalesce(sum(due), 0) as due,
+                count(*) filter (where due > 0) as "patientsDue"
+           from (${lines}) t`,
+        params,
+      ),
+    ]);
+    const t = totals.rows[0];
+    const n = (k: string) => Number(t[k]);
+    return {
+      period: { from, to },
+      totals: {
+        patients: n('patients'),
+        patientsDue: n('patientsDue'),
+        visits: n('visits'),
+        acts: n('acts'),
+        discount: n('discount'),
+        billed: n('billed'),
+        paid: n('paid'),
+        due: n('due'),
+      },
+      patients: rows.rows,
+      page,
+      pageCount: query.all ? 1 : Math.max(1, Math.ceil(n('patients') / PER_PAGE)),
     };
   }
 
