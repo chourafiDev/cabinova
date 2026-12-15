@@ -549,6 +549,7 @@
   "finishSummary": {
     "title": "Consultation terminée",
     "description": "Imprimez les documents à remettre au patient.",
-    "back": "Retour à l’agenda"
+    "back": "Retour à l’agenda",
+    "forCompanion": "{name} (accompagnant)"
   }
 }

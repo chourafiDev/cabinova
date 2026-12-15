@@ -531,7 +531,11 @@ export function DossierView({
 								<FinishButton appointment={appointment} beforeFinish={flush} checkPrice={checkPrice} onPriceMissing={() => void setTab("prix")}
 									onFinished={() => setFinished(true)}
 								/>
-								{finished && <FinishSummary patientId={patientId} appointmentId={appointment.id} />}
+								{finished && <FinishSummary
+										patientId={patientId}
+										patientName={fullName(appointment.patient)}
+										appointmentId={appointment.id}
+									/>}
 							</div>
 						)}
 					</div>

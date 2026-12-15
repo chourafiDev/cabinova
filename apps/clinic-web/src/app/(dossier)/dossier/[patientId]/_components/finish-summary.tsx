@@ -27,7 +27,16 @@ type Printable = { key: string; label: string; href: string };
  * (ordonnance, certificats, bilans, comptes rendus, lettres), each printed
  * from here to hand to the patient; then back to the agenda.
  */
-export function FinishSummary({ patientId, appointmentId }: { patientId: string; appointmentId: string }) {
+export function FinishSummary({
+	patientId,
+	patientName,
+	appointmentId,
+}: {
+	patientId: string;
+	/** Who a certificate or a bilan is for, when not an accompagnant. */
+	patientName: string;
+	appointmentId: string;
+}) {
 	const t = useTranslations("dossier.headerActions");
 	const ts = useTranslations("dossier.finishSummary");
 	const router = useRouter();
@@ -36,7 +45,9 @@ export function FinishSummary({ patientId, appointmentId }: { patientId: string;
 	const fresh = { refetchOnMount: "always" as const };
 	const prescription = useQuery({
 		queryKey: ["prescription-visit", appointmentId],
-		queryFn: () => api<{ prescription: Prescription | null }>(`/prescriptions/visit/${appointmentId}`),
+		// Same key and shape as the dossier's (the ordonnance itself, or null).
+		queryFn: () =>
+			api<{ prescription: Prescription | null }>(`/prescriptions/visit/${appointmentId}`).then((r) => r.prescription),
 		...fresh,
 	});
 	const certificates = useQuery({
@@ -63,20 +74,33 @@ export function FinishSummary({ patientId, appointmentId }: { patientId: string;
 
 	const ofVisit = <T extends { appointmentId: string | null }>(list: T[] | undefined) =>
 		(list ?? []).filter((x) => x.appointmentId === appointmentId);
-	/** One line per document; numbered when the visit has several of a kind. */
-	const lines = <T extends { id: string; createdAt: string }>(list: T[], prefix: string, label: string, href: (x: T) => string) => {
+	/** Whom it is for: the patient, or the accompagnant named on it. */
+	const whom = (x: { companion?: { name: string } | null }) =>
+		x.companion ? ts("forCompanion", { name: x.companion.name }) : patientName;
+	/**
+	 * One line per document, with whom it is for when the kind can be for
+	 * someone else; numbered only when the same label comes back.
+	 */
+	const lines = <T extends { id: string; createdAt: string }>(
+		list: T[],
+		prefix: string,
+		label: string,
+		href: (x: T) => string,
+		who?: (x: T) => string,
+	) => {
 		const ordered = list.toSorted((a, b) => a.createdAt.localeCompare(b.createdAt));
-		return ordered.map((x, i) => ({
-			key: `${prefix}-${x.id}`,
-			label: ordered.length > 1 ? `${label} ${i + 1}` : label,
-			href: href(x),
-		}));
+		const labels = ordered.map((x) => (who ? `${label} · ${who(x)}` : label));
+		return ordered.map((x, i) => {
+			const same = labels.filter((l) => l === labels[i]);
+			const n = labels.slice(0, i + 1).filter((l) => l === labels[i]).length;
+			return { key: `${prefix}-${x.id}`, label: same.length > 1 ? `${labels[i]} (${n})` : labels[i], href: href(x) };
+		});
 	};
-	const rxLines = prescription.data?.prescription?.items.length ?? 0;
+	const rxLines = prescription.data?.items.length ?? 0;
 	const items: Printable[] = [
 		...(rxLines > 0 ? [{ key: "rx", label: t("prescription", { count: rxLines }), href: `/ordonnances/${appointmentId}` }] : []),
-		...lines((certificates.data ?? []).filter((c) => !c.cancelledAt), "cert", t("certificate"), (c) => `/certificats/${c.id}`),
-		...lines(ofVisit(labRequests.data), "lab", t("labRequest"), (r) => `/bilans/${r.id}`),
+		...lines((certificates.data ?? []).filter((c) => !c.cancelledAt), "cert", t("certificate"), (c) => `/certificats/${c.id}`, whom),
+		...lines(ofVisit(labRequests.data), "lab", t("labRequest"), (r) => `/bilans/${r.id}`, whom),
 		...lines(ofVisit(reports.data), "report", t("report"), (r) => `/lettres/${r.id}`),
 		...lines(ofVisit(letters.data), "letter", t("letter"), (l) => `/lettres/${l.id}`),
 	];
