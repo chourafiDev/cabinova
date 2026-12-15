@@ -88,7 +88,9 @@
     "cin": "CIN",
     "address": "Adresse",
     "emergency": "À prévenir",
-    "birthDate": "Naissance"
+    "birthDate": "Naissance",
+    "copyFileNumber": "Copier le N° de dossier",
+    "copied": "Copié"
   },
   "history": {
     "title": "Consultations précédentes",
@@ -197,14 +199,16 @@
     "takenOn": "Mesuré le {date}",
     "first": "Première mesure",
     "stable": "Stable",
-    "change": "{value} vs avant",
     "normal": "Normale",
     "bp": {
       "Right": "TA bras droit",
       "Left": "TA bras gauche"
     },
     "watch": "À surveiller",
-    "historyCount": "Historique ({count})"
+    "historyCount": "Historique ({count})",
+    "high": "Élevée",
+    "low": "Basse",
+    "toWatch": "{count, plural, one {# valeur à surveiller} other {# valeurs à surveiller}}"
   },
   "planned": {
     "title": "Bientôt disponible"

@@ -5,13 +5,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { intervalToDuration, parseISO } from "date-fns";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryState } from "nuqs";
+import { useState } from "react";
 import { MedicalProfile } from "@/app/(clinic)/patients/_components/medical-profile-card";
 import {
 	type AppIcon,
 	IconCalendar,
 	IconCall,
+	IconCheck,
 	IconChevronRight,
-	IconContact,
+	IconCopy,
 	IconHeartPulse, IconIdCard,
 	IconLocation,
 	IconMail,
@@ -47,25 +49,23 @@ export function PatientAside({ patient }: { patient: PatientFile }) {
 	const common = useTranslations("common");
 	const format = useFormat();
 	const age = exactAge(patient.birthDate);
-	const coverage = patient.coverage !== "none" || patient.insurer;
 
-	const details: { label: string; icon: AppIcon; value: React.ReactNode; full?: string }[] = [
+	const insurance = [patient.coverage !== "none" && common(`coverage.${patient.coverage}`), patient.insurer]
+		.filter(Boolean)
+		.join(" · ");
+
+	// Short values two to a row, long ones across: label above value, as on a form read back.
+	const details: { label: string; icon: AppIcon; value: React.ReactNode; full?: string; wide?: boolean }[] = [
 		patient.birthDate && {
 			label: t("birthDate"),
 			icon: IconCalendar,
 			value: (
 				<span className="tabular-nums">
-					{format.date(`${patient.birthDate}T12:00:00`, { day: "numeric", month: "long", year: "numeric" })}
+					{format.date(`${patient.birthDate}T12:00:00`, { day: "numeric", month: "short", year: "numeric" })}
 				</span>
 			),
 		},
-		coverage && {
-			label: t("coverage"),
-			icon: IconShieldCheck,
-			value: [patient.coverage !== "none" && common(`coverage.${patient.coverage}`), patient.insurer]
-				.filter(Boolean)
-				.join(" · "),
-		},
+		patient.cin && { label: t("cin"), icon: IconIdCard, value: <span className="font-mono">{patient.cin}</span> },
 		patient.phone && {
 			label: t("phone"),
 			icon: IconCall,
@@ -75,41 +75,23 @@ export function PatientAside({ patient }: { patient: PatientFile }) {
 				</a>
 			),
 		},
-		patient.cin && { label: t("cin"), icon: IconIdCard, value: <span className="font-mono">{patient.cin}</span> },
 		patient.email && {
 			label: t("email"),
 			icon: IconMail,
+			full: patient.email,
 			value: (
 				<a href={`mailto:${patient.email}`} className="hover:underline">
 					{patient.email}
 				</a>
 			),
 		},
-		patient.address && {
-			label: t("address"),
-			icon: IconLocation,
-			value: patient.address,
-			full: patient.address,
-		},
-		patient.emergencyContactName && {
-			label: t("emergency"),
-			icon: IconContact,
-			value: (
-				<>
-					{patient.emergencyContactName}
-					{patient.emergencyContactPhone && (
-						<a href={`tel:${patient.emergencyContactPhone}`} className="text-muted-foreground tabular-nums hover:underline">
-							{" · "}
-							{formatPhone(patient.emergencyContactPhone)}
-						</a>
-					)}
-				</>
-			),
-		},
+		patient.address && { label: t("address"), icon: IconLocation, value: patient.address, full: patient.address, wide: true },
 	].filter((d) => !!d);
-	// One card that fits the column without scrolling: who, then one line per detail.
+	// An odd last short value stretches across, so the grid never leaves a hole.
+	const shortCount = details.filter((d) => !d.wide).length;
+
 	return (
-		<section className="grid grid-cols-1 gap-2" aria-label={t("contact")}>
+		<section className={FRAME} aria-label={t("contact")}>
 			<SectionHeading
 				title={t("contact")}
 				action={
@@ -122,31 +104,46 @@ export function PatientAside({ patient }: { patient: PatientFile }) {
 					</button>
 				}
 			/>
-			<div className="bg-card overflow-hidden rounded-xl border">
-				<div className="bg-brand flex items-center gap-3 px-3 py-2.5">
-					<span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-white/12 text-sm font-semibold text-white">
-						{initials(`${patient.firstName} ${patient.lastName}`)}
-					</span>
-					<div className="min-w-0">
-						<p className="truncate font-semibold text-white">
+			<div className={SHEET}>
+				{/* Who: initials, name, then the file number, age and mutuelle as chips. */}
+				<div className="bg-sidebar grid gap-2.5 px-3 py-3">
+					<div className="flex min-w-0 items-center gap-3">
+						<span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/12 text-sm font-semibold text-white">
+							{initials(`${patient.firstName} ${patient.lastName}`)}
+						</span>
+						<p className="min-w-0 truncate text-base leading-tight font-semibold text-white" title={fullName(patient)}>
 							<span className="font-normal text-white/60">{t(`civility.${patient.sex}`)} </span>
 							{fullName(patient)}
 						</p>
-						<p className="truncate text-xs text-white/70 tabular-nums">
-							{formatFileNumber(patient.fileNumber)}
-							{age && ` · ${t("exactAge", { years: age.years, months: age.months, days: age.days })}`}
-						</p>
+					</div>
+					<div className="flex flex-wrap gap-1.5">
+						<CopyChip value={formatFileNumber(patient.fileNumber)} label={t("copyFileNumber")} copied={t("copied")} />
+						{age && (
+							<HeaderChip>{t("exactAge", { years: age.years, months: age.months, days: age.days }).trim()}</HeaderChip>
+						)}
+						{insurance && (
+							<HeaderChip title={`${t("coverage")} · ${insurance}`}>
+								<IconShieldCheck className="size-3" />
+								{insurance}
+							</HeaderChip>
+						)}
 					</div>
 				</div>
 				{details.length > 0 && (
-					<dl className="divide-y">
-						{details.map((d) => (
-							<div key={d.label} className="flex min-w-0 items-center gap-2.5 px-3 py-1.5 text-sm">
-								<d.icon className="text-muted-foreground size-3.5 shrink-0" />
-								<dt className="text-muted-foreground w-20 shrink-0 truncate text-xs" title={d.label}>
-									{d.label}
+					<dl className="grid grid-cols-2 gap-x-3 gap-y-3 p-3">
+						{details.map((d, i) => (
+							<div
+								key={d.label}
+								className={cn(
+									"grid min-w-0 gap-0.5",
+									(d.wide || (shortCount % 2 === 1 && i === shortCount - 1)) && "col-span-2",
+								)}
+							>
+								<dt className="text-muted-foreground flex items-center gap-1 text-[11px]">
+									<d.icon className="size-3 shrink-0" />
+									<span className="truncate">{d.label}</span>
 								</dt>
-								<dd className="min-w-0 flex-1 truncate font-medium" title={d.full}>
+								<dd className="truncate text-sm font-medium" title={d.full}>
 									{d.value}
 								</dd>
 							</div>
@@ -158,11 +155,45 @@ export function PatientAside({ patient }: { patient: PatientFile }) {
 	);
 }
 
-/** A title above its cards, with a link at the end ("Historique ›"). */
+/** A light chip on the plum header. */
+function HeaderChip({ title, children }: { title?: string; children: React.ReactNode }) {
+	return (
+		<span
+			title={title}
+			className="flex max-w-full min-w-0 items-center gap-1 truncate rounded-full bg-white/12 px-2 py-0.5 text-[11px] text-white/85 tabular-nums"
+		>
+			{children}
+		</span>
+	);
+}
+
+/** The file number, copied in one click (for a phone call or a form elsewhere). */
+function CopyChip({ value, label, copied }: { value: string; label: string; copied: string }) {
+	const [done, setDone] = useState(false);
+	return (
+		<button
+			type="button"
+			title={done ? copied : label}
+			aria-label={done ? copied : label}
+			onClick={() =>
+				void navigator.clipboard.writeText(value).then(() => {
+					setDone(true);
+					setTimeout(() => setDone(false), 1500);
+				})
+			}
+			className="flex items-center gap-1 rounded-full bg-white/12 px-2 py-0.5 text-[11px] text-white/85 tabular-nums hover:bg-white/20"
+		>
+			{value}
+			{done ? <IconCheck className="size-3" /> : <IconCopy className="size-3 opacity-70" />}
+		</button>
+	);
+}
+
+/** The card's title in its frame, with a link at the end ("Historique ›"). */
 export function SectionHeading({ title, action }: { title: string; action?: React.ReactNode }) {
 	return (
-		<header className="flex items-center justify-between gap-2">
-			<h2 className="text-base font-semibold">{title}</h2>
+		<header className={FRAME_HEADER}>
+			<h2 className="text-sm font-medium">{title}</h2>
 			{action}
 		</header>
 	);

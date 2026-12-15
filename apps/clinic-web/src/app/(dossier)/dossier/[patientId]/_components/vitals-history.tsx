@@ -1,10 +1,13 @@
 "use client";
 
+import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
 	type AppIcon,
 	IconActivity,
+	IconArrowDown,
+	IconArrowUp,
 	IconChevronRight,
 	IconDrop,
 	IconGauge,
@@ -16,11 +19,19 @@ import {
 	IconWeight,
 	IconWind,
 } from "@/components/icons";
-import { VitalsChips } from "@/components/vitals-chips";
+import { useFlaggedCount, VitalsTiles } from "@/components/vitals-chips";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { moroccoDay } from "@cabinova/morocco-time";
-import { bmiCategory, bmiOf, type Consultation, isAbnormal, VITAL_FIELDS, type VitalField } from "@/lib/consultations";
+import {
+	abnormalFlag,
+	bmiCategory,
+	bmiOf,
+	type Consultation,
+	VITAL_FIELDS,
+	type VitalField,
+	type VitalFlag,
+} from "@/lib/consultations";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { ARMS, bmiFor, MEASURES, type Measure, type VitalSigns } from "@/lib/vitals";
@@ -98,18 +109,21 @@ export function LatestVitals({
 			date: entries[i].vitals.measuredAt,
 		};
 	};
-	/** Under the value: unusual, taken earlier, how it moved, or within range. */
-	const status = (r: Reading, abnormal: boolean, unit = "", ruled = false) => {
-		if (abnormal) return t("unusual");
+	/** Under the value: high or low, taken earlier, how it moved, or within range. */
+	const status = (r: Reading, flag: Flag | undefined, unit = "", ruled = false): Pick<Result, "status" | "flag" | "trend"> => {
+		if (flag) return { status: t(flag), flag };
 		if (latest && moroccoDay(new Date(r.date)) !== moroccoDay(new Date(latest.vitals.measuredAt))) {
-			return t("takenOn", { date: format.date(r.date, { day: "numeric", month: "short" }) });
+			return { status: t("takenOn", { date: format.date(r.date, { day: "numeric", month: "short" }) }) };
 		}
 		const change = r.previous == null ? 0 : Math.round((r.value - r.previous) * 10) / 10;
 		if (change !== 0) {
-			return t("change", { value: `${change > 0 ? "+" : "−"}${format.number(Math.abs(change))} ${unit}`.trim() });
+			return {
+				status: `${change > 0 ? "+" : "−"}${format.number(Math.abs(change))} ${unit}`.trim(),
+				trend: change > 0 ? "up" : "down",
+			};
 		}
-		if (ruled) return t("normal");
-		return r.previous == null ? t("first") : t("stable");
+		if (ruled) return { status: t("normal") };
+		return { status: r.previous == null ? t("first") : t("stable") };
 	};
 
 	const results: Result[] = [];
@@ -117,7 +131,7 @@ export function LatestVitals({
 		const sys = reading((v) => v[`bp${arm}Systolic`]);
 		const dia = reading((v) => v[`bp${arm}Diastolic`]);
 		if (!sys || !dia) continue;
-		const abnormal = isAbnormal("systolic", sys.value) || isAbnormal("diastolic", dia.value);
+		const flag = flagOf("systolic", sys.value) ?? flagOf("diastolic", dia.value);
 		results.push({
 			key: arm,
 			icon: IconHeartPulse,
@@ -125,14 +139,13 @@ export function LatestVitals({
 			title: t(`bp.${arm}`),
 			value: `${sys.value}/${dia.value}`,
 			unit: "mmHg",
-			abnormal,
-			status: status(sys, abnormal, "", true),
+			...status(sys, flag, "", true),
 		});
 	}
 	for (const { measure, rule, icon } of TILES) {
 		const r = reading((v) => v[measure]);
 		if (!r) continue;
-		const abnormal = rule ? isAbnormal(rule, r.value) : false;
+		const flag = rule ? flagOf(rule, r.value) : undefined;
 		const unit = MEASURES[measure].unit;
 		results.push({
 			key: measure,
@@ -141,8 +154,7 @@ export function LatestVitals({
 			title: fields(measure),
 			value: format.number(r.value),
 			unit,
-			abnormal,
-			status: status(r, abnormal, unit, !!rule),
+			...status(r, flag, unit, !!rule),
 		});
 	}
 	const weight = reading((v) => v.weightKg);
@@ -155,19 +167,21 @@ export function LatestVitals({
 			label: short("bmi"),
 			title: fields("bmi"),
 			value: format.number(bmi),
-			abnormal: bmi >= 30 || bmi < 18.5,
+			flag: bmi >= 30 ? "high" : bmi < 18.5 ? "low" : undefined,
 			status: bmiLabel(bmiCategory(bmi)),
 		});
 	}
 	const bloodGroup = entries.find((e) => e.vitals.bloodGroup)?.vitals.bloodGroup;
 	if (bloodGroup) {
 		results.push({ key: "blood", icon: IconDrop, label: short("bloodGroup"),
-			title: fields("bloodGroup"), value: bloodGroup, abnormal: false, status: fields("bloodGroup") });
+			title: fields("bloodGroup"), value: bloodGroup, status: fields("bloodGroup") });
 	}
+	// What needs a look comes first; the rest keep their usual order.
+	const ordered = [...results.filter((r) => r.flag), ...results.filter((r) => !r.flag)];
 
 
 	return (
-		<section className="grid grid-cols-1 gap-2" aria-label={t("title")}>
+		<section className={FRAME} aria-label={t("title")}>
 			<SectionHeading
 				title={t("title")}
 				action={
@@ -182,6 +196,7 @@ export function LatestVitals({
 					)
 				}
 			/>
+			<div className={cn(SHEET, "grid gap-2 p-2")}>
 			{loading ? (
 				<div className="grid grid-cols-3 gap-1.5">
 					{[0, 1, 2, 3, 4, 5].map((i) => (
@@ -189,7 +204,7 @@ export function LatestVitals({
 					))}
 				</div>
 			) : !latest ? (
-				<p className="bg-card text-muted-foreground rounded-xl border px-4 py-3 text-xs">{t("empty")}</p>
+				<p className="text-muted-foreground px-2 py-1 text-xs">{t("empty")}</p>
 			) : (
 				<>
 					<Eyebrow>
@@ -197,51 +212,52 @@ export function LatestVitals({
 						{" · "}
 						{latest.vitals.recordedBy ?? t(`source.${latest.source}`)}
 					</Eyebrow>
-					{/* Three to a row, unusual ones in amber: the column fits the screen without scrolling. */}
+					{/* Three to a row, high or low ones first on a light amber: the column fits without scrolling. */}
 					<dl className="grid grid-cols-3 gap-1.5">
-						{results.map((r) => (
+						{ordered.map((r) => (
 							<div
 								key={r.key}
-								title={`${r.title} · ${r.status}`}
+								title={`${r.title} · ${r.flag ? t("unusual") : r.status}`}
 								className={cn(
-									"grid min-w-0 gap-0.5 rounded-lg border px-2 py-1.5",
-									r.abnormal ? "border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950" : "bg-card",
+									"grid min-w-0 content-start gap-1 rounded-lg border px-2 py-1.5",
+									r.flag ? "border-transparent bg-amber-50 dark:bg-amber-950/60" : "bg-card",
 								)}
 							>
-								<dt
-									className={cn(
-										"flex min-w-0 items-center gap-1 text-[10px] font-medium tracking-wide uppercase",
-										r.abnormal ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground",
-									)}
-								>
-									<span className="truncate">{r.label}</span>
-									{r.abnormal && <IconWarning className="size-3 shrink-0" />}
-								</dt>
-								<dd className="grid min-w-0">
+								<dt className="text-muted-foreground truncate text-[10px] font-medium tracking-wide uppercase">{r.label}</dt>
+								{/* The unit wraps under a long value (200/100) rather than being cut. */}
+								<dd dir="ltr" className="flex min-w-0 flex-wrap items-baseline gap-x-0.5 rtl:justify-end">
 									<span
-										dir="ltr"
 										className={cn(
-											"truncate text-sm font-semibold tabular-nums rtl:text-end",
-											r.abnormal && "text-amber-700 dark:text-amber-300",
+											"text-base leading-tight font-semibold tabular-nums",
+											r.flag && "text-amber-800 dark:text-amber-200",
 										)}
 									>
 										{r.value}
-										{r.unit && <span className="text-muted-foreground ms-0.5 text-[10px] font-normal">{r.unit}</span>}
 									</span>
-									<span
-										className={cn(
-											"truncate text-[10px]",
-											r.abnormal ? "text-amber-700 dark:text-amber-300" : "text-muted-foreground",
-										)}
-									>
-										{r.status}
-									</span>
+									{r.unit && <span className="text-muted-foreground text-[10px]">{r.unit}</span>}
+								</dd>
+								<dd className="min-w-0">
+									{r.flag ? (
+										<span className="inline-flex items-center gap-0.5 rounded-full bg-amber-200/70 px-1.5 py-px text-[10px] font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+											{r.flag === "high" ? <IconArrowUp className="size-2.5" /> : <IconArrowDown className="size-2.5" />}
+											{r.status}
+										</span>
+									) : (
+										<span className="text-muted-foreground flex min-w-0 items-center gap-0.5 text-[10px]">
+											{r.trend === "up" && <IconArrowUp className="size-2.5 shrink-0" />}
+											{r.trend === "down" && <IconArrowDown className="size-2.5 shrink-0" />}
+											<span className="truncate" dir={r.trend ? "ltr" : undefined}>
+												{r.status}
+											</span>
+										</span>
+									)}
 								</dd>
 							</div>
 						))}
 					</dl>
 				</>
 			)}
+			</div>
 
 			<Sheet open={open} onOpenChange={setOpen}>
 				<SheetContent side="bottom" className="max-h-[85svh] overflow-y-auto">
@@ -252,25 +268,17 @@ export function LatestVitals({
 						</SheetHeader>
 						<div className="grid items-start gap-4 lg:grid-cols-[380px_minmax(0,1fr)]">
 							<TrendsCard points={points} />
-							<ol className="grid gap-2">
+							<ol className="grid gap-3">
 								{entries.map(({ source, vitals: v }) => (
-									<li key={`${source}-${v.id}`} className="bg-card grid gap-1.5 rounded-xl border p-3">
-										<p className="text-muted-foreground flex flex-wrap items-center gap-x-2 text-xs">
-											<span className="text-foreground font-medium">
-												{format.date(v.measuredAt, { month: "short", hour: "2-digit", minute: "2-digit" })}
-											</span>
-											<span className="bg-muted rounded px-1.5">{t(`source.${source}`)}</span>
-											{v.recordedBy && <span>{v.recordedBy}</span>}
-										</p>
-										<VitalsChips
-											vitals={v}
-											bmi={bmiFor(
-												v,
-												entries.map((e) => e.vitals),
-											)}
-										/>
-										{v.note && <p className="text-muted-foreground text-xs whitespace-pre-line">{v.note}</p>}
-									</li>
+									<HistoryEntry
+										key={`${source}-${v.id}`}
+										source={source}
+										vitals={v}
+										bmi={bmiFor(
+											v,
+											entries.map((e) => e.vitals),
+										)}
+									/>
 								))}
 							</ol>
 						</div>
@@ -285,10 +293,26 @@ export function LatestVitals({
 type Reading = { value: number; previous: number | null; date: string };
 
 /** One result panel: the measure, its value, a word on it. */
-type Result = { key: string; icon: AppIcon; label: string; title: string; value: string; unit?: string; abnormal: boolean; status: string };
+type Result = {
+	key: string;
+	icon: AppIcon;
+	label: string;
+	title: string;
+	value: string;
+	unit?: string;
+	/** Out of range, and which way. */
+	flag?: Flag;
+	/** How it moved since the measurement before. */
+	trend?: "up" | "down";
+	status: string;
+};
+
+type Flag = VitalFlag;
+
+const flagOf = (rule: VitalField, value: number) => abnormalFlag(rule, value);
 
 /** The panels after the blood pressure, most looked-at first; the abnormal rule each follows. */
-const TILES: { measure: Measure; icon: AppIcon; rule?: Parameters<typeof isAbnormal>[0] }[] = [
+const TILES: { measure: Measure; icon: AppIcon; rule?: VitalField }[] = [
 	{ measure: "heartRate", icon: IconActivity, rule: "heartRate" },
 	{ measure: "spo2", icon: IconWind, rule: "spo2" },
 	{ measure: "temperatureC", icon: IconThermometer, rule: "temperature" },
@@ -301,3 +325,39 @@ const TILES: { measure: Measure; icon: AppIcon; rule?: Parameters<typeof isAbnor
 	{ measure: "abdominalCircumferenceCm", icon: IconRuler },
 	{ measure: "headCircumferenceCm", icon: IconRuler },
 ];
+
+/** One dated measurement in the history: when, by whom, then its values as tiles. */
+function HistoryEntry({ source, vitals: v, bmi }: { source: VitalsEntry["source"]; vitals: VitalSigns; bmi: number | null }) {
+	const t = useTranslations("dossier.latest");
+	const format = useFormat();
+	const flagged = useFlaggedCount(v, bmi);
+	return (
+		<li className={FRAME}>
+			<header className={FRAME_HEADER}>
+				<div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+					<span className="text-sm font-medium tabular-nums">
+						{format.date(v.measuredAt, { day: "numeric", month: "short", year: "numeric" })}
+						<span className="text-muted-foreground font-normal">
+							{" · "}
+							{format.date(v.measuredAt, { hour: "2-digit", minute: "2-digit" })}
+						</span>
+					</span>
+					<span className="bg-card text-muted-foreground rounded-full border px-2 py-px">{t(`source.${source}`)}</span>
+					{v.recordedBy && <span className="text-muted-foreground truncate">{v.recordedBy}</span>}
+				</div>
+				{flagged > 0 && (
+					<span className="flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-px text-[11px] font-medium text-amber-900 dark:bg-amber-900 dark:text-amber-100">
+						<IconWarning className="size-3" />
+						{t("toWatch", { count: flagged })}
+					</span>
+				)}
+			</header>
+			<div className={cn(SHEET, "grid gap-2 p-2")}>
+				<VitalsTiles vitals={v} bmi={bmi} />
+				{v.note && (
+					<p className="text-muted-foreground border-t px-1 pt-2 text-xs whitespace-pre-line">{v.note}</p>
+				)}
+			</div>
+		</li>
+	);
+}

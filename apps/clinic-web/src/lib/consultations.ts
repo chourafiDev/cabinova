@@ -62,6 +62,26 @@ export const bmiCategory = (bmi: number): BmiCategory =>
  * A constant outside the usual adult range: shown in amber so it catches the
  * eye, never blocking (the doctor decides).
  */
+export type VitalFlag = "high" | "low";
+
+/** The lower bound of each rule below: under it is low, any other abnormal value is high. */
+const LOW_BELOW: Partial<Record<VitalField, number>> = {
+	systolic: 90,
+	diastolic: 60,
+	heartRate: 50,
+	temperature: 35.5,
+	spo2: 95,
+	glycemia: 0.7,
+	glycemiaPostprandial: 0.7,
+};
+
+/** Out of range, and which way; undefined within range. */
+export function abnormalFlag(field: VitalField, value: number | null): VitalFlag | undefined {
+	if (value === null || !isAbnormal(field, value)) return undefined;
+	const low = LOW_BELOW[field];
+	return low != null && value < low ? "low" : "high";
+}
+
 export function isAbnormal(field: VitalField, value: number | null) {
 	if (value === null) return false;
 	switch (field) {

@@ -58,7 +58,7 @@ import {
 } from "./consultation-workspace";
 import { FinishButton } from "./finish-button";
 import { type LabRequestHandle, LabRequestTab } from "./lab-request-tab";
-import { RenewButton, ShortcutsHelp } from "./header-actions";
+import { ShortcutsHelp } from "./header-actions";
 import { type LetterHandle, LettersTab } from "./letters-tab";
 import { FinishSummary } from "./finish-summary";
 import { PatientAside } from "./patient-aside";
@@ -441,9 +441,11 @@ export function DossierView({
 
 	return (
 		<div className="flex min-h-svh flex-col xl:h-svh xl:overflow-hidden">
-			<header className="bg-background/95 supports-[backdrop-filter]:bg-background/80 sticky top-0 z-20 shrink-0 border-b backdrop-blur">
+			{/* On the sidebar's plum; inside, the dark palette (light text, translucent
+			    buttons and badges) so everything reads on it, in light mode too. */}
+			<header className="bg-sidebar sticky top-0 z-20 shrink-0 border-b border-sidebar-border">
 				{/* Three groups: who (start), what to do (centre), the visit (end). */}
-				<div className="mx-auto flex max-w-[1700px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
+				<div className="dark text-foreground mx-auto flex max-w-[1700px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
 					<div className="flex min-w-0 flex-1 basis-80 items-center gap-4">
 						{visitId ? (
 							<BackToWaitingRoom appointment={appointment} beforeLeave={flush} />
@@ -479,19 +481,6 @@ export function DossierView({
 
 					<div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
 						{p && !p.archivedAt && <BookAppointment patient={p} settings={booking} />}
-						{/* The last ordonnance into today's, for a renewal visit. */}
-						{ready &&
-							appointment &&
-							appointment.status !== "completed" &&
-							!!pastPrescriptions?.[0]?.items.length && (
-								<RenewButton
-									date={pastPrescriptions[0].date}
-									onRenew={() => {
-										prescriptionEditor.current?.renew();
-										void setTab("ordonnance");
-									}}
-								/>
-							)}
 						<div className="h-5 w-px bg-border" />
 						<ShortcutsHelp tabs={tabs.map((tab) => tab.label)} />
 					</div>

@@ -88,7 +88,9 @@
     "cin": "البطاقة الوطنية",
     "address": "العنوان",
     "emergency": "شخص للاتصال",
-    "birthDate": "تاريخ الازدياد"
+    "birthDate": "تاريخ الازدياد",
+    "copyFileNumber": "نسخ رقم الملف",
+    "copied": "تم النسخ"
   },
   "history": {
     "title": "الاستشارات السابقة",
@@ -197,14 +199,16 @@
     "takenOn": "قيس في {date}",
     "first": "أول قياس",
     "stable": "مستقر",
-    "change": "{value} مقارنة بالسابق",
     "normal": "طبيعية",
     "bp": {
       "Right": "الضغط، الذراع الأيمن",
       "Left": "الضغط، الذراع الأيسر"
     },
     "watch": "للمراقبة",
-    "historyCount": "السجل ({count})"
+    "historyCount": "السجل ({count})",
+    "high": "مرتفعة",
+    "low": "منخفضة",
+    "toWatch": "{count, plural, one {قيمة واحدة للمراقبة} other {# قيم للمراقبة}}"
   },
   "planned": {
     "title": "قريبًا"

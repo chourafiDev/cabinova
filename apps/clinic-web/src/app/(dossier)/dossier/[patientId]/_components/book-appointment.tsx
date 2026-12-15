@@ -63,7 +63,7 @@ export function BookAppointment({ patient, settings }: { patient: PatientFile; s
 					setKey((k) => k + 1);
 					setOpen(true);
 				}}
-				className="bg-highlight"
+				className="bg-highlight text-white"
 			>
 				<IconCalendarAdd /> {t("book")}
 			</Button>

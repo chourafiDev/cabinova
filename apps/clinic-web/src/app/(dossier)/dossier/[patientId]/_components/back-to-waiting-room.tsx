@@ -51,7 +51,7 @@ export function BackToWaitingRoom({
 
 	return (
 		<>
-			<Button variant="default" className="-ms-2" onClick={() => setOpen(true)}>
+			<Button variant="white" className="-ms-2" onClick={() => setOpen(true)}>
 				<IconArrowLeft className="rtl:-scale-x-100" /> {t("back")}
 			</Button>
 			<Dialog open={open} onOpenChange={(o) => !leaving && setOpen(o)}>

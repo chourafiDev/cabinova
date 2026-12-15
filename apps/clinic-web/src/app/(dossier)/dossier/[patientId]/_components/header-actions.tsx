@@ -2,28 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { Kbd, useModifierLabel } from "@/components/keyboard-shortcuts";
-import { IconHistory, IconKeyboard } from "@/components/icons";
+import { IconKeyboard } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { useFormat } from "@/lib/use-format";
-
-/** "Renouveler l'ordonnance": the last ordonnance's lines into today's, then its tab. */
-export function RenewButton({ date, onRenew }: { date: string; onRenew: () => void }) {
-	const t = useTranslations("dossier.headerActions");
-	const format = useFormat();
-	return (
-		<Button
-			type="button"
-			variant="outline"
-			size="sm"
-			onClick={onRenew}
-			title={t("renewTitle", { date: format.date(date) })}
-		>
-			<IconHistory /> <span className="hidden 2xl:inline">{t("renew")}</span>
-			<span className="2xl:hidden">{t("renewShort")}</span>
-		</Button>
-	);
-}
 
 /** "?": the dossier's keyboard shortcuts, so they get used. */
 export function ShortcutsHelp({ tabs }: { tabs: string[] }) {
