@@ -103,8 +103,13 @@ export class ActivityService implements BeforeApplicationShutdown {
     this.pending.add(task);
   }
 
+  /** Resolves once every entry written so far is in (shutdown, tests). */
+  async settled() {
+    while (this.pending.size) await Promise.all(this.pending);
+  }
+
   async beforeApplicationShutdown() {
-    await Promise.all(this.pending);
+    await this.settled();
   }
 
   async describe(db: Pool, entity: ActivityEntity, id: string) {

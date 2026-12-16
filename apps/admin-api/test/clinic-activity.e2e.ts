@@ -33,12 +33,18 @@ describe('clinic: activity log', () => {
   let appointmentId: string;
 
   const cab = (agent: Agent) => onCabinet(clinic, SUB, agent);
-  const journal = async (query = '') =>
-    (await cab(owner).get(`/activity${query}`).expect(200)).body as {
+  // Entries are written after the response: wait for them before reading.
+  const journal = async (query = '') => {
+    const { ActivityService } = (await import(
+      new URL('../../clinic-api/src/activity/activity.service.ts', import.meta.url).href
+    )) as { ActivityService: new (...args: never[]) => { settled(): Promise<void> } };
+    await clinic.get(ActivityService).settled();
+    return (await cab(owner).get(`/activity${query}`).expect(200)).body as {
       data: Entry[];
       total: number;
       people: { id: string }[];
     };
+  };
   const has = (data: Entry[], action: string) =>
     data.filter((e) => e.action === action);
 
