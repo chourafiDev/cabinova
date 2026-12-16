@@ -1420,3 +1420,117 @@ export const expenses = pgTable(
       .where(sql`${t.deletedAt} is null and ${t.recurringId} is not null`),
   ],
 );
+
+/**
+ * Gestion des employés: the HR file of a team member (identity, contract,
+ * pay). The account itself (name, e-mail, role, spaces) stays in users.
+ * Amounts in centimes.
+ */
+export const employeeProfiles = pgTable(
+  'employee_profiles',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** Their job as written on the payslip (Infirmière, Secrétaire médicale…). */
+    jobTitle: text('job_title'),
+    cin: text('cin'),
+    phone: text('phone'),
+    address: text('address'),
+    birthDate: date('birth_date'),
+    hireDate: date('hire_date'),
+    /** The space that pays them. */
+    spaceId: uuid('space_id').references(() => spaces.id, { onDelete: 'set null' }),
+    /** Monthly base salary. */
+    salary: integer('salary'),
+    cnssNumber: text('cnss_number'),
+    /** The employee's CNSS / AMO share, in %, to prefill a first payslip. */
+    cnssRate: numeric('cnss_rate', { precision: 5, scale: 2 }),
+    /** Income tax withheld each month. */
+    incomeTax: integer('income_tax'),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('employee_profiles_cin_idx')
+      .on(sql`upper(${t.cin})`)
+      .where(sql`${t.cin} is not null`),
+    check('employee_profiles_salary_positive', sql`${t.salary} is null or ${t.salary} >= 0`),
+    check('employee_profiles_tax_positive', sql`${t.incomeTax} is null or ${t.incomeTax} >= 0`),
+    check(
+      'employee_profiles_cnss_rate_range',
+      sql`${t.cnssRate} is null or ${t.cnssRate} between 0 and 100`,
+    ),
+  ],
+);
+
+/** Gestion de salaire: one pay run a month, draft → validated → paid. */
+export const payRuns = pgTable(
+  'pay_runs',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    year: smallint('year').notNull(),
+    month: smallint('month').notNull(),
+    /** draft (editable), validated (locked, payslips visible to staff), paid. */
+    status: text('status').notNull().default('draft'),
+    validatedAt: timestamp('validated_at', { withTimezone: true }),
+    validatedBy: uuid('validated_by').references(() => users.id, { onDelete: 'set null' }),
+    paidOn: date('paid_on'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('pay_runs_month_idx').on(t.year, t.month),
+    check('pay_runs_month_range', sql`${t.month} between 1 and 12`),
+    check('pay_runs_status', sql`${t.status} in ('draft', 'validated', 'paid')`),
+  ],
+);
+
+/** An employee's payslip for a pay run. Gross and net are stored as computed. */
+export const payslips = pgTable(
+  'payslips',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    runId: uuid('run_id')
+      .notNull()
+      .references(() => payRuns.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'restrict' }),
+    baseSalary: integer('base_salary').notNull().default(0),
+    cnss: integer('cnss').notNull().default(0),
+    incomeTax: integer('income_tax').notNull().default(0),
+    gross: integer('gross').notNull().default(0),
+    net: integer('net').notNull().default(0),
+    note: text('note'),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('payslips_run_user_idx').on(t.runId, t.userId),
+    index('payslips_user_idx').on(t.userId),
+  ],
+);
+
+/**
+ * The month's items of a payslip: bonuses and overtime add to the gross,
+ * unpaid absences come off it, advances come off the net.
+ */
+export const payslipItems = pgTable(
+  'payslip_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    payslipId: uuid('payslip_id')
+      .notNull()
+      .references(() => payslips.id, { onDelete: 'cascade' }),
+    type: text('type').notNull(),
+    label: text('label').notNull(),
+    /** Hours (overtime) or days (absence). */
+    quantity: numeric('quantity', { precision: 7, scale: 2 }),
+    amount: integer('amount').notNull(),
+    position: smallint('position').notNull().default(0),
+  },
+  (t) => [
+    index('payslip_items_payslip_idx').on(t.payslipId),
+    check('payslip_items_type', sql`${t.type} in ('bonus', 'overtime', 'absence', 'advance')`),
+    check('payslip_items_amount_positive', sql`${t.amount} >= 0`),
+  ],
+);

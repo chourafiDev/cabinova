@@ -47,6 +47,10 @@ export const PERMISSIONS = [
   'billing',
   /** Journal d'activité. */
   'activity',
+  /** Employés: the staff's HR files (identity, contract, salary). */
+  'employees',
+  /** Salaires: the monthly pay runs and every payslip. */
+  'payroll',
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 

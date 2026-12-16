@@ -252,7 +252,7 @@ export function PatientForm({
 			noValidate
 			className="flex min-h-0 flex-1 flex-col"
 		>
-			<div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-5">
+			<div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-3">
 				<section className="grid gap-4">
 					<div className="grid gap-4 sm:grid-cols-2">
 						{input("lastName", t("lastName"), { required: true, autoComplete: "off", autoFocus })}
@@ -435,7 +435,7 @@ export function PatientForm({
 				</div>
 			</div>
 
-			<div className="flex items-center gap-2 border-t px-5 py-3">
+			<div className="flex items-center gap-2 border-t p-3">
 				<p className="text-muted-foreground me-auto hidden text-xs sm:block">
 					<span className="text-primary">*</span> {t("required")} ·{" "}
 					<kbd className="font-mono">{modifier}+↵</kbd> {t("toSave")}

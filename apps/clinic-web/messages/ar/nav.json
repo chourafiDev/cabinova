@@ -5,7 +5,8 @@
     "agenda": "المواعيد",
     "management": "التسيير",
     "expenses": "المصاريف",
-    "administration": "الإدارة"
+    "administration": "الإدارة",
+    "hr": "الموارد البشرية"
   },
   "items": {
     "dashboard": "لوحة التحكم",
@@ -27,7 +28,10 @@
     "seen": "المرضى الذين تمت معاينتهم",
     "dayList": "حالة اليوم",
     "notifications": "الإشعارات",
-    "accounting": "المحاسبة"
+    "accounting": "المحاسبة",
+    "employees": "الموظفون",
+    "payroll": "الأجور",
+    "myPayslips": "كشوف أجري"
   },
   "home": "{cabinet} — لوحة التحكم",
   "titles": {
@@ -51,5 +55,12 @@
     "callNextTitle": "إدخال {patient}",
     "resume": "متابعة استشارة {patient}",
     "minutes": "{count, plural, =0 {الآن} other {# د}}"
+  },
+  "badges": {
+    "board": "{count, plural, other {# موعد اليوم}}",
+    "waiting": "{count, plural, other {# مريض في قاعة الانتظار}}",
+    "seen": "{count, plural, other {# مريض تم فحصه اليوم}}",
+    "dayList": "{count, plural, other {# موعد في حالة اليوم}}",
+    "calendar": "{count, plural, other {# موعد متبقٍّ اليوم}}"
   }
 }

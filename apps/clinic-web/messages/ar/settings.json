@@ -213,7 +213,12 @@
       "lab_request_update": "عدّل طلب تحاليل بيولوجية لـ",
       "letter_create": "حرّر رسالة أو تقريرًا لـ",
       "letter_update": "عدّل رسالة أو تقريرًا لـ",
-      "appointment_delete": "حذف نهائياً موعد"
+      "appointment_delete": "حذف نهائياً موعد",
+      "employee_create": "أضاف الموظف",
+      "employee_update": "عدّل ملف الموارد البشرية لـ",
+      "payroll_create": "أنشأ أجور الشهر",
+      "payroll_status": "غيّر حالة الأجور",
+      "payroll_delete": "حذف أجورًا"
     }
   },
   "cabinet": {

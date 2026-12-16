@@ -26,6 +26,6 @@ describe('permissions', () => {
     expect(all.medical).toBe(false);
     expect(all.collect).toBe(true);
     expect(effectivePermissions({ role: 'secretary', permissions: { collect: false } }).collect).toBe(false);
-    expect(Object.keys(all)).toHaveLength(15);
+    expect(Object.keys(all)).toHaveLength(17);
   });
 });

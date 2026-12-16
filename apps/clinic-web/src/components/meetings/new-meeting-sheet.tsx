@@ -193,7 +193,7 @@ function MeetingForm({ onDone }: { onDone: () => void }) {
 	};
 
 	const header = (
-		<SheetHeader className="border-b p-5 pe-12">
+		<SheetHeader className="border-b p-3 pe-12">
 			<SheetTitle className="flex items-center gap-2">
 				<span className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
 					<IconVideo className="size-4" />
@@ -208,7 +208,7 @@ function MeetingForm({ onDone }: { onDone: () => void }) {
 		return (
 			<div aria-busy="true" className="flex min-h-0 flex-1 flex-col">
 				{header}
-				<div className="grid gap-3 p-5">
+				<div className="grid gap-3 p-3">
 					<Skeleton className="h-10" />
 					<Skeleton className="h-40" />
 				</div>
@@ -242,7 +242,7 @@ function MeetingForm({ onDone }: { onDone: () => void }) {
 	return (
 		<form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
 			{header}
-			<div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-5">
+			<div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-3">
 				<FieldSet data-invalid={!!errors.people}>
 					<div className="flex flex-wrap items-baseline justify-between gap-2">
 						<FieldLegend variant="label">{t("who")}</FieldLegend>
@@ -461,7 +461,7 @@ function MeetingForm({ onDone }: { onDone: () => void }) {
 					</FieldSet>
 				</div>
 			</div>
-			<SheetFooter className="mt-0 items-center rounded-b-none px-5 sm:justify-between">
+			<SheetFooter className="mt-0 items-center rounded-b-none px-3 sm:justify-between">
 				{/* Beside the buttons, so it's seen whatever the scroll. */}
 				{errors.form ? (
 					<p role="alert" className="text-destructive text-sm sm:max-w-[55%]">

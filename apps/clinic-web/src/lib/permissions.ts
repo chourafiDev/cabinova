@@ -18,6 +18,8 @@ export const PERMISSIONS = [
 	"team",
 	"billing",
 	"activity",
+	"employees",
+	"payroll",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
@@ -33,6 +35,7 @@ export const PERMISSION_GROUPS: { key: string; items: Permission[] }[] = [
 	{ key: "reception", items: ["agenda", "patients", "collect", "cashClose"] },
 	{ key: "care", items: ["medical", "reports"] },
 	{ key: "money", items: ["pricing", "cashReports", "refunds", "tarifs", "expenses"] },
+	{ key: "hr", items: ["employees", "payroll"] },
 	{ key: "admin", items: ["settings", "team", "billing", "activity"] },
 ];
 

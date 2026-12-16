@@ -5,6 +5,9 @@ import {
 } from '@nestjs/common';
 import { ExpensesController } from './expenses/expenses.controller.js';
 import { ExpensesService } from './expenses/expenses.service.js';
+import { EmployeesController, PayrollController } from './hr/hr.controller.js';
+import { EmployeesService } from './hr/employees.service.js';
+import { PayrollService } from './hr/payroll.service.js';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
 import { ActivityController } from './activity/activity.controller.js';
@@ -133,6 +136,8 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     ActsController,
     PaymentsController,
     ExpensesController,
+    EmployeesController,
+    PayrollController,
     MeetingsController,
     IntegrationsController,
   ],
@@ -150,6 +155,8 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     SpacesService,
     SpaceGuard,
     ExpensesService,
+    EmployeesService,
+    PayrollService,
     AppointmentsService,
     ClosuresService,
     ConsultationsService,

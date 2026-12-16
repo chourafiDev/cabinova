@@ -98,7 +98,7 @@ export function PrintDialogProvider({ children }: { children: React.ReactNode })
 			{children}
 			<Dialog open={src !== null} onOpenChange={(next) => !next && !saving && setSrc(null)}>
 				<DialogContent className="flex h-[min(94vh,1100px)] max-w-[calc(100%-1.5rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-4xl">
-					<DialogHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b px-5 py-3 pe-12 text-start">
+					<DialogHeader className="flex-row flex-wrap items-center justify-between gap-3 border-b p-3 pe-12 text-start">
 						<div className="grid min-w-0">
 							<DialogTitle className="truncate">{info.title || t("title")}</DialogTitle>
 							<DialogDescription className="text-xs">{t("description")}</DialogDescription>
@@ -147,7 +147,7 @@ export function PrintDialogProvider({ children }: { children: React.ReactNode })
 						)}
 					</div>
 					{/* No padding on this dialog: the footer's usual pull to the edges is cancelled. */}
-					<DialogFooter className="mx-0 mb-0 border-t px-5 py-3">
+					<DialogFooter className="mx-0 mb-0 border-t p-3">
 						<Button type="button" variant="ghost" onClick={() => setSrc(null)} disabled={saving}>
 							{t("cancel")}
 						</Button>

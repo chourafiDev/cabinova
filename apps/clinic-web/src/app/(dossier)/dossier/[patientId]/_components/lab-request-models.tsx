@@ -36,11 +36,11 @@ export function LabModelsSheet({ open, onOpenChange }: { open: boolean; onOpenCh
 			}}
 		>
 			<SheetContent className={`w-full gap-0 overflow-y-auto data-[side=right]:sm:max-w-2xl ${SHEET_AT_END}`}>
-				<SheetHeader className="border-b p-5">
+				<SheetHeader className="border-b p-3">
 					<SheetTitle>{t("title")}</SheetTitle>
 					<SheetDescription>{t("description")}</SheetDescription>
 				</SheetHeader>
-				<div className="grid gap-4 p-5">
+				<div className="grid gap-4 p-3">
 					{editing ? (
 						<ModelForm
 							key={editing === "new" ? "new" : editing.id}

@@ -213,7 +213,12 @@
       "lab_request_update": "a modifié un bilan biologique de",
       "letter_create": "a rédigé une lettre ou un compte rendu pour",
       "letter_update": "a modifié une lettre ou un compte rendu de",
-      "appointment_delete": "a supprimé définitivement le rendez-vous de"
+      "appointment_delete": "a supprimé définitivement le rendez-vous de",
+      "employee_create": "a ajouté l’employé",
+      "employee_update": "a modifié le dossier RH de",
+      "payroll_create": "a créé la paie du mois",
+      "payroll_status": "a changé le statut de la paie",
+      "payroll_delete": "a supprimé une paie"
     }
   },
   "cabinet": {

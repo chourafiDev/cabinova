@@ -8,7 +8,7 @@ import { DEFAULT_LOCALE, isLocale, LOCALE_COOKIE } from "./config";
  * of the sign-in pages, else French.
  */
 /** One file per area in messages/<locale>/. */
-const NAMESPACES = ["common", "nav", "auth", "billing", "tour", "dashboard", "agenda", "patients", "payments", "accounting", "expenses", "reports", "team", "settings", "meetings", "dossier", "absences", "chat"];
+const NAMESPACES = ["common", "nav", "auth", "billing", "tour", "dashboard", "agenda", "patients", "payments", "accounting", "expenses", "reports", "team", "settings", "meetings", "dossier", "absences", "chat", "hr"];
 
 export default getRequestConfig(async () => {
 	const state = await getClinicState().catch(() => null);

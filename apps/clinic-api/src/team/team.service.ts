@@ -401,7 +401,7 @@ export class TeamService {
       if ((err as { code?: string }).code === '23503') {
         throw new ConflictException({
           code: 'HAS_HISTORY',
-          message: 'Des rendez-vous sont à son nom : désactivez-le plutôt.',
+          message: 'Des rendez-vous ou des bulletins de paie sont à son nom : désactivez-le plutôt.',
         });
       }
       throw err;

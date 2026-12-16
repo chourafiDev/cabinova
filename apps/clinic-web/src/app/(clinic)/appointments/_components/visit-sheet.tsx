@@ -80,7 +80,7 @@ function Visit({ appointmentId }: { appointmentId: string }) {
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col">
-			<SheetHeader className="border-b p-5">
+			<SheetHeader className="border-b p-3">
 				{visit && name ? (
 					<div className="flex items-center gap-3">
 						<span className="bg-brand flex size-11 shrink-0 items-center justify-center rounded-full text-base font-semibold text-white">
@@ -102,7 +102,7 @@ function Visit({ appointmentId }: { appointmentId: string }) {
 			</SheetHeader>
 
 			<Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="flex min-h-0 flex-1 flex-col gap-0">
-				<div className="border-b px-5 py-3">
+				<div className="border-b p-3">
 					<TabsList className="w-full">
 						<TabsTrigger value="payment">
 							<IconReceipt /> {t("tabs.payment")}
@@ -117,7 +117,7 @@ function Visit({ appointmentId }: { appointmentId: string }) {
 						</TabsTrigger>
 					</TabsList>
 				</div>
-				<div className="min-h-0 flex-1 overflow-y-auto p-5">
+				<div className="min-h-0 flex-1 overflow-y-auto p-3">
 					{/* Fills the sheet's height: Payé sits at its foot even when there's little above. */}
 					<TabsContent value="payment" className="flex min-h-full flex-col">
 						{account.data ? <PaymentTab account={account.data} /> : <Skeleton className="h-60" />}
@@ -366,7 +366,7 @@ function PaymentTab({ account }: { account: Account }) {
 					</div>
 				</section>
 				{/* Always in reach at the foot of the sheet, however long the visit's details (the scroll area's padding is 5). */}
-				<div className="bg-popover sticky -bottom-5 z-10 -mx-5 -mb-5 mt-auto rounded-b-2xl border-t px-5 py-4">
+				<div className="bg-popover sticky -bottom-3 z-10 -mx-3 -mb-3 mt-auto rounded-b-2xl border-t p-3">
 					<Button onClick={markPaid} disabled={paying || !amountOk} className="w-full">
 						{paying ? <IconSpinner className="animate-spin" /> : <IconCheckCircle />}{" "}
 						{partial ? t("markPartial", { amount: mad(amount) }) : t("markPaid", { amount: mad(due) })}

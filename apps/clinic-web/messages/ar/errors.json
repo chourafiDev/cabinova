@@ -132,5 +132,16 @@
   "CONVERSATION_NOT_FOUND": "المحادثة غير موجودة.",
   "CHAT_USER_NOT_FOUND": "هذا الزميل ليس (أو لم يعد) ضمن الفريق.",
   "GROUP_NAME_REQUIRED": "أعطِ اسمًا للمجموعة.",
-  "VISIT_SETTLED": "هذه الزيارة مسددة: ألغِ الدفعة أولًا لتعديلها."
+  "VISIT_SETTLED": "هذه الزيارة مسددة: ألغِ الدفعة أولًا لتعديلها.",
+  "EMPLOYEE_CIN_TAKEN": "لموظف آخر رقم البطاقة هذا.",
+  "EMPLOYEE_NOT_FOUND": "الموظف غير موجود.",
+  "EMPLOYEE_DATES": "يجب أن يأتي تاريخ التوظيف بعد تاريخ الازدياد.",
+  "PAYROLL_NOT_FOUND": "شهر الأجور غير موجود.",
+  "PAYROLL_LOCKED": "هذا الشهر مصادق عليه: أعد فتحه لتعديل الأجور.",
+  "PAYROLL_EXISTS": "أجور {month} موجودة من قبل.",
+  "PAYROLL_EMPTY": "لا يحتوي هذا الشهر على أي كشف.",
+  "PAYROLL_NEGATIVE_NET": "أحد الأجور الصافية سالب: صححه قبل المصادقة.",
+  "PAYROLL_NOT_VALIDATED": "صادق على الشهر قبل تسجيله مؤدّى.",
+  "PAYSLIP_NOT_FOUND": "كشف الأجر غير موجود.",
+  "PAYSLIP_NOT_VALIDATED": "لم تتم المصادقة على هذا الكشف بعد."
 }

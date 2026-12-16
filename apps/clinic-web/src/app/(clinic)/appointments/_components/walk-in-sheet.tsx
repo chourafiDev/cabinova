@@ -50,7 +50,7 @@ export function WalkInSheet({
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
 			<SheetContent className={`w-full gap-0 data-[side=right]:sm:max-w-2xl ${SHEET_AT_END}`}>
-				<SheetHeader className="border-b p-5">
+				<SheetHeader className="border-b p-3">
 					<SheetTitle className="text-xl">{t("title")}</SheetTitle>
 					<SheetDescription>{t("description")}</SheetDescription>
 				</SheetHeader>
@@ -140,7 +140,7 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 			onValueChange={(v) => setTab(v as "existing" | "new")}
 			className="flex min-h-0 flex-1 flex-col gap-0"
 		>
-			<div className="border-b px-5 py-3">
+			<div className="border-b p-3">
 				<TabsList className="w-full">
 					<TabsTrigger value="existing">{t("existing")}</TabsTrigger>
 					<TabsTrigger value="new">{t("new")}</TabsTrigger>
@@ -168,7 +168,7 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 
 			<TabsContent value="existing" className="flex min-h-0 flex-col">
 				<form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
-					<FieldGroup className="min-h-0 flex-1 content-start overflow-y-auto p-5">
+					<FieldGroup className="min-h-0 flex-1 content-start overflow-y-auto p-3">
 						<Field data-invalid={!!errors.patient}>
 							<FieldLabel htmlFor="walk-in-patient">{form("patient")}</FieldLabel>
 							<PatientPicker id="walk-in-patient" value={patient} onChange={pick} invalid={!!errors.patient} />
@@ -290,7 +290,7 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 						</Field>
 					</FieldGroup>
 
-					<div className="flex items-center gap-2 border-t px-5 py-3">
+					<div className="flex items-center gap-2 border-t p-3">
 						<p className="text-muted-foreground me-auto hidden text-xs sm:block">{t("fromNow")}</p>
 						<Button type="button" variant="ghost" onClick={onDone}>
 							{form("cancel")}

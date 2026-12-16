@@ -21,8 +21,8 @@ import {
 import { directionOf } from "@/i18n/config";
 import { can } from "@/lib/permissions";
 import type { ClinicSession } from "@/lib/session";
+import { AgendaBadge, hasAgendaBadge } from "./agenda-badge";
 import { ChatBadge } from "./chat-badge";
-import { HelpLink } from "./help-link";
 import { findNavItem, navGroups, visibleNavItems } from "./nav";
 import { SpaceSwitcher } from "./space-switcher";
 
@@ -85,24 +85,7 @@ export function AppSidebar({
 				)}
 			</SidebarHeader>
 
-			<SidebarContent data-tour="nav" className="-mt-1.5">
-				{can(user, "agenda") && (
-					<SidebarGroup className="pb-0">
-						<SidebarMenu>
-							<SidebarMenuItem>
-								<SidebarMenuButton
-									tooltip={tc("quickBooking.button")}
-									onClick={() => openQuickBooking()}
-									className="bg-warning hover:bg-warning/90 active:bg-warning/90 justify-center font-medium text-sidebar hover:text-sidebar active:text-sidebar"
-								>
-									<IconCalendarAdd />
-									{/* Folded: the icon alone, centered. */}
-									<span className="group-data-[collapsible=icon]:hidden">{tc("quickBooking.button")}</span>
-								</SidebarMenuButton>
-							</SidebarMenuItem>
-						</SidebarMenu>
-					</SidebarGroup>
-				)}
+			<SidebarContent data-tour="nav">
 				{navGroups
 					.map((group) => ({
 						...group,
@@ -128,6 +111,7 @@ export function AppSidebar({
 											</Link>
 										</SidebarMenuButton>
 										{item.key === "messages" && <ChatBadge />}
+										{group.key === "agenda" && hasAgendaBadge(item.key) && <AgendaBadge item={item.key} />}
 									</SidebarMenuItem>
 								))}
 							</SidebarMenu>
@@ -136,7 +120,22 @@ export function AppSidebar({
 			</SidebarContent>
 
 			<SidebarFooter>
-				<HelpLink />
+				{/* New appointment, from any page: always at the bottom, in view. */}
+				{can(user, "agenda") && (
+					<SidebarMenu>
+						<SidebarMenuItem>
+							<SidebarMenuButton
+								tooltip={tc("quickBooking.button")}
+								onClick={() => openQuickBooking()}
+								className="bg-warning hover:bg-warning/90 active:bg-warning/90 justify-center font-medium text-sidebar hover:text-sidebar active:text-sidebar"
+							>
+								<IconCalendarAdd />
+								{/* Folded: the icon alone, centered. */}
+								<span className="group-data-[collapsible=icon]:hidden">{tc("quickBooking.button")}</span>
+							</SidebarMenuButton>
+						</SidebarMenuItem>
+					</SidebarMenu>
+				)}
 			</SidebarFooter>
 		</Sidebar>
 	);

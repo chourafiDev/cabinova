@@ -50,7 +50,7 @@ export function ClosureSheet({
 	return (
 		<Sheet open={open} onOpenChange={onOpenChange}>
 			<SheetContent className={`w-full gap-0 data-[side=right]:sm:max-w-2xl ${SHEET_AT_END}`}>
-				<SheetHeader className="border-b p-5">
+				<SheetHeader className="border-b p-3">
 					<SheetTitle className="text-xl">{t("form.title")}</SheetTitle>
 					<SheetDescription>{t("form.description")}</SheetDescription>
 				</SheetHeader>
@@ -124,7 +124,7 @@ function ClosureForm({
 
 	return (
 		<form onSubmit={submit} noValidate className="flex min-h-0 flex-1 flex-col">
-			<FieldGroup className="min-h-0 flex-1 content-start overflow-y-auto p-5">
+			<FieldGroup className="min-h-0 flex-1 content-start overflow-y-auto p-3">
 				<Field>
 					<FieldLabel htmlFor="closure-who">{t("form.who")}</FieldLabel>
 					<Select value={who} onValueChange={setWho}>
@@ -247,7 +247,7 @@ function ClosureForm({
 				)}
 			</FieldGroup>
 
-			<SheetFooter className="mx-0 mb-0 flex-row justify-end gap-2 border-t px-5 py-3">
+			<SheetFooter className="mx-0 mb-0 flex-row justify-end gap-2 border-t p-3">
 				<Button type="button" variant="ghost" onClick={onDone}>
 					{t("cancel")}
 				</Button>

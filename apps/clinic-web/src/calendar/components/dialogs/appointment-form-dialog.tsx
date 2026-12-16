@@ -287,11 +287,11 @@ export function AppointmentFormDialog({
 		return (
 			<Dialog open={open} onOpenChange={setOpen}>
 				<DialogContent className="flex max-h-[92svh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
-					<DialogHeader className="border-b p-5">
+					<DialogHeader className="border-b p-3">
 						<DialogTitle>{t("newTitle")}</DialogTitle>
 						<DialogDescription>{t("newPatientHint")}</DialogDescription>
 					</DialogHeader>
-					<div className="border-b px-5 py-3">{patientTabs}</div>
+					<div className="border-b p-3">{patientTabs}</div>
 					<PatientForm
 						defaultValues={EMPTY_PATIENT}
 						submitLabel={walkIn("createAndContinue")}

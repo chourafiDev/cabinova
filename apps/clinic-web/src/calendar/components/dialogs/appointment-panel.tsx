@@ -244,7 +244,7 @@ function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }
         </div>
       </header>
 
-      <div className="grid flex-1 content-start gap-5 overflow-y-auto p-4 text-sm">
+      <div className="grid flex-1 content-start gap-5 overflow-y-auto p-3 text-sm">
         <section className="grid gap-3" aria-label={panel("appointment")}>
           <Row icon={IconCalendar}>
             <span className="inline-block first-letter:uppercase">{fmt(start, "EEEE d MMMM yyyy")}</span>

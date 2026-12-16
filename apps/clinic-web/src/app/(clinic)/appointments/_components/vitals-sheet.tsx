@@ -14,7 +14,7 @@ export function VitalsSheet({ appointment, onOpenChange }: { appointment: Appoin
 			<SheetContent className={`w-full gap-0 data-[side=right]:sm:max-w-2xl ${SHEET_AT_END}`}>
 				{appointment && (
 					<>
-						<SheetHeader className="border-b p-5">
+						<SheetHeader className="border-b p-3">
 							<SheetTitle className="text-xl">
 								{t("take")} · {fullName(appointment.patient)}
 							</SheetTitle>
@@ -22,7 +22,7 @@ export function VitalsSheet({ appointment, onOpenChange }: { appointment: Appoin
 								{formatFileNumber(appointment.patient.fileNumber)} · {t("sheetDescription")}
 							</SheetDescription>
 						</SheetHeader>
-						<div className="min-h-0 flex-1 overflow-y-auto p-5">
+						<div className="min-h-0 flex-1 overflow-y-auto p-3">
 							<VitalsForm key={appointment.id} patientId={appointment.patient.id} onSaved={() => onOpenChange(false)} />
 						</div>
 					</>

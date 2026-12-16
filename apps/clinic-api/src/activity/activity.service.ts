@@ -65,7 +65,7 @@ const CATEGORIES: Record<string, string[]> = {
   patients: ['patient.', 'consultation.', 'prescription.', 'certificate.', 'lab_request.', 'letter.', 'document.'],
   appointments: ['appointment.', 'closure.'],
   payments: ['payment.', 'cashier.', 'act.'],
-  team: ['team.', 'meeting.'],
+  team: ['team.', 'meeting.', 'employee.', 'payroll.'],
   security: ['auth.'],
   settings: ['space.', 'settings.', 'integrations.'],
 };

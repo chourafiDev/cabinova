@@ -184,6 +184,14 @@
       "activity": {
         "label": "Journal d’activité",
         "hint": "Qui a consulté ou modifié quoi dans le cabinet."
+      },
+      "employees": {
+        "label": "Employés",
+        "hint": "Voir et modifier les dossiers des employés : identité, contrat et salaire."
+      },
+      "payroll": {
+        "label": "Salaires",
+        "hint": "Préparer, valider et payer la paie de chaque mois, imprimer les bulletins."
       }
     },
     "dialogTitle": "Permissions de {name}",
@@ -204,7 +212,8 @@
       "reception": "Accueil",
       "care": "Soins",
       "money": "Encaissements et tarifs",
-      "admin": "Administration du cabinet"
+      "admin": "Administration du cabinet",
+      "hr": "Ressources humaines"
     },
     "cancel": "Annuler"
   },

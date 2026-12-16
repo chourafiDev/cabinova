@@ -55,7 +55,7 @@ function CloseDetail({ close: c }: { close: CashClose }) {
 
 	return (
 		<div className="flex min-h-0 flex-1 flex-col">
-			<SheetHeader className="border-b p-5">
+			<SheetHeader className="border-b p-3">
 				<SheetTitle className="flex items-center gap-2 first-letter:uppercase">
 					<IconLock className="text-muted-foreground size-4" />
 					{format.date(`${c.day}T12:00:00`, { weekday: "long" })}
@@ -65,7 +65,7 @@ function CloseDetail({ close: c }: { close: CashClose }) {
 				</SheetDescription>
 			</SheetHeader>
 
-			<div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-5">
+			<div className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto p-3">
 				{/* The count: what the cash should hold, what was found. */}
 				<section className="bg-card overflow-hidden rounded-2xl border">
 					<div className="flex items-center gap-3 px-5 py-4">

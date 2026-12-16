@@ -71,7 +71,7 @@ export function PatientSheet({
 			<SheetContent className={`w-full gap-0 data-[side=right]:sm:max-w-4xl ${SHEET_AT_END}`}>
 				{creating ? (
 					<>
-						<SheetHeader className="border-b p-5">
+						<SheetHeader className="border-b p-3">
 							<SheetTitle className="text-xl">{t("new")}</SheetTitle>
 							<SheetDescription>{t("sheet.newDescription")}</SheetDescription>
 						</SheetHeader>
@@ -89,7 +89,7 @@ export function PatientSheet({
 					</>
 				) : patient.isError ? (
 					<>
-						<SheetHeader className="border-b p-5">
+						<SheetHeader className="border-b p-3">
 							<SheetTitle>{t("sheet.notFound")}</SheetTitle>
 							<SheetDescription>
 								{patient.error instanceof ApiError && patient.error.status === 404
@@ -104,7 +104,7 @@ export function PatientSheet({
 							<SheetTitle>{t("sheet.loading")}</SheetTitle>
 							<SheetDescription>{t("sheet.patient")}</SheetDescription>
 						</SheetHeader>
-						<div className="grid gap-4 p-5">
+						<div className="grid gap-4 p-3">
 							<div className="flex items-center gap-3.5">
 								<Skeleton className="size-12 rounded-2xl" />
 								<div className="grid gap-2">
@@ -119,7 +119,7 @@ export function PatientSheet({
 					</>
 				) : editing ? (
 					<>
-						<SheetHeader className="border-b p-5">
+						<SheetHeader className="border-b p-3">
 							<SheetTitle className="text-xl">{t("sheet.editTitle")}</SheetTitle>
 							<SheetDescription>
 								{fullName(p)} · {formatFileNumber(p.fileNumber)}

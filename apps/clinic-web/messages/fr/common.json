@@ -16,9 +16,6 @@
   "footer": "Cabinova · Vos données médicales sont hébergées dans la base dédiée de votre cabinet.",
   "poweredBy": "Propulsé par Cabinova",
   "appDescription": "Votre cabinet médical en ligne.",
-  "help": {
-    "action": "Contacter le support"
-  },
   "roles": {
     "owner": "Médecin responsable",
     "doctor": "Médecin",

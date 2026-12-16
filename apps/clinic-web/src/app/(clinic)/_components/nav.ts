@@ -7,9 +7,12 @@ import {
 	IconChat,
 	IconClock,
 	IconDashboard,
+	IconContact,
 	IconIdCard,
+	IconMoney,
 	IconKanban,
 	IconReceipt,
+	IconReceiptText,
 	IconSettings,
 	IconTable,
 	IconTag,
@@ -104,6 +107,15 @@ export const navGroups: { key: string; items: NavItem[] }[] = [
 			{ key: "expenses", href: "/expenses", icon: IconReceipt, permission: "expenses" },
 			{ key: "recurringExpenses", href: "/expenses/recurring", icon: IconCalendarClock, permission: "expenses" },
 			{ key: "expenseTypes", href: "/expenses/types", icon: IconTag, permission: "expenses" },
+		],
+	},
+	// Ressources humaines: the staff's HR files, the monthly payroll, one's own payslips.
+	{
+		key: "hr",
+		items: [
+			{ key: "employees", href: "/employees", icon: IconContact, permission: "employees" },
+			{ key: "payroll", href: "/payroll", icon: IconMoney, permission: "payroll" },
+			{ key: "myPayslips", href: "/my-payslips", icon: IconReceiptText },
 		],
 	},
 	{
