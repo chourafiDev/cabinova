@@ -5,7 +5,6 @@ import { usePatientHref } from "@/lib/use-patient-href";
 import { format } from "date-fns";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { parseAsString, useQueryStates } from "nuqs";
 import { useState } from "react";
 import { Abbreviation } from "@/components/act-picker";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
@@ -58,9 +57,6 @@ export function DayList({ practitioners }: { practitioners: Practitioner[] }) {
 	const isToday = day === today;
 	const { data, isPending, isError } = useToday(isToday ? undefined : day);
 	const acts = useQuery({ queryKey: ["acts"], queryFn: () => api<Act[]>("/acts") });
-	// Modifier: the agenda's form, on that day (Agenda opens it from ?modifier=).
-	const [, setAgenda] = useQueryStates({ tab: parseAsString, date: parseAsString, modifier: parseAsString }, { history: "replace" });
-	const edit = (a: Appointment) => setAgenda({ tab: "agenda", date: format(new Date(a.startsAt), "yyyy-MM-dd"), modifier: a.id });
 
 	const rows = (data ?? [])
 		.filter((a) => status === ALL || a.status === status)
@@ -195,7 +191,7 @@ export function DayList({ practitioners }: { practitioners: Practitioner[] }) {
 										<AppointmentStatusBadge status={a.status} />
 									</TableCell>
 									<TableCell className="text-end">
-										<DayRowActions appointment={a} onEdit={edit} />
+										<DayRowActions appointment={a} />
 									</TableCell>
 								</TableRow>
 							))}

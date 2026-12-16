@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_CONTROL } from "./header-style";
 import { openQuickBooking } from "@/components/quick-booking";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { usePatientHref } from "@/lib/use-patient-href";
@@ -162,7 +163,7 @@ export function CommandPalette({
 			{variant === "icon" ? (
 				<Button
 					onClick={() => setOpen(true)}
-					className={cn(DOCK_SOLID, "bg-gray hover:bg-gray/90 px-4 [&_svg:not([class*='size-'])]:size-5")}
+					className="bg-white hover:bg-white/90 px-4 [&_svg:not([class*='size-'])]:size-5"
 					aria-label={t("open")}
 					title={`${t("trigger")} (${modifier} K)`}
 				>
@@ -173,12 +174,12 @@ export function CommandPalette({
 				<button
 					type="button"
 					onClick={() => setOpen(true)}
-					className="text-muted-foreground hover:text-foreground bg-muted/60 hover:bg-muted flex h-8 shrink-0 items-center gap-2 rounded-lg border px-2.5 text-sm transition-colors sm:w-48 xl:w-48"
+					className={`flex h-9 shrink-0 items-center gap-2 px-3.5 text-sm sm:w-56 ${HEADER_CONTROL}`}
 					aria-label={t("open")}
 				>
-					<IconSearch className="size-4 shrink-0" />
-					<span className="hidden flex-1 truncate text-start sm:inline">{t("trigger")}</span>
-					<kbd className="bg-background text-muted-foreground ring-border pointer-events-none hidden h-5 items-center gap-0.5 rounded-md px-1.5 font-sans text-[10px] font-medium shadow-xs ring-1 sm:inline-flex">
+					<IconSearch className="text-brand size-4 shrink-0" />
+					<span className="text-muted-foreground hidden flex-1 truncate text-start sm:inline">{t("trigger")}</span>
+					<kbd className="bg-muted text-muted-foreground pointer-events-none hidden h-5 items-center gap-0.5 rounded-full px-2 font-sans text-[10px] font-medium sm:inline-flex">
 						{modifier} K
 					</kbd>
 				</button>

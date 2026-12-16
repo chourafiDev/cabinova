@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_CONTROL } from "@/app/(clinic)/_components/header-style";
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { IconMonitor, IconMoon, IconSun } from "@/components/icons";
@@ -27,7 +28,7 @@ export function ThemeToggle() {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button variant="outline" size="icon" className="!shadow-none" aria-label={t("label")}>
+				<Button variant="outline" size="icon" className={`size-9 ${HEADER_CONTROL}`} aria-label={t("label")}>
 					{/* Both icons rendered, CSS picks one: no flash before the theme is known. */}
 					<IconSun className="dark:hidden" />
 					<IconMoon className="hidden dark:block" />

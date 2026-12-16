@@ -281,7 +281,7 @@ export function PayRunView({ run }: { run: PayRun }) {
 					</div>
 				</section>
 
-				<aside className="grid gap-4 lg:sticky lg:top-20">
+				<aside className="grid gap-4 lg:sticky lg:top-4">
 					<Panel title={t("run.summary")} description={t("kpi.employees", { count: totals.employees })} padded={false}>
 						<dl className="divide-y text-sm">
 							<Row label={t("run.totalGross")} value={fmt.mad(totals.gross)} />

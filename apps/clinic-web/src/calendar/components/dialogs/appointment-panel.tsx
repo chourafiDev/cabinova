@@ -126,7 +126,7 @@ export function AppointmentPanel() {
   return wide ? (
     <aside
       aria-label={t("appointment")}
-      className="bg-card sticky top-16 flex max-h-[calc(100svh-5.5rem)] w-[360px] shrink-0 flex-col overflow-hidden rounded-xl border"
+      className="bg-card sticky top-4 flex max-h-[calc(100svh-6rem)] w-[360px] shrink-0 flex-col overflow-hidden rounded-xl border"
     >
       <PanelContent key={event.id} event={event} onClose={closeDetails} />
     </aside>

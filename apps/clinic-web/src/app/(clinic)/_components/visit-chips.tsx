@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_CHIP, HEADER_CONTROL } from "./header-style";
 import { differenceInMinutes } from "date-fns";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -12,7 +13,7 @@ import { useWaitingActions } from "@/lib/use-waiting-actions";
 import { useWaiting } from "../appointments/_components/use-today";
 import { can } from "@/lib/permissions";
 
-const PILL = "h-8 rounded-full border !shadow-none";
+const WAITING = "bg-warning hover:bg-warning/90 text-[var(--ink)] hover:text-[var(--ink)]";
 
 /**
  * Header chips, only while there is something to show: who waits (a click
@@ -43,7 +44,7 @@ export function VisitChips() {
 					asChild
 					variant="outline"
 					size="sm"
-					className={`${PILL} max-w-56 hover:bg-orange-100 border border-orange-300 bg-orange-50 text-orange-500`}
+					className={`${HEADER_CONTROL} h-9 max-w-56 px-4`}
 				>
 					<Link href={dossierHref(current.patient.id, current.id)} aria-label={t("resume", { patient: fullName(current.patient) })}>
 						<span className="relative flex size-2 shrink-0">
@@ -63,7 +64,7 @@ export function VisitChips() {
 						asChild
 						variant="outline"
 						size="sm"
-						className={`${PILL} hover:bg-orange-100 border border-orange-300 bg-orange-50 text-orange-500 ${next ? "rounded-e-none border-e-0" : ""}`}
+						className={`${HEADER_CHIP} ${WAITING} ${next ? "rounded-e-none pe-3" : ""}`}
 					>
 						<Link href="/appointments?tab=waiting" aria-label={t("waitingLabel", { count: waiting.length })}>
 							<IconClock />
@@ -79,7 +80,7 @@ export function VisitChips() {
 							disabled={actions.busy === next.id}
 							onClick={() => actions.openFile(next)}
 							title={t("callNextTitle", { patient: fullName(next.patient) })}
-							className={`${PILL} hover:bg-orange-100 rounded-s-none border border-orange-300 bg-orange-50 text-orange-500`}
+							className={`${HEADER_CHIP} ${WAITING} rounded-s-none border-s border-s-black/10 ps-3`}
 						>
 							<span className="hidden sm:inline">{t("callNext")}</span>
 							<IconArrowRight className="rtl:rotate-180" />

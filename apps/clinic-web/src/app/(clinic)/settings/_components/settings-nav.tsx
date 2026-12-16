@@ -12,7 +12,7 @@ export function SettingsNav({ sections }: { sections: SettingsSection[] }) {
 	return (
 		<nav
 			aria-label={t("sectionsLabel")}
-			className="-mx-1 flex gap-1 overflow-x-auto px-1 md:sticky md:top-20 md:mx-0 md:grid md:overflow-visible md:px-0"
+			className="-mx-1 flex gap-1 overflow-x-auto px-1 md:sticky md:top-4 md:mx-0 md:grid md:overflow-visible md:px-0"
 		>
 			{sections.map((s) => {
 				const active = pathname === s.href;

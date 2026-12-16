@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_CONTROL } from "./header-style";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -81,12 +82,12 @@ export function NotificationBell() {
 				<Button
 					variant="outline"
 					size="icon"
-					className="relative !shadow-none"
+					className={`relative size-9 ${HEADER_CONTROL}`}
 					aria-label={unread ? t("unread", { count: unread }) : t("title")}
 				>
 					<IconBell />
 					{unread > 0 && (
-						<span className="bg-primary text-primary-foreground absolute -end-1 -top-1 flex h-[18px] w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums">
+						<span className="bg-brand ring-sidebar absolute -end-1 -top-1 text-white ring-2 flex h-[18px] w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-semibold tabular-nums">
 							{unread > 9 ? "9+" : unread}
 						</span>
 					)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { HEADER_CHIP } from "@/app/(clinic)/_components/header-style";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { IconVideo } from "@/components/icons";
@@ -13,7 +14,7 @@ export function MeetingButton({ variant = "header" }: { variant?: "header" | "pa
 	return (
 		<>
 			{variant === "header" ? (
-				<Button type="button" variant="outline" size="sm" className="hover:bg-brand/10 border border-brand/40 bg-brand/5 text-brand h-8 rounded-full !shadow-none" onClick={() => setOpen(true)} aria-label={t("newMeeting")}>
+				<Button type="button" variant="default" size="sm" className={`${HEADER_CHIP} bg-brand hover:bg-brand/90 text-white`} onClick={() => setOpen(true)} aria-label={t("newMeeting")}>
 					<IconVideo />
 					<span className="hidden lg:inline">{t("meeting")}</span>
 				</Button>

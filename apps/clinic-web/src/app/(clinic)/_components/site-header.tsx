@@ -2,7 +2,6 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { MeetingButton } from "@/components/meetings/meeting-button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import {
 	Breadcrumb,
@@ -13,7 +12,6 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import type { ClinicSession } from "@/lib/session";
-import { ChatHeaderButton } from "./chat-header-button";
 import { CommandPalette } from "./command-palette";
 import { findNavItem } from "./nav";
 import { NotificationBell } from "./notification-bell";
@@ -27,32 +25,33 @@ export function SiteHeader({ user, spaces }: { user: ClinicSession["user"]; spac
 	const title = t(findNavItem(pathname, useSearchParams())?.key ?? "dashboard");
 
 	return (
-		<header className="sticky top-0 z-50 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4 md:rounded-t-xl">
-			<SidebarTrigger className="-ms-1" />
-			<Separator
-				orientation="vertical"
-				className="me-2 my-auto data-[orientation=vertical]:h-6"
-			/>
-			<Breadcrumb aria-label={common("breadcrumb")}>
-				<BreadcrumbList>
-					<BreadcrumbItem>
-						<BreadcrumbPage className="font-semibold">{title}</BreadcrumbPage>
-					</BreadcrumbItem>
-				</BreadcrumbList>
-			</Breadcrumb>
+		// On the sidebar's plum: the title, the chips and the account in the dark palette;
+		// the search, the bell and the theme switch stay white.
+		<header className="sticky top-0 z-50 flex h-13 shrink-0 items-center gap-2 px-4">
+			<div className="dark text-foreground contents">
+				<SidebarTrigger className="-ms-1" />
+				<Separator
+					orientation="vertical"
+					className="me-1 my-auto data-[orientation=vertical]:h-6"
+				/>
+				<Breadcrumb aria-label={common("breadcrumb")}>
+					<BreadcrumbList>
+						<BreadcrumbItem>
+							<BreadcrumbPage className="font-semibold">{title}</BreadcrumbPage>
+						</BreadcrumbItem>
+					</BreadcrumbList>
+				</Breadcrumb>
+			</div>
 			<div className="ms-auto flex flex-1 items-center justify-end gap-2">
-				<div className="flex items-center gap-2">
-					{user.role === "owner" && <MeetingButton />}
-					<ChatHeaderButton />
-					<VisitChips />
-				</div>
-				<div className="h-6 w-px bg-border mx-3" />
+				<VisitChips />
 				{/* The search (⌘K), beside the notifications. */}
 				<CommandPalette spaces={spaces} />
 				<NotificationBell />
 				<span data-tour="account" className="flex items-center gap-2">
 					<ThemeToggle />
-					<UserMenu user={user} />
+					<span className="dark text-foreground contents">
+						<UserMenu user={user} />
+					</span>
 				</span>
 			</div>
 		</header>

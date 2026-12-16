@@ -445,7 +445,7 @@ export function DossierView({
 			    buttons and badges) so everything reads on it, in light mode too. */}
 			<header className="bg-sidebar sticky top-0 z-20 shrink-0 border-b border-sidebar-border">
 				{/* Three groups: who (start), what to do (centre), the visit (end). */}
-				<div className="dark text-foreground mx-auto flex max-w-[1700px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
+				<div className="dark text-foreground mx-auto flex max-w-[1700px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-1">
 					<div className="flex min-w-0 flex-1 basis-80 items-center gap-4">
 						{visitId ? (
 							<BackToWaitingRoom appointment={appointment} beforeLeave={flush} />
@@ -460,7 +460,7 @@ export function DossierView({
 
 						{p ? (
 							// Who, in a word (the patient card has the rest), then what must not be missed.
-							<div className="grid min-w-0 gap-1">
+							<div className="grid min-w-0">
 								<h1 className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-lg leading-tight font-semibold">
 									<span className="truncate">{fullName(p)}</span>
 									<span className="text-muted-foreground text-xs font-normal tabular-nums">
