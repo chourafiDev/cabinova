@@ -82,7 +82,7 @@ describe('clinic: notifications', () => {
     patientId = (
       await cab(owner)
         .post('/patients')
-        .send({ firstName: 'Omar', lastName: 'Alaoui', sex: 'male' })
+        .send({ firstName: 'Omar', lastName: 'Alaoui', sex: 'male', coverage: 'cnss' })
         .expect(201)
     ).body.id;
   });

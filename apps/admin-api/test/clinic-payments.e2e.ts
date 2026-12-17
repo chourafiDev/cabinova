@@ -60,7 +60,7 @@ describe('clinic: payments', () => {
     const { body: me } = await cab(owner).get('/auth/me').expect(200);
     const { body: patient } = await cab(owner)
       .post('/patients')
-      .send({ firstName: 'Omar', lastName: 'Alaoui', sex: 'male' })
+      .send({ firstName: 'Omar', lastName: 'Alaoui', sex: 'male', coverage: 'cnss' })
       .expect(201);
     patientId = patient.id;
     const appointment = await bookToday(
