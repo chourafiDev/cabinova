@@ -18,8 +18,8 @@ import { ChartCard } from "./chart-card";
 
 // Violet + aqua: the pair validated for the Super Admin charts (palette.ts there).
 const COLORS = {
-	appointments: { light: "#613F75", dark: "#724e91" },
-	consultations: { light: "#00a896", dark: "#00a896" },
+	appointments: { light: "var(--series-1)", dark: "var(--series-1)" },
+	consultations: { light: "var(--series-2)", dark: "var(--series-2)" },
 };
 
 /** The period, per day, week or month: booked appointments vs consultations done. */

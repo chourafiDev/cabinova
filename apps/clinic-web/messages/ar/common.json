@@ -31,7 +31,12 @@
     "title": "المظهر",
     "light": "فاتح",
     "dark": "داكن",
-    "system": "حسب النظام"
+    "system": "حسب النظام",
+    "palette": "الألوان",
+    "palettes": {
+      "plum": "السمة 1 · برقوقي",
+      "teal": "السمة 2 · فيروزي"
+    }
   },
   "unavailable": {
     "TENANT_SUSPENDED": "الوصول موقوف",

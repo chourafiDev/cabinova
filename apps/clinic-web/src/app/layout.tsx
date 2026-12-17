@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Suspense } from "react";
 import { Geist_Mono, IBM_Plex_Sans_Arabic, Instrument_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
@@ -12,6 +13,7 @@ import { NavigationProgress } from "@/components/navigation-progress";
 import { PrintDialogProvider } from "@/components/print-dialog";
 import { QueryProvider } from "@/components/query-provider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { DEFAULT_PALETTE, isPalette, PALETTE_COOKIE } from "@/lib/palettes";
 import "./globals.css";
 
 const instrumentSans = Instrument_Sans({
@@ -43,11 +45,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   const dir = directionOf(locale);
   const t = await getTranslations("common");
+  // The colour theme chosen in this browser (Thème 1 without the attribute).
+  const saved = (await cookies()).get(PALETTE_COOKIE)?.value;
+  const palette = isPalette(saved) && saved !== DEFAULT_PALETTE ? saved : undefined;
 
   return (
     <html
       lang={locale}
       dir={dir}
+      data-palette={palette}
       // next-themes sets the theme class before React hydrates.
       suppressHydrationWarning
       className={`${instrumentSans.variable} ${plexArabic.variable} ${geistMono.variable} h-full antialiased`}

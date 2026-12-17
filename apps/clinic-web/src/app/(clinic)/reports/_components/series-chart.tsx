@@ -16,12 +16,12 @@ type Key = keyof typeof SERIES & keyof SeriesPoint;
 
 /** The legend sits outside the chart: same colours as SERIES, light and dark. */
 const SWATCHES: Record<Key, string> = {
-	completed: "bg-[#724e91]",
-	pending: "bg-[#00a896]",
+	completed: "bg-[var(--series-1)]",
+	pending: "bg-[var(--series-2)]",
 	noShow: "bg-[#eda100] dark:bg-[#c98500]",
 	cancelled: "bg-[#c3c2b7] dark:bg-[#5f5e58]",
-	newPatients: "bg-[#724e91]",
-	returningPatients: "bg-[#00a896]",
+	newPatients: "bg-[var(--series-1)]",
+	returningPatients: "bg-[var(--series-2)]",
 };
 
 /**

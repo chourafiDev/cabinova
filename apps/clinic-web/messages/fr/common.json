@@ -31,7 +31,12 @@
     "title": "Thème",
     "light": "Clair",
     "dark": "Sombre",
-    "system": "Système"
+    "system": "Système",
+    "palette": "Couleurs",
+    "palettes": {
+      "plum": "Thème 1 · Prune",
+      "teal": "Thème 2 · Sarcelle"
+    }
   },
   "unavailable": {
     "TENANT_SUSPENDED": "Accès suspendu",
