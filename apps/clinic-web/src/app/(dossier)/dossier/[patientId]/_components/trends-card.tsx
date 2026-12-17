@@ -19,7 +19,7 @@ const MEASURES = {
 } as const satisfies Record<string, { unit: string; lines: readonly VitalField[] }>;
 type Measure = keyof typeof MEASURES;
 
-const COLORS = ["#613F75", "#00a896"];
+const COLORS = ["var(--series-1)", "var(--series-2)"];
 
 /** Dated measures, oldest first: the past visits and today's (as saved). */
 export type Point = Pick<Consultation, VitalField> & { date: string };

@@ -104,16 +104,16 @@ export const DEFAULT_PRESET: PresetKey = "30j";
  * chart has a legend and a table view.
  */
 export const SERIES = {
-	completed: { label: "Vus", theme: { light: "#724e91", dark: "#724e91" } },
-	pending: { label: "À venir", theme: { light: "#00a896", dark: "#00a896" } },
+	completed: { label: "Vus", theme: { light: "var(--series-1)", dark: "var(--series-1)" } },
+	pending: { label: "À venir", theme: { light: "var(--series-2)", dark: "var(--series-2)" } },
 	noShow: { label: "Absents", theme: { light: "#eda100", dark: "#c98500" } },
 	cancelled: { label: "Annulés", theme: { light: "#c3c2b7", dark: "#5f5e58" } },
-	newPatients: { label: "Nouveaux", theme: { light: "#724e91", dark: "#724e91" } },
-	returningPatients: { label: "Déjà suivis", theme: { light: "#00a896", dark: "#00a896" } },
+	newPatients: { label: "Nouveaux", theme: { light: "var(--series-1)", dark: "var(--series-1)" } },
+	returningPatients: { label: "Déjà suivis", theme: { light: "var(--series-2)", dark: "var(--series-2)" } },
 } as const;
 
 /** Single-series magnitude bars and the heatmap ramp. */
-export const MAGNITUDE = "#724e91";
+export const MAGNITUDE = "var(--series-1)";
 
 const noon = (day: string) => `${day}T12:00:00`;
 

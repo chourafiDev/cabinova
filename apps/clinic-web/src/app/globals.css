@@ -123,6 +123,9 @@
   --chart-4: color-mix(in oklab, var(--ink) 45%, white);
   --chart-5: color-mix(in oklab, var(--brand) 30%, white);
   --radius: 0.625rem;
+  /* Chart series (dashboard, Statistiques, Courbes): violet then aqua. */
+  --series-1: #724e91;
+  --series-2: #00a896;
 
   /* Sidebar */
   /* A deep plum frame (both modes), light text on it. */
@@ -433,4 +436,48 @@ html[lang="ar"] .font-heading {
 }
 @media (prefers-reduced-motion: reduce) {
   .dossier-loading-bar { animation: none; inset-inline-start: 33%; }
+}
+
+/* ── Themes ──────────────────────────────────────────────────────────────
+ * Thème 1 (Prune) is the palette above. Each other theme is a
+ * data-palette on <html> (cookie "cabinova-palette", see lib/palettes.ts)
+ * that swaps the brand, the sidebar frame and the chart pair; everything
+ * mixed from --brand follows. Status colours (success, warning…) stay.
+ * A new theme: a block here, an entry in PALETTES.
+ */
+
+/* Thème 2 · Sarcelle, from #0E9594. Buttons and text use a deeper shade
+   (#0B7F7E, 4.8:1 on white); the pure teal is for fills and charts. */
+[data-palette="teal"],
+[data-palette="teal"].dark .paper {
+  --brand: #0e9594;
+  --primary: #0b7f7e;
+  --ring: #0e9594;
+  --chart-1: #0e9594;
+  /* The second accent (« highlight » buttons, icons): a deep teal, so no
+     plum shows in this theme. Charts pair the teal with a coral. */
+  --highlight: #0a6463;
+  --series-1: #0e9594;
+  --series-2: #d1603d;
+
+  --sidebar: #0a2e2e;
+  --sidebar-foreground: color-mix(in oklab, white 82%, #0a2e2e);
+  --sidebar-primary: color-mix(in oklab, var(--brand) 45%, white);
+  --sidebar-primary-foreground: #0a2e2e;
+  --sidebar-accent: #ffffff;
+  --sidebar-accent-foreground: #0a2e2e;
+  --sidebar-border: color-mix(in oklab, white 12%, #0a2e2e);
+  --sidebar-ring: color-mix(in oklab, var(--brand) 45%, white);
+}
+
+@media screen {
+  [data-palette="teal"].dark {
+    --highlight: #12807f;
+    --series-2: #e07a5f;
+    --sidebar: #061c1c;
+    --sidebar-foreground: color-mix(in oklab, white 82%, #061c1c);
+    --sidebar-primary-foreground: #0a2e2e;
+    --sidebar-accent-foreground: #0a2e2e;
+    --sidebar-border: color-mix(in oklab, white 12%, #061c1c);
+  }
 }

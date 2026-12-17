@@ -237,6 +237,7 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-12**
+  - **Colour themes**: the header's sun/moon menu has « Couleurs »: Thème 1 · Prune (the current palette, default) and Thème 2 · Sarcelle (from #0E9594: teal brand, sidebar and accents, no plum). Remembered per browser (cookie `cabinova-palette`, applied on the server: no flash); charts follow through `--series-1/2`. A new theme is a CSS block plus an entry in `lib/palettes.ts`.
   - **Patient sheet › Bilan and Cycle glycémique**: the same two panels as in Salle d'attente, outside a visit (not for an archived patient). A doctor's Bilan tab is the dossier's (every result, table and charts); the desk only adds.
   - **One for the accompagnant per visit**: in the dossier, Certificats and Bilan biologique take one draft for the patient and one for an accompagnant (the button « Pour un accompagnant » goes once it is added); the API refuses a second accompagnant certificat (not cancelled) or bilan on the same visit (`COMPANION_CERTIFICATE_EXISTS`, `COMPANION_LAB_REQUEST_EXISTS`).
   - **Mutuelle needs a coverage**: « Mutuelle : Oui » (checkout, Patients vus) is greyed out with a hint when the patient's file has no coverage (Aucune); the API refuses it too (`MUTUELLE_NO_COVERAGE`). « Non » always works.
