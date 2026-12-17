@@ -93,7 +93,7 @@ export function PatientHeader({
 				</span>
 				<div className="grid min-w-0 gap-1">
 					<SheetTitle className="flex flex-wrap items-center gap-2 text-xl leading-tight font-semibold">
-						<span className="truncate">{fullName(patient)} sss</span>
+						<span className="truncate">{fullName(patient)}</span>
 						<NoShowBadge count={patient.noShows} />
 						{archived && <Badge variant="secondary">{t("archived")}</Badge>}
 					</SheetTitle>
