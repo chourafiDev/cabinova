@@ -55,7 +55,9 @@
       "vitals": "المؤشرات",
       "documents": "الوثائق",
       "prescriptions": "الوصفات الطبية",
-      "certificates": "الشهادات الطبية"
+      "certificates": "الشهادات الطبية",
+      "bilan": "التحاليل",
+      "glycemia": "دورة السكر"
     },
     "archivedOn": "أُرشف الملف بتاريخ {date}: يمكن الاطلاع عليه دون تعديله. استعده لتعديله أو تحديد موعد.",
     "nextAppointment": "الموعد القادم",
@@ -84,12 +86,12 @@
     "dossier": "الملف الطبي",
     "source": "المصدر",
     "gap": {
-      "sameDay": "في نفس يوم الزيارة السابقة",
+      "today": "اليوم",
       "days": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} other {# يوما}}",
       "weeks": "{count, plural, one {أسبوع واحد} two {أسبوعان} few {# أسابيع} other {# أسبوعا}}",
       "months": "{count, plural, one {شهر واحد} two {شهران} few {# أشهر} other {# شهرا}}",
       "years": "{count, plural, one {سنة واحدة} two {سنتان} few {# سنوات} other {# سنة}}",
-      "after": "بعد {gap} من الزيارة السابقة",
+      "ago": "منذ {gap}",
       "lastVisit": "آخر زيارة: منذ {gap}",
       "lastVisitToday": "آخر زيارة: اليوم"
     }
@@ -279,7 +281,15 @@
     "historyHint": "تُسجَّل من قاعة الانتظار: زر «المؤشرات الحيوية» في سطر المريض.",
     "loadError": "تعذر تحميل المؤشرات الحيوية.",
     "take": "المؤشرات الحيوية",
-    "sheetDescription": "تُسجَّل في قاعة الانتظار وتظهر في ملف الطبيب."
+    "sheetDescription": "تُسجَّل في قاعة الانتظار وتظهر في ملف الطبيب.",
+    "tabVitals": "المؤشرات الحيوية",
+    "tabBilan": "التحاليل",
+    "bilanDescription": "نتائج التحاليل التي أحضرها المريض، تُضاف إلى ملفه.",
+    "bilanAdded": "أُضيفت الآن",
+    "bilanRemoveError": "تعذّر حذف هذه النتيجة.",
+    "tabGlycemia": "دورة السكر",
+    "glycemiaDescription": "انسخ ورقة المريض: سطر لكل يوم، بـ g/L.",
+    "waitingAction": "المؤشرات الحيوية والتحاليل والسكر"
   },
   "documents": {
     "title": "وثائق المريض",
@@ -316,5 +326,36 @@
     "sending": "{count, plural, one {جارٍ إرسال ملف…} other {جارٍ إرسال # ملفات…}}",
     "addTitle": "أضف وثيقة",
     "listTitle": "{count, plural, one {وثيقة واحدة} two {وثيقتان} few {# وثائق} many {# وثيقة} other {# وثيقة}}"
+  },
+  "glycemia": {
+    "title": "دورة السكر",
+    "addDay": "إضافة اليوم",
+    "dateError": "اختر يومًا ماضيًا أو اليوم.",
+    "loadError": "تعذّر تحميل دورة السكر.",
+    "empty": "لم يُدخل أي يوم. اختر تاريخ الورقة ثم « إضافة اليوم ».",
+    "day": "اليوم",
+    "average": "المعدل",
+    "before": "قبل",
+    "after": "بعد ساعتين",
+    "meals": {
+      "breakfast": "الفطور",
+      "lunch": "الغداء",
+      "dinner": "العشاء"
+    },
+    "slots": {
+      "fasting": "على الريق (قبل الفطور)",
+      "afterBreakfast": "بعد الفطور بساعتين",
+      "beforeLunch": "قبل الغداء",
+      "afterLunch": "بعد الغداء بساعتين",
+      "beforeDinner": "قبل العشاء",
+      "afterDinner": "بعد العشاء بساعتين"
+    },
+    "legend": "بـ g/L (‏120 mg/dL تُكتب 1,20). الأهداف: قبل الأكل ≤ 1,30، بعد ساعتين ≤ 1,80؛ بالأحمر تحت {hypo} (انخفاض السكر). يُحفظ كل سطر عند مغادرته.",
+    "invalid": "قيمة غير صالحة: اكتب مثلًا 1,20.",
+    "saveError": "تعذّر حفظ هذا اليوم.",
+    "removeError": "تعذّر حذف هذا اليوم.",
+    "saved": "تم الحفظ",
+    "readingOf": "السكر {slot}، {day}",
+    "removeDay": "حذف {day}"
   }
 }

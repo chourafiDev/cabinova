@@ -63,6 +63,8 @@ export class PaymentsService {
         firstName: string;
         lastName: string;
         fileNumber: number;
+        /** "none": no mutuelle to send the visit to. */
+        coverage: string;
       };
       practitioner: { id: string; name: string };
       charge_id: string | null;
@@ -72,7 +74,8 @@ export class PaymentsService {
     }>(
       `select a.id, a.starts_at, a.status,
               json_build_object('id', pa.id, 'firstName', pa.first_name,
-                'lastName', pa.last_name, 'fileNumber', pa.file_number) as patient,
+                'lastName', pa.last_name, 'fileNumber', pa.file_number,
+                'coverage', pa.coverage) as patient,
               json_build_object('id', u.id, 'name', u.name) as practitioner,
               c.id as charge_id, c.total, c.discount, c.mutuelle
          from appointments a
@@ -136,6 +139,22 @@ export class PaymentsService {
     };
   }
 
+  /** « Mutuelle : Oui » needs a coverage in the patient's file. */
+  private async assertCovered(db: Pool | PoolClient, appointmentId: string) {
+    const { rows } = await db.query<{ coverage: string }>(
+      `select p.coverage from appointments a join patients p on p.id = a.patient_id
+        where a.id = $1`,
+      [appointmentId],
+    );
+    if (rows[0]?.coverage === 'none') {
+      throw new BadRequestException({
+        code: 'NO_COVERAGE',
+        key: 'MUTUELLE_NO_COVERAGE',
+        message: 'Ce patient n’a pas de couverture : ajoutez-la à son dossier d’abord.',
+      });
+    }
+  }
+
   /** The visit's mutuelle as it stands (null: not charged yet). */
   async mutuelleOf(db: Pool, appointmentId: string) {
     const { rows } = await db.query<{ mutuelle: boolean }>(
@@ -156,6 +175,7 @@ export class PaymentsService {
     appointmentId: string,
     mutuelle: boolean,
   ) {
+    if (mutuelle) await this.assertCovered(db, appointmentId);
     const { rowCount } = await db.query(
       `update charges c set mutuelle = $3, updated_at = now()
          from appointments a
@@ -204,6 +224,7 @@ export class PaymentsService {
           message: 'Ce rendez-vous est annulé : rien à encaisser.',
         });
       }
+      if (dto.mutuelle) await this.assertCovered(client, appointmentId);
       // A visit paid in full is final: to correct it, cancel the payment first.
       const { rows: settled } = await client.query<{ id: string }>(
         `select c.id from charges c

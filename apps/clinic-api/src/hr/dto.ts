@@ -2,6 +2,7 @@ import { Transform, Type } from 'class-transformer';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsIn,
   IsInt,
   IsNumber,
@@ -15,7 +16,6 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { InviteMemberDto } from '../team/dto.js';
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 /** Centimes: up to 10 000 000 MAD. */
@@ -97,15 +97,24 @@ export class EmployeeProfileDto {
   incomeTax?: number | null;
 }
 
-/** A new employee: invited to the team (an account), with their HR file. */
+/** A new employee, without access to the app: a name and their HR file. */
 export class CreateEmployeeDto {
-  @ValidateNested()
-  @Type(() => InviteMemberDto)
-  account: InviteMemberDto;
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : value,
+  )
+  @IsString()
+  @MinLength(2, { message: 'Indiquez le nom complet.' })
+  @MaxLength(120)
+  name: string;
 
   @ValidateNested()
   @Type(() => EmployeeProfileDto)
   profile: EmployeeProfileDto;
+}
+
+export class EmployeeActiveDto {
+  @IsBoolean()
+  active: boolean;
 }
 
 // Gestion de salaire

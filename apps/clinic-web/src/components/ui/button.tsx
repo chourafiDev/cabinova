@@ -19,6 +19,9 @@ const buttonVariants = cva(
 					"bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
 				highlight:
 					"bg-highlight text-white hover:bg-[color-mix(in_oklch,var(--highlight),var(--foreground)_5%)] aria-expanded:bg-highlight aria-expanded:text-highlight-foreground",
+				// Yellow of the status set, with dark text in both themes (white is unreadable on it).
+				warning:
+					"bg-warning text-neutral-950 hover:bg-[color-mix(in_oklch,var(--warning),black_6%)] aria-expanded:bg-warning",
 				ghost:
 					"hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
 				destructive:

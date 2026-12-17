@@ -406,3 +406,51 @@ export class LabResultDto {
   @IsUUID()
   appointmentId?: string;
 }
+
+/** The six readings of a Cycle glycémique day, in g/L. */
+export const GLYCEMIA_SLOTS = [
+  'fasting',
+  'afterBreakfast',
+  'beforeLunch',
+  'afterLunch',
+  'beforeDinner',
+  'afterDinner',
+] as const;
+export type GlycemiaSlot = (typeof GLYCEMIA_SLOTS)[number];
+
+/** A reading in g/L, or null when the box is empty. */
+function Reading(): PropertyDecorator {
+  return (target, key) => {
+    for (const decorate of [
+      IsOptional(),
+      IsNumber({ maxDecimalPlaces: 2 }),
+      Min(0.1),
+      Max(9.99),
+    ]) {
+      decorate(target, key as string);
+    }
+  };
+}
+
+/** A day of the Cycle glycémique. */
+export class GlycemiaDayDto {
+  @Reading() fasting?: number | null;
+  @Reading() afterBreakfast?: number | null;
+  @Reading() beforeLunch?: number | null;
+  @Reading() afterLunch?: number | null;
+  @Reading() beforeDinner?: number | null;
+  @Reading() afterDinner?: number | null;
+
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim() || null : value,
+  )
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  note?: string | null;
+
+  /** The visit it is entered at, if any. */
+  @IsOptional()
+  @IsUUID()
+  appointmentId?: string;
+}

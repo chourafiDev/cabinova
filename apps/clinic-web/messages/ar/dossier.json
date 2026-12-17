@@ -285,7 +285,7 @@
     "noneForVisit": "لا توجد شهادة لهذا الفحص.",
     "deliveredWithFinish": "تُسلَّم عند « إنهاء » الفحص؛ تطبعها مباشرة بعد ذلك.",
     "textMissing": "اختر نموذج شهادة أو اكتب نصها.",
-    "addForCompanion": "إضافة شهادة لمرافق",
+    "addForCompanion": "لمرافق",
     "titleCompanion": "شهادة · مرافق",
     "titleFor": "شهادة · {patient}"
   },
@@ -437,12 +437,14 @@
     "companionNameMissing": "أدخل اسم المرافق.",
     "forCompanion": "لـ {name}",
     "add": "إضافة تحليل",
-    "addForCompanion": "إضافة تحليل لمرافق",
+    "addForCompanion": "لمرافق",
     "noneForVisit": "لا توجد تحاليل بيولوجية لهذا الفحص.",
     "titleFor": "تحليل بيولوجي · {patient}",
     "titleCompanion": "تحليل بيولوجي · مرافق",
     "removeForm": "إزالة",
-    "savedWithFinish": "يُحفظ عند « إنهاء » الفحص؛ تطبعه مباشرة بعد ذلك."
+    "savedWithFinish": "يُحفظ عند « إنهاء » الفحص؛ تطبعه مباشرة بعد ذلك.",
+    "companionAlready": "للمرافق تحليل بالفعل في هذه الزيارة.",
+    "patientAlready": "للمريض تحليل بالفعل في هذه الزيارة."
   },
   "letters": {
     "title": "رسالة جديدة",
@@ -554,6 +556,9 @@
     "title": "انتهى الفحص",
     "description": "اطبع الوثائق التي ستُسلَّم للمريض.",
     "back": "العودة إلى المواعيد",
-    "forCompanion": "{name} (مرافق)"
-  }
+    "forCompanion": "{name} (مرافق)",
+    "printAll": "طباعة الكل والإغلاق"
+  },
+  "loadingOverlay": "جارٍ تحميل الملف…",
+  "loadingOverlayHint": "السوابق والمؤشرات الحيوية وتاريخ المريض"
 }

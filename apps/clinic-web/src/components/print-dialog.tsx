@@ -190,3 +190,37 @@ export function PrintLink({ href, onClick, ...props }: React.ComponentProps<"a">
 		/>
 	);
 }
+
+/**
+ * Prints several print pages one after the other, each in a hidden frame
+ * (the browser's print window once per document), without showing them.
+ * Resolves once the last one is done.
+ */
+export async function printAll(hrefs: string[]) {
+	for (const href of hrefs) {
+		const frame = document.createElement("iframe");
+		// Off screen but laid out (display: none would print a blank page).
+		frame.setAttribute("aria-hidden", "true");
+		frame.style.cssText = "position:fixed;inset-inline-start:-10000px;top:0;width:900px;height:1200px;border:0;";
+		frame.src = embedded(href);
+		document.body.append(frame);
+		try {
+			await new Promise<void>((resolve) => frame.addEventListener("load", () => resolve(), { once: true }));
+			const win = frame.contentWindow;
+			if (!win) continue;
+			// Ready once the page has hydrated (its bridge is set).
+			for (let i = 0; i < 100 && !win.cabinovaPrint; i++) await new Promise((r) => setTimeout(r, 50));
+			await new Promise<void>((resolve) => {
+				win.addEventListener("afterprint", () => resolve(), { once: true });
+				win.focus();
+				const started = Date.now();
+				win.print();
+				// Where print() blocks (Chrome), the window is already closed; elsewhere afterprint tells. Never wait forever.
+				if (Date.now() - started > 300) resolve();
+				else setTimeout(resolve, 5 * 60_000);
+			});
+		} finally {
+			frame.remove();
+		}
+	}
+}

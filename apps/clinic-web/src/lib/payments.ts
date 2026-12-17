@@ -46,6 +46,24 @@ export const ACT_SWATCHES: Record<PaletteColor, string> = {
 export const actSwatch = (color: ActColor): { className: string; style?: { backgroundColor: string } } =>
 	color.startsWith("#") ? { className: "", style: { backgroundColor: color } } : { className: ACT_SWATCHES[color as PaletteColor] };
 
+const ACT_CSS: Record<PaletteColor, string> = {
+	blue: "var(--color-blue-600)",
+	green: "var(--color-green-600)",
+	purple: "var(--color-purple-600)",
+	orange: "var(--color-orange-600)",
+	amber: "var(--color-amber-600)",
+	yellow: "var(--color-yellow-600)",
+	red: "var(--color-red-600)",
+	brand: "var(--primary)",
+	gray: "var(--color-neutral-500)",
+};
+
+/** A chip in an act's colour: a light tint behind, the colour itself for the text. */
+export const actChip = (color: ActColor): React.CSSProperties => {
+	const css = color.startsWith("#") ? color : ACT_CSS[color as PaletteColor];
+	return { backgroundColor: `color-mix(in oklab, ${css} 14%, transparent)`, color: css };
+};
+
 /**
  * A price-list act (GET /acts); `abbreviation` ("CS", "CTR") shows on the
  * agenda and is searched by, `color` is its appointments' colour there.
@@ -94,7 +112,8 @@ export type Account = {
 		id: string;
 		startsAt: string;
 		status: string;
-		patient: { id: string; firstName: string; lastName: string; fileNumber: number };
+		/** coverage "none": « Mutuelle : Oui » can't be chosen. */
+		patient: { id: string; firstName: string; lastName: string; fileNumber: number; coverage: string };
 		practitioner: { id: string; name: string };
 	};
 	chargeId: string | null;

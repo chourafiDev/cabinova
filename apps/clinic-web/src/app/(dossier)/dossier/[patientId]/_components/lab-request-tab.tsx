@@ -96,9 +96,16 @@ export function LabRequestTab({
 			return "saved";
 		},
 	}));
-	const add = (companion: boolean, from?: LabRequest) =>
-		setDrafts((d) => [...d, { id: nextDraft.current++, companion, from }]);
 	const hasPatient = drafts.some((d) => !d.companion);
+	// One for the accompagnant per visit, as for the patient.
+	const hasCompanion = drafts.some((d) => d.companion);
+	const add = (companion: boolean, from?: LabRequest) => {
+		if (companion ? hasCompanion : hasPatient) {
+			toast.error(t(companion ? "companionAlready" : "patientAlready"));
+			return;
+		}
+		setDrafts((d) => [...d, { id: nextDraft.current++, companion, from }]);
+	};
 
 	return (
 		<div className="grid gap-4">
@@ -149,9 +156,11 @@ export function LabRequestTab({
 								<IconPlus /> {t("add")}
 							</Button>
 						)}
-						<Button type="button" variant="highlight" onClick={() => add(true)}>
-							<IconUsers /> {t("addForCompanion")}
-						</Button>
+						{!hasCompanion && (
+							<Button type="button" variant="highlight" onClick={() => add(true)}>
+								<IconUsers /> {t("addForCompanion")}
+							</Button>
+						)}
 					</div>
 				</>
 			)}

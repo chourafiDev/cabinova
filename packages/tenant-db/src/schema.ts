@@ -81,7 +81,8 @@ export const users = pgTable(
   {
     id: uuid('id').primaryKey().defaultRandom(),
     name: text('name').notNull(),
-    email: text('email').notNull(),
+    /** Null for an employee without access to the app (Gestion des employés). */
+    email: text('email'),
     passwordHash: text('password_hash'),
     /** "owner" for the responsible doctor; staff roles come with the clinic app. */
     role: text('role').notNull(),
@@ -476,6 +477,46 @@ export const labResults = pgTable(
       .defaultNow(),
   },
   (t) => [index('lab_results_patient_idx').on(t.patientId, t.takenOn)],
+);
+
+/**
+ * Cycle glycémique: the patient's sheet of readings at home, a row per day
+ * (before and 2 h after each meal, in g/L), entered at the desk or by the
+ * doctor. One row per patient and day.
+ */
+export const glycemiaDays = pgTable(
+  'glycemia_days',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    patientId: uuid('patient_id')
+      .notNull()
+      .references(() => patients.id, { onDelete: 'cascade' }),
+    /** The visit it was entered at, if any. */
+    appointmentId: uuid('appointment_id').references(() => appointments.id, {
+      onDelete: 'set null',
+    }),
+    day: date('day').notNull(),
+    fasting: numeric('fasting', { precision: 4, scale: 2 }),
+    afterBreakfast: numeric('after_breakfast', { precision: 4, scale: 2 }),
+    beforeLunch: numeric('before_lunch', { precision: 4, scale: 2 }),
+    afterLunch: numeric('after_lunch', { precision: 4, scale: 2 }),
+    beforeDinner: numeric('before_dinner', { precision: 4, scale: 2 }),
+    afterDinner: numeric('after_dinner', { precision: 4, scale: 2 }),
+    note: text('note'),
+    createdBy: uuid('created_by').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('glycemia_days_patient_day_idx').on(t.patientId, t.day),
+    check('glycemia_days_fasting_range', sql`${t.fasting} is null or ${t.fasting} between 0.1 and 9.99`),
+    check('glycemia_days_after_breakfast_range', sql`${t.afterBreakfast} is null or ${t.afterBreakfast} between 0.1 and 9.99`),
+    check('glycemia_days_before_lunch_range', sql`${t.beforeLunch} is null or ${t.beforeLunch} between 0.1 and 9.99`),
+    check('glycemia_days_after_lunch_range', sql`${t.afterLunch} is null or ${t.afterLunch} between 0.1 and 9.99`),
+    check('glycemia_days_before_dinner_range', sql`${t.beforeDinner} is null or ${t.beforeDinner} between 0.1 and 9.99`),
+    check('glycemia_days_after_dinner_range', sql`${t.afterDinner} is null or ${t.afterDinner} between 0.1 and 9.99`),
+  ],
 );
 
 /**

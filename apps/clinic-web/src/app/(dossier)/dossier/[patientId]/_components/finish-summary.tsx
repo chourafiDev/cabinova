@@ -3,8 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 import { IconCheckCircle, IconPrinter, IconSpinner } from "@/components/icons";
-import { usePrintDialog } from "@/components/print-dialog";
+import { printAll, usePrintDialog } from "@/components/print-dialog";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -105,6 +106,17 @@ export function FinishSummary({
 		...lines(ofVisit(letters.data), "letter", t("letter"), (l) => `/lettres/${l.id}`),
 	];
 	const back = () => router.push("/appointments");
+	const [printing, setPrinting] = useState(false);
+	// Every document, one print after the other, then back to the agenda.
+	const printAllAndClose = async () => {
+		setPrinting(true);
+		try {
+			await printAll(items.map((i) => i.href));
+		} finally {
+			setPrinting(false);
+		}
+		back();
+	};
 
 	return (
 		<Dialog open onOpenChange={(open) => !open && back()}>
@@ -134,9 +146,14 @@ export function FinishSummary({
 					<p className="text-muted-foreground text-sm">{t("nothing")}</p>
 				)}
 				<DialogFooter>
-					<Button type="button" onClick={back}>
+					<Button type="button" variant={items.length > 0 ? "outline" : "default"} onClick={back} disabled={printing}>
 						{ts("back")}
 					</Button>
+					{items.length > 0 && (
+						<Button type="button" onClick={printAllAndClose} disabled={printing || loading}>
+							{printing ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {ts("printAll")}
+						</Button>
+					)}
 				</DialogFooter>
 			</DialogContent>
 		</Dialog>

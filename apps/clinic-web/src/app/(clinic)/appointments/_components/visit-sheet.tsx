@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import type { Prescription } from "@/lib/prescriptions";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
+import { CompanionTag } from "@/components/companion-tag";
 import { PrintLink } from "@/components/print-dialog";
 import { can } from "@/lib/permissions";
 
@@ -262,6 +263,7 @@ function PaymentTab({ account }: { account: Account }) {
 				<MutuelleChoice
 					id="visit-mutuelle"
 					value={account.mutuelle}
+					covered={account.appointment.patient.coverage !== "none"}
 					disabled={savingMutuelle}
 					onChange={(value) => value !== account.mutuelle && void setMutuelle(value)}
 				/>
@@ -439,15 +441,18 @@ function CertificatesTab({ certificates }: { certificates: Certificate[] | undef
 			{certificates.map((c) => (
 				<li key={c.id} className="rounded-lg border">
 					<div className="flex flex-wrap items-center gap-2 border-b px-3 py-2">
-						<p className={cn("min-w-0 flex-1 text-sm font-medium", c.cancelledAt && "text-muted-foreground line-through")}>
-							{c.kind === "period"
-								? cert("periodSummary", {
-										days: periodDays(c.startsOn, c.endsOn ?? c.startsOn) ?? 1,
-										from: format.date(c.startsOn),
-										to: format.date(c.endsOn ?? c.startsOn),
-									})
-								: cert("daySummary", { date: format.date(c.startsOn) })}
-						</p>
+						<div className="grid min-w-0 flex-1">
+							<p className={cn("text-sm font-medium", c.cancelledAt && "text-muted-foreground line-through")}>
+								{c.kind === "period"
+									? cert("periodSummary", {
+											days: periodDays(c.startsOn, c.endsOn ?? c.startsOn) ?? 1,
+											from: format.date(c.startsOn),
+											to: format.date(c.endsOn ?? c.startsOn),
+										})
+									: cert("daySummary", { date: format.date(c.startsOn) })}
+							</p>
+							{c.companion && <CompanionTag name={c.companion.name} />}
+						</div>
 						{c.cancelledAt ? (
 							<Badge variant="destructive">{cert("cancelled")}</Badge>
 						) : (

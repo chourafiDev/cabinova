@@ -61,6 +61,9 @@ export class LabRequestsService {
         });
       }
     }
+    if (dto.appointmentId && dto.companionName) {
+      await this.assertNoCompanionRequest(db, dto.appointmentId, null);
+    }
     const { rows } = await db.query<{ id: string }>(
       `insert into lab_requests
          (patient_id, appointment_id, practitioner_id, body, companion_name)
@@ -75,6 +78,9 @@ export class LabRequestsService {
     const current = await this.get(db, spaceId, id);
     const name =
       dto.companionName === undefined ? (current.companion?.name ?? null) : dto.companionName;
+    if (name && current.appointmentId) {
+      await this.assertNoCompanionRequest(db, current.appointmentId, id);
+    }
     await db.query(
       `update lab_requests
           set body = $2, companion_name = $3, updated_at = now()
@@ -82,6 +88,22 @@ export class LabRequestsService {
       [id, required(dto.body), name],
     );
     return this.get(db, spaceId, id);
+  }
+
+  /** One bilan for the accompagnant per visit (besides this one, when it changes). */
+  private async assertNoCompanionRequest(db: Pool, appointmentId: string, except: string | null) {
+    const { rowCount } = await db.query(
+      `select 1 from lab_requests
+        where appointment_id = $1 and companion_name is not null and id is distinct from $2`,
+      [appointmentId, except],
+    );
+    if (rowCount) {
+      throw new ConflictException({
+        code: 'COMPANION_LAB_REQUEST_EXISTS',
+        key: 'COMPANION_LAB_REQUEST_EXISTS',
+        message: 'L’accompagnant a déjà un bilan biologique pour cette visite.',
+      });
+    }
   }
 
   /** Everything the printed bilan shows. */

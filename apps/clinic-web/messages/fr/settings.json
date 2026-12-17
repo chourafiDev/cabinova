@@ -218,7 +218,10 @@
       "employee_update": "a modifié le dossier RH de",
       "payroll_create": "a créé la paie du mois",
       "payroll_status": "a changé le statut de la paie",
-      "payroll_delete": "a supprimé une paie"
+      "payroll_delete": "a supprimé une paie",
+      "patient_glycemia": "a saisi le cycle glycémique de",
+      "patient_glycemia_delete": "a supprimé un jour du cycle glycémique de",
+      "employee_status": "a désactivé ou réactivé l’employé"
     }
   },
   "cabinet": {

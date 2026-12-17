@@ -284,5 +284,18 @@
     "some": "{count} actes",
     "reset": "Afficher tous les actes"
   },
-  "resetFilters": "Réinitialiser les filtres"
+  "resetFilters": "Réinitialiser les filtres",
+  "upcoming": {
+    "title": "Rendez-vous déjà prévu",
+    "when": "{day} à {time} avec {doctor}.",
+    "receiveToday": "Le recevoir aujourd’hui",
+    "confirmTitle": "Le recevoir aujourd’hui ?",
+    "confirmText": "Le rendez-vous du {when} sera supprimé définitivement, et le patient passera en salle d’attente sans rendez-vous.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer et recevoir",
+    "done": "Rendez-vous supprimé, patient en salle d’attente",
+    "error": "Impossible de recevoir ce patient aujourd’hui.",
+    "inDays": "{count, plural, one {demain} other {dans # jours}}",
+    "hereToday": "Le patient est au cabinet et souhaite consulter aujourd’hui ?"
+  }
 }

@@ -78,7 +78,7 @@ export function FinishButton({
 	}
 
 	return (
-		<Button variant="white" onClick={finish} disabled={busy}>
+		<Button variant="warning" onClick={finish} disabled={busy}>
 			{busy ? <IconSpinner className="animate-spin" /> : <IconCheck />}
 			{t("finish")}
 		</Button>

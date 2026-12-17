@@ -12,11 +12,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fold, initials } from "@/lib/format";
 import type { Employee, EmployeesData } from "@/lib/hr";
-import type { Member, MemberLink } from "@/lib/team";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { KpiCard } from "../../_components/kpi-card";
-import { LinkDialog } from "../../staff/_components/link-dialog";
 import { EmployeeSheet } from "./employee-sheet";
 
 const STATUS_TONE: Record<Employee["status"], string> = {
@@ -32,7 +30,7 @@ export type Opened = { employee: Employee | null; mode: "view" | "edit" } | null
 /**
  * Gestion des employés: the team with their HR files — search, space and
  * role filters, active / deactivated — and the file to see, complete or
- * change. Adding an employee invites them to the team (Équipe right).
+ * change. An employee added here has no access to the app (accounts are made in Équipe).
  */
 export function EmployeesManager({ data, canManageTeam }: { data: EmployeesData; canManageTeam: boolean }) {
 	const t = useTranslations("hr.employees");
@@ -42,7 +40,6 @@ export function EmployeesManager({ data, canManageTeam }: { data: EmployeesData;
 	const [role, setRole] = useState(ALL);
 	const [tab, setTab] = useState<"active" | "disabled">("active");
 	const [opened, setOpened] = useState<Opened>(null);
-	const [link, setLink] = useState<{ member: Member; link: MemberLink } | null>(null);
 
 	const spaceName = useMemo(() => new Map(data.spaces.map((s) => [s.id, s.name])), [data.spaces]);
 	const active = data.employees.filter((e) => e.active);
@@ -81,11 +78,9 @@ export function EmployeesManager({ data, canManageTeam }: { data: EmployeesData;
 						<p className="text-muted-foreground text-sm">{t("count", { count: active.length })}</p>
 					</div>
 				</div>
-				{data.canInvite && (
-					<Button variant="highlight" onClick={() => setOpened({ employee: null, mode: "edit" })}>
-						<IconUserAdd /> {t("add")}
-					</Button>
-				)}
+				<Button variant="highlight" onClick={() => setOpened({ employee: null, mode: "edit" })}>
+					<IconUserAdd /> {t("add")}
+				</Button>
 			</header>
 
 			<div className="grid gap-3 sm:grid-cols-3">
@@ -198,7 +193,7 @@ export function EmployeesManager({ data, canManageTeam }: { data: EmployeesData;
 												</Avatar>
 												<span className="grid min-w-0">
 													<span className="font-medium group-hover:underline">{e.name}</span>
-													<span className="text-muted-foreground max-w-56 truncate text-xs">{e.email}</span>
+													<span className="text-muted-foreground max-w-56 truncate text-xs">{e.email ?? t("noAccess")}</span>
 												</span>
 											</button>
 										</TableCell>
@@ -267,9 +262,7 @@ export function EmployeesManager({ data, canManageTeam }: { data: EmployeesData;
 				data={data}
 				canManageTeam={canManageTeam}
 				onChange={setOpened}
-				onInvited={(member, l) => setLink({ member, link: l })}
 			/>
-			<LinkDialog value={link} onOpenChange={(o) => !o && setLink(null)} />
 		</div>
 	);
 }

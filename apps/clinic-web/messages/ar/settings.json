@@ -218,7 +218,10 @@
       "employee_update": "عدّل ملف الموارد البشرية لـ",
       "payroll_create": "أنشأ أجور الشهر",
       "payroll_status": "غيّر حالة الأجور",
-      "payroll_delete": "حذف أجورًا"
+      "payroll_delete": "حذف أجورًا",
+      "patient_glycemia": "أدخل دورة السكر لـ",
+      "patient_glycemia_delete": "حذف يومًا من دورة السكر لـ",
+      "employee_status": "عطّل أو أعاد تفعيل الموظف"
     }
   },
   "cabinet": {

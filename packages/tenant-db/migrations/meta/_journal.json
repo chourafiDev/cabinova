@@ -386,6 +386,20 @@
       "when": 1797428981306,
       "tag": "0054_hr_payroll",
       "breakpoints": true
+    },
+    {
+      "idx": 55,
+      "version": "7",
+      "when": 1797452365962,
+      "tag": "0055_glycemia_days",
+      "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1797509333765,
+      "tag": "0056_users_email_optional",
+      "breakpoints": true
     }
   ]
 }

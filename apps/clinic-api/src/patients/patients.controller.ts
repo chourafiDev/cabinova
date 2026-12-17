@@ -24,6 +24,7 @@ import {
   ListPatientsQuery,
   AntecedentsDto,
   ArchiveDto,
+  GlycemiaDayDto,
   LabResultDto,
   PermanentNoteDto,
   MedicalProfileDto,
@@ -32,6 +33,7 @@ import {
 } from './dto.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
 import { PatientsService } from './patients.service.js';
+import { GlycemiaService } from './glycemia.service.js';
 import { LabResultsService } from './lab-results.service.js';
 import { VitalsService } from './vitals.service.js';
 
@@ -43,6 +45,7 @@ export class PatientsController {
     private readonly patients: PatientsService,
     private readonly vitals: VitalsService,
     private readonly labResults: LabResultsService,
+    private readonly glycemia: GlycemiaService,
     private readonly notifications: NotificationsService,
   ) {}
 
@@ -199,7 +202,7 @@ export class PatientsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: LabResultDto,
   ) {
-    assertMedical(user);
+    // The desk enters results too (Salle d'attente › Bilan), like the constantes.
     return this.labResults.create(db, space.id, id, dto, user.id);
   }
 
@@ -212,8 +215,42 @@ export class PatientsController {
     @Param('id', ParseUUIDPipe) id: string,
     @Param('resultId', ParseUUIDPipe) resultId: string,
   ) {
-    assertMedical(user);
-    return this.labResults.remove(db, space.id, id, resultId);
+    return this.labResults.remove(db, space.id, id, resultId, user);
+  }
+
+  /** Cycle glycémique: the days the patient wrote down, newest first (the whole team, like the constantes). */
+  @Get(':id/glycemia')
+  listGlycemia(
+    @Clinic() { db }: ClinicContext,
+    @CurrentSpace() space: Space,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.glycemia.list(db, space.id, id);
+  }
+
+  @Activity('patient.glycemia', 'patient', { hourly: true })
+  @Put(':id/glycemia/:day')
+  saveGlycemia(
+    @Clinic() { db }: ClinicContext,
+    @CurrentSpace() space: Space,
+    @CurrentUser() user: ClinicUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('day') day: string,
+    @Body() dto: GlycemiaDayDto,
+  ) {
+    return this.glycemia.save(db, space.id, id, day, dto, user.id);
+  }
+
+  @Activity('patient.glycemia_delete', 'patient')
+  @Delete(':id/glycemia/:day')
+  removeGlycemia(
+    @Clinic() { db }: ClinicContext,
+    @CurrentSpace() space: Space,
+    @CurrentUser() user: ClinicUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('day') day: string,
+  ) {
+    return this.glycemia.remove(db, space.id, id, day, user);
   }
 
   /** The permanent note alone (autosaved from the dossier). */

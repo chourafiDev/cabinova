@@ -98,6 +98,8 @@ export function CertificateTab({
 	}));
 	const add = (companion: boolean) => setDrafts((d) => [...d, { id: nextDraft.current++, companion }]);
 	const hasPatient = drafts.some((d) => !d.companion);
+	// One for the accompagnant per visit, as for the patient.
+	const hasCompanion = drafts.some((d) => d.companion);
 
 	return (
 		<div className="grid gap-4">
@@ -140,9 +142,11 @@ export function CertificateTab({
 								<IconPlus /> {t("add")}
 							</Button>
 						)}
-						<Button type="button" variant="highlight" onClick={() => add(true)}>
-							<IconUsers /> {t("addForCompanion")}
-						</Button>
+						{!hasCompanion && (
+							<Button type="button" variant="highlight" onClick={() => add(true)}>
+								<IconUsers /> {t("addForCompanion")}
+							</Button>
+						)}
 					</div>
 				</>
 			)}

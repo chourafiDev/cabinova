@@ -24,8 +24,10 @@ export type EmployeeProfile = {
 export type Employee = {
 	id: string;
 	name: string;
-	email: string;
-	role: "owner" | StaffRole;
+	/** null: an employee without access to the app. */
+	email: string | null;
+	/** "employee": on the payroll, without access to the app. */
+	role: "owner" | StaffRole | "employee";
 	roleLabel: string;
 	status: MemberStatus;
 	active: boolean;
@@ -39,8 +41,6 @@ export type Employee = {
 export type EmployeesData = {
 	employees: Employee[];
 	spaces: { id: string; name: string; city: string | null }[];
-	/** Adding an employee invites them to the team: the Équipe right. */
-	canInvite: boolean;
 };
 
 export const EMPTY_PROFILE: EmployeeProfile = {

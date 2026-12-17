@@ -2,13 +2,12 @@ import type { Pool } from '@neondatabase/serverless';
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import type { ClinicUser } from '../auth/auth.types.js';
-import { assertCan, can, ROLE_LABELS } from '../auth/roles.js';
-import { TeamService } from '../team/team.service.js';
-import type { ClinicContext } from '../tenancy/tenancy.service.js';
+import { assertCan, EMPLOYEE_ROLE, ROLE_LABELS } from '../auth/roles.js';
 import type { CreateEmployeeDto, EmployeeProfileDto } from './dto.js';
 
 export type EmployeeProfile = {
@@ -29,7 +28,8 @@ export type EmployeeProfile = {
 type EmployeeRow = {
   id: string;
   name: string;
-  email: string;
+  /** Null for an employee without access to the app. */
+  email: string | null;
   role: string;
   active: boolean;
   status: 'active' | 'invited' | 'expired' | 'disabled';
@@ -41,6 +41,7 @@ type EmployeeRow = {
 const EMPLOYEES = `
   select u.id, u.name, u.email, u.role, u.active, u.created_at as "createdAt",
          case when not u.active then 'disabled'
+              when u.role = '${EMPLOYEE_ROLE}' then 'active'
               when u.password_hash is not null then 'active'
               when u.invite_expires_at > now() then 'invited'
               else 'expired' end as status,
@@ -75,13 +76,11 @@ const toEmployee = (row: EmployeeRow) => ({
 
 /**
  * Gestion des employés: every team member with their HR file (identity,
- * contract, salary). Accounts are made and changed in Équipe; adding an
- * employee here invites them there too.
+ * contract, salary). Accounts are made and changed in Équipe; an employee
+ * added here has no access to the app (role "employee").
  */
 @Injectable()
 export class EmployeesService {
-  constructor(private readonly team: TeamService) {}
-
   /** Everyone, the active first; with the spaces to file them under. */
   async list(db: Pool, user: ClinicUser) {
     assertCan(user, 'employees');
@@ -97,19 +96,43 @@ export class EmployeesService {
     return {
       employees: rows.map(toEmployee),
       spaces: spaces.rows,
-      // Adding an employee invites them: it takes the Équipe right too.
-      canInvite: can(user, 'team'),
     };
   }
 
-  /** Invites them to the team, then saves their HR file. */
-  async create(clinic: ClinicContext, user: ClinicUser, dto: CreateEmployeeDto) {
+  /** Someone without access to the app, with their HR file. */
+  async create(db: Pool, user: ClinicUser, dto: CreateEmployeeDto) {
     assertCan(user, 'employees');
-    assertCan(user, 'team');
-    await this.check(clinic.db, dto.profile, null);
-    const invited = await this.team.invite(clinic, user, dto.account);
-    await this.save(clinic.db, invited.member.id, dto.profile);
-    return { member: await this.find(clinic.db, invited.member.id), link: invited.link };
+    await this.check(db, dto.profile, null);
+    const { rows } = await db.query<{ id: string }>(
+      `insert into users (name, role) values ($1, '${EMPLOYEE_ROLE}') returning id`,
+      [dto.name],
+    );
+    const id = rows[0].id;
+    try {
+      await this.save(db, id, dto.profile);
+    } catch (err) {
+      // Taken back: no employee without the file they were added with.
+      await db.query('delete from users where id = $1', [id]);
+      throw err;
+    }
+    return this.find(db, id);
+  }
+
+  /**
+   * Deactivates or brings back an employee without access (one with an
+   * account changes in Équipe). Gone from the next payroll while off.
+   */
+  async setActive(db: Pool, user: ClinicUser, id: string, active: boolean) {
+    assertCan(user, 'employees');
+    const employee = await this.find(db, id);
+    if (employee.role !== EMPLOYEE_ROLE) {
+      throw new ForbiddenException({
+        code: 'EMPLOYEE_HAS_ACCOUNT',
+        message: 'Ce compte se désactive dans Équipe.',
+      });
+    }
+    await db.query('update users set active = $2, updated_at = now() where id = $1', [id, active]);
+    return this.find(db, id);
   }
 
   /** Their HR file, saved whole (the account stays in Équipe). */

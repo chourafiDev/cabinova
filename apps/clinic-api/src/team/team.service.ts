@@ -12,6 +12,7 @@ import { ConfigService } from '@nestjs/config';
 import type { ClinicUser } from '../auth/auth.types.js';
 import {
   assertCan,
+  EMPLOYEE_ROLE,
   effectivePermissions,
   overridesFor,
   type Permission,
@@ -113,7 +114,7 @@ export class TeamService {
     assertCan(user, 'team');
     const [{ rows }, limits, spaces, settings] = await Promise.all([
       db.query<MemberRow>(
-        `${MEMBERS} group by u.id
+        `${MEMBERS} where u.role <> '${EMPLOYEE_ROLE}' group by u.id
           order by u.role = 'owner' desc, u.active desc, u.name`,
       ),
       this.limits(tenant.id, db),
@@ -501,7 +502,7 @@ export class TeamService {
   /** A doctor or secretary (never the owner), with what the rules need. */
   private async staff(db: Pool | PoolClient, id: string) {
     const { rows } = await db.query<MemberRow>(
-      `${MEMBERS} where u.id = $1 group by u.id`,
+      `${MEMBERS} where u.id = $1 and u.role <> '${EMPLOYEE_ROLE}' group by u.id`,
       [id],
     );
     const row = rows[0];
@@ -518,7 +519,7 @@ export class TeamService {
 
   private async find(db: Pool, id: string) {
     const { rows } = await db.query<MemberRow>(
-      `${MEMBERS} where u.id = $1 group by u.id`,
+      `${MEMBERS} where u.id = $1 and u.role <> '${EMPLOYEE_ROLE}' group by u.id`,
       [id],
     );
     if (!rows[0]) throw this.notFound();

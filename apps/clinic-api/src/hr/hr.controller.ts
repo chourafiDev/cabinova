@@ -6,6 +6,7 @@ import {
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Put,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { Clinic } from '../tenancy/decorators.js';
 import type { ClinicContext } from '../tenancy/tenancy.service.js';
 import {
   CreateEmployeeDto,
+  EmployeeActiveDto,
   EmployeeProfileDto,
   PayRunDto,
   PayRunStatusDto,
@@ -37,11 +39,22 @@ export class EmployeesController {
   @Activity('employee.create', 'member')
   @Post()
   create(
-    @Clinic() clinic: ClinicContext,
+    @Clinic() { db }: ClinicContext,
     @CurrentUser() user: ClinicUser,
     @Body() dto: CreateEmployeeDto,
   ) {
-    return this.employees.create(clinic, user, dto);
+    return this.employees.create(db, user, dto);
+  }
+
+  @Activity('employee.status', 'member')
+  @Patch(':id/active')
+  setActive(
+    @Clinic() { db }: ClinicContext,
+    @CurrentUser() user: ClinicUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: EmployeeActiveDto,
+  ) {
+    return this.employees.setActive(db, user, id, dto.active);
   }
 
   @Activity('employee.update', 'member')

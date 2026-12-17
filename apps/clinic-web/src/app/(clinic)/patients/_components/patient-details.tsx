@@ -1,5 +1,6 @@
 "use client";
 
+import { actChip } from "@/lib/payments";
 import { openQuickBooking, QuickBookingTrigger } from "@/components/quick-booking";
 import Link from "next/link";
 import { differenceInCalendarDays, differenceInMinutes } from "date-fns";
@@ -47,6 +48,9 @@ import { DocumentsTab } from "./documents-tab";
 import { CertificatesTab, PrescriptionsTab } from "./medical-history-tabs";
 import { PatientBalance, PatientPayments } from "./patient-payments";
 import { VitalsTab } from "./vitals-tab";
+import { BilanPanel } from "../../appointments/_components/vitals-sheet";
+import { BilanTab } from "@/app/(dossier)/dossier/[patientId]/_components/bilan-tab";
+import { GlycemiaGrid } from "@/components/glycemia-grid";
 
 /** Upcoming vs past appointments (outside render: React Compiler purity). */
 const now = () => Date.now();
@@ -89,7 +93,7 @@ export function PatientHeader({
 				</span>
 				<div className="grid min-w-0 gap-1">
 					<SheetTitle className="flex flex-wrap items-center gap-2 text-xl leading-tight font-semibold">
-						<span className="truncate">{fullName(patient)}</span>
+						<span className="truncate">{fullName(patient)} sss</span>
 						<NoShowBadge count={patient.noShows} />
 						{archived && <Badge variant="secondary">{t("archived")}</Badge>}
 					</SheetTitle>
@@ -265,7 +269,7 @@ function gapLabel(t: ReturnType<typeof useTranslations<"patients.details">>, day
 const doneVisits = (list: Appointment[]) =>
 	list.filter((a) => a.status === "completed").sort((a, b) => b.startsAt.localeCompare(a.startsAt));
 
-function AppointmentRow({ a, muted, since }: { a: Appointment; muted?: boolean; since?: number }) {
+function AppointmentRow({ a, muted, ago }: { a: Appointment; muted?: boolean; ago?: number }) {
 	const t = useTranslations("patients.details");
 	const format = useFormat();
 	return (
@@ -275,15 +279,23 @@ function AppointmentRow({ a, muted, since }: { a: Appointment; muted?: boolean; 
 				<p className="truncate text-sm font-medium first-letter:uppercase">
 					{dayLabel(format, a.startsAt)} · {format.clock(a.startsAt)}
 				</p>
-				<p className="text-muted-foreground truncate text-xs">
-					{[a.practitioner.name, a.reason, t("minutes", { count: differenceInMinutes(new Date(a.endsAt), new Date(a.startsAt)) })]
-						.filter(Boolean)
-						.join(" · ")}
+				<p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
+					<span className="truncate">{a.practitioner.name}</span>
+					{a.reason && (
+						// The act in its agenda colour.
+						<span
+							className="max-w-48 shrink-0 truncate rounded-md px-1.5 py-0.5 font-medium"
+							style={actChip(a.reasonColor ?? "gray")}
+						>
+							{a.reason}
+						</span>
+					)}
+					<span className="shrink-0">· {t("minutes", { count: differenceInMinutes(new Date(a.endsAt), new Date(a.startsAt)) })}</span>
 				</p>
 			</div>
-			{since !== undefined && (
+			{ago !== undefined && (
 				<span className="text-muted-foreground bg-muted hidden shrink-0 rounded-md px-1.5 py-0.5 text-xs whitespace-nowrap sm:inline">
-					{since < 1 ? t("gap.sameDay") : t("gap.after", { gap: gapLabel(t, since) })}
+					{ago < 1 ? t("gap.today") : t("gap.ago", { gap: gapLabel(t, ago) })}
 				</span>
 			)}
 			<AppointmentStatusBadge status={a.status} />
@@ -322,11 +334,9 @@ export function PatientDetails({
 		.filter((a) => ACTIVE.has(a.status) && new Date(a.endsAt).getTime() >= at)
 		.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 	const past = list.filter((a) => !upcoming.includes(a)).sort((a, b) => b.startsAt.localeCompare(a.startsAt));
-	// Each visit: the days since the one before it; the last one: how long ago it was.
+	// Each visit that took place: how long ago it was, counted to today.
 	const done = doneVisits(list);
-	const sincePrevious = new Map(
-		done.slice(0, -1).map((a, i) => [a.id, differenceInCalendarDays(new Date(a.startsAt), new Date(done[i + 1].startsAt))]),
-	);
+	const daysAgo = new Map(done.map((a) => [a.id, differenceInCalendarDays(at, new Date(a.startsAt))]));
 	const lastVisit = done[0];
 	const next = upcoming[0];
 	const archived = patient.archivedAt !== null;
@@ -368,6 +378,8 @@ export function PatientDetails({
 							{t("tabs.payments")}
 						</TabsTrigger>
 						<TabsTrigger value="vitals">{t("tabs.vitals")}</TabsTrigger>
+						{!archived && <TabsTrigger value="bilan">{t("tabs.bilan")}</TabsTrigger>}
+						{!archived && <TabsTrigger value="glycemia">{t("tabs.glycemia")}</TabsTrigger>}
 						<TabsTrigger value="documents">{t("tabs.documents")}</TabsTrigger>
 						{medical && <TabsTrigger value="prescriptions">{t("tabs.prescriptions")}</TabsTrigger>}
 						{medical && <TabsTrigger value="certificates">{t("tabs.certificates")}</TabsTrigger>}
@@ -527,7 +539,7 @@ export function PatientDetails({
 									</header>
 									<ul className={cn(SHEET, "divide-y px-4")}>
 										{past.map((a) => (
-											<AppointmentRow key={a.id} a={a} muted since={sincePrevious.get(a.id)} />
+											<AppointmentRow key={a.id} a={a} muted ago={daysAgo.get(a.id)} />
 										))}
 									</ul>
 								</section>
@@ -543,6 +555,23 @@ export function PatientDetails({
 				<TabsContent value="vitals" className="min-h-0 overflow-y-auto p-5">
 					<VitalsTab patientId={patient.id} />
 				</TabsContent>
+
+				{/* As in Salle d'attente: the desk adds what the patient brought, outside a visit. */}
+				{!archived && (
+					<>
+						<TabsContent value="bilan" className="min-h-0 overflow-y-auto p-5">
+							{/* A doctor reads the whole bilan (table and charts), as in the dossier; the desk only adds. */}
+							{medical ? (
+								<BilanTab patientId={patient.id} appointmentId={null} />
+							) : (
+								<BilanPanel patientId={patient.id} appointmentId={null} />
+							)}
+						</TabsContent>
+						<TabsContent value="glycemia" className="min-h-0 overflow-y-auto p-5">
+							<GlycemiaGrid patientId={patient.id} appointmentId={null} />
+						</TabsContent>
+					</>
+				)}
 
 				<TabsContent value="documents" className="min-h-0 overflow-y-auto p-5">
 					<DocumentsTab patientId={patient.id} archived={archived} />

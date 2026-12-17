@@ -89,6 +89,21 @@ export class CertificatesService {
         });
       }
     }
+    if (dto.appointmentId && dto.companionName) {
+      // One certificat for the accompagnant per visit (a cancelled one doesn't count).
+      const { rowCount } = await db.query(
+        `select 1 from certificates
+          where appointment_id = $1 and companion_name is not null and cancelled_at is null`,
+        [dto.appointmentId],
+      );
+      if (rowCount) {
+        throw new ConflictException({
+          code: 'COMPANION_CERTIFICATE_EXISTS',
+          key: 'COMPANION_CERTIFICATE_EXISTS',
+          message: 'L’accompagnant a déjà un certificat pour cette visite.',
+        });
+      }
+    }
     const { rows } = await db.query<{ id: string }>(
       `insert into certificates
          (patient_id, appointment_id, practitioner_id, kind, starts_on, ends_on, body, companion_name)

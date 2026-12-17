@@ -411,7 +411,11 @@ function CheckoutForm({
 					)}
 				</dl>
 				{/* Paid in full: the mutuelle still switches (the feuille de soins comes later). */}
-				<MutuelleSwitch appointmentId={visit.id} value={account.mutuelle} onSaved={(next) => queryClient.setQueryData(["account", visit.id], next)} />
+				<MutuelleSwitch
+					appointmentId={visit.id}
+					value={account.mutuelle}
+					covered={account.appointment.patient.coverage !== "none"}
+					onSaved={(next) => queryClient.setQueryData(["account", visit.id], next)} />
 
 				{account.payments.length > 0 && (
 					<Movements
@@ -586,6 +590,7 @@ function CheckoutForm({
 				id="checkout-mutuelle"
 				value={mutuelle}
 				onChange={setMutuelle}
+				covered={account.appointment.patient.coverage !== "none"}
 			/>
 
 			{medical && (
@@ -1085,11 +1090,14 @@ export function MutuelleChoice({
 	value,
 	onChange,
 	disabled,
+	covered = true,
 }: {
 	id: string;
 	value: boolean;
 	onChange: (value: boolean) => void;
 	disabled?: boolean;
+	/** The patient has a coverage in their file: without one, only « Non ». */
+	covered?: boolean;
 }) {
 	const t = useTranslations("payments.checkout");
 	return (
@@ -1104,7 +1112,8 @@ export function MutuelleChoice({
 						type="button"
 						role="radio"
 						aria-checked={value === option}
-						disabled={disabled}
+						disabled={disabled || (option && !covered)}
+						title={option && !covered ? t("noCoverage") : undefined}
 						onClick={() => onChange(option)}
 						className={cn(
 							"rounded-md px-4 py-1 transition-colors disabled:opacity-60",
@@ -1119,6 +1128,7 @@ export function MutuelleChoice({
 					</button>
 				))}
 			</div>
+			{!covered && <p className="text-muted-foreground text-xs">{t("noCoverage")}</p>}
 		</section>
 	);
 }
@@ -1129,10 +1139,12 @@ export function MutuelleChoice({
 export function MutuelleSwitch({
 	appointmentId,
 	value,
+	covered,
 	onSaved,
 }: {
 	appointmentId: string;
 	value: boolean;
+	covered?: boolean;
 	onSaved?: (account: Account) => void;
 }) {
 	const t = useTranslations("agenda.seen.detail");
@@ -1165,6 +1177,12 @@ export function MutuelleSwitch({
 		}
 	};
 	return (
-		<MutuelleChoice id={`mutuelle-${appointmentId}`} value={current} onChange={(v) => void change(v)} disabled={saving} />
+		<MutuelleChoice
+			id={`mutuelle-${appointmentId}`}
+			value={current}
+			onChange={(v) => void change(v)}
+			disabled={saving}
+			covered={covered}
+		/>
 	);
 }

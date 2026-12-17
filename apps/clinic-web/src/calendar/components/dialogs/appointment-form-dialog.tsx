@@ -1,5 +1,6 @@
 "use client";
 
+import { UpcomingAppointmentNotice } from "@/components/upcoming-appointment-notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -368,6 +369,17 @@ export function AppointmentFormDialog({
 										<NoShowNote
 											count={(field.value as PickedPatient | null)?.noShows}
 										/>
+										{!event && field.value && (
+											<UpcomingAppointmentNotice
+												patientId={(field.value as PickedPatient).id}
+												afterToday
+												walkIn={() => {
+													const v = form.getValues();
+													return { practitionerId: v.practitionerId, reason: v.reason, motifs: v.motifs, notes: v.notes };
+												}}
+												onWalkedIn={() => setOpen(false)}
+											/>
+										)}
 										{canCreatePatient && !field.value && (
 											<p className="text-muted-foreground text-xs">
 												{walkIn("notFound")}{" "}

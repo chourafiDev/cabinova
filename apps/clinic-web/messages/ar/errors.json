@@ -143,5 +143,12 @@
   "PAYROLL_NEGATIVE_NET": "أحد الأجور الصافية سالب: صححه قبل المصادقة.",
   "PAYROLL_NOT_VALIDATED": "صادق على الشهر قبل تسجيله مؤدّى.",
   "PAYSLIP_NOT_FOUND": "كشف الأجر غير موجود.",
-  "PAYSLIP_NOT_VALIDATED": "لم تتم المصادقة على هذا الكشف بعد."
+  "PAYSLIP_NOT_VALIDATED": "لم تتم المصادقة على هذا الكشف بعد.",
+  "LAB_RESULT_NOT_YOURS": "وحده من أدخل هذه النتيجة أو طبيب يمكنه حذفها.",
+  "GLYCEMIA_NOT_YOURS": "وحده من أدخل هذا اليوم أو طبيب يمكنه حذفه.",
+  "GLYCEMIA_IN_FUTURE": "لا يمكن أن يكون اليوم في المستقبل.",
+  "GLYCEMIA_NOT_FOUND": "اليوم غير موجود.",
+  "MUTUELLE_NO_COVERAGE": "ليست لهذا المريض تغطية صحية: أضفها إلى ملفه أولاً.",
+  "COMPANION_CERTIFICATE_EXISTS": "للمرافق شهادة بالفعل في هذه الزيارة.",
+  "COMPANION_LAB_REQUEST_EXISTS": "للمرافق تحليل بيولوجي بالفعل في هذه الزيارة."
 }

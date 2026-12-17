@@ -422,3 +422,15 @@ html[lang="ar"] .font-heading {
   border-color: transparent !important;
   border-radius: 0 !important;
 }
+
+/* « Dossier en chargement… »: a bar sweeping across, no end to wait for. */
+.dossier-loading-bar {
+  animation: dossier-loading 1.2s ease-in-out infinite;
+}
+@keyframes dossier-loading {
+  from { inset-inline-start: -33%; }
+  to { inset-inline-start: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dossier-loading-bar { animation: none; inset-inline-start: 33%; }
+}

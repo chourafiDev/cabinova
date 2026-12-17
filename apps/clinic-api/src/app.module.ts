@@ -73,6 +73,7 @@ import { PaymentsController } from './payments/payments.controller.js';
 import { PaymentsService } from './payments/payments.service.js';
 import { PatientsController } from './patients/patients.controller.js';
 import { PatientsService } from './patients/patients.service.js';
+import { GlycemiaService } from './patients/glycemia.service.js';
 import { LabResultsService } from './patients/lab-results.service.js';
 import { VitalsService } from './patients/vitals.service.js';
 import { CabinetService } from './settings/cabinet.service.js';
@@ -152,6 +153,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     PatientsService,
     VitalsService,
     LabResultsService,
+    GlycemiaService,
     SpacesService,
     SpaceGuard,
     ExpensesService,

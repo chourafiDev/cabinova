@@ -200,7 +200,7 @@ export class ActivityService implements BeforeApplicationShutdown {
         params,
       ),
       db.query<{ id: string; name: string }>(
-        'select id, name from users order by name',
+        "select id, name from users where role <> 'employee' order by name",
       ),
     ]);
     return {

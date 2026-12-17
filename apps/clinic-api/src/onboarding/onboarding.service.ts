@@ -61,7 +61,7 @@ export class OnboardingService {
         `select checklist_dismissed_at is not null as dismissed,
                 hours_confirmed_at is not null as hours,
                 exists (select 1 from acts where active) as acts,
-                exists (select 1 from users where role <> 'owner') as team,
+                exists (select 1 from users where role in ('doctor', 'secretary')) as team,
                 exists (select 1 from patients) as patient,
                 exists (select 1 from appointments) as appointment
            from clinic_settings where id = 1`,

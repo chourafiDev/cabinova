@@ -12,6 +12,7 @@ import type { PastPrescription } from "@/lib/prescriptions";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { PrintLink } from "@/components/print-dialog";
+import { CompanionTag } from "@/components/companion-tag";
 
 // Doctors only (the API refuses anyone else). Same queries as the dossier,
 // so both share the cache. Read-only here: writing and cancelling stay in
@@ -122,6 +123,7 @@ export function CertificatesTab({ patientId }: { patientId: string }) {
 										})
 									: t("daySummary", { date: format.date(c.startsOn) })}
 							</p>
+							{c.companion && <CompanionTag name={c.companion.name} />}
 							<p className="text-muted-foreground text-xs">
 								{t("givenOn", { date: format.date(c.createdAt), by: c.practitioner ?? empty("unknown") })}
 								{c.cancelledAt && ` · ${t("cancelledOn", { date: format.date(c.cancelledAt), by: c.cancelledBy ?? empty("unknown") })}`}

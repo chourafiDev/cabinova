@@ -7,10 +7,9 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { DatePicker } from "@/components/date-picker";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
-import { IconEdit, IconExternal, IconSpinner, IconWarning } from "@/components/icons";
+import { IconEdit, IconExternal, IconInfo, IconSpinner, IconWarning } from "@/components/icons";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -19,7 +18,6 @@ import { api } from "@/lib/api-client";
 import { initials } from "@/lib/format";
 import { EMPTY_PROFILE, type Employee, type EmployeeProfile, type EmployeesData } from "@/lib/hr";
 import { parseMad, toInput } from "@/lib/payments";
-import type { Member, MemberLink, StaffRole } from "@/lib/team";
 import { useFormat } from "@/lib/use-format";
 import { MoneyInput } from "../../expenses/_components/charge-fields";
 import type { Opened } from "./employees-manager";
@@ -30,13 +28,11 @@ export function EmployeeSheet({
 	data,
 	canManageTeam,
 	onChange,
-	onInvited,
 }: {
 	opened: Opened;
 	data: EmployeesData;
 	canManageTeam: boolean;
 	onChange: (opened: Opened) => void;
-	onInvited: (member: Member, link: MemberLink) => void;
 }) {
 	return (
 		<Sheet open={opened !== null} onOpenChange={(o) => !o && onChange(null)}>
@@ -47,6 +43,7 @@ export function EmployeeSheet({
 						data={data}
 						canManageTeam={canManageTeam}
 						onEdit={() => onChange({ employee: opened.employee, mode: "edit" })}
+						onToggled={(employee) => onChange({ employee, mode: "view" })}
 					/>
 				)}
 				{/* Remounted per employee: the fields start from their saved file. */}
@@ -56,7 +53,6 @@ export function EmployeeSheet({
 						employee={opened.employee}
 						data={data}
 						onDone={() => onChange(null)}
-						onInvited={onInvited}
 					/>
 				)}
 			</SheetContent>
@@ -69,29 +65,53 @@ function EmployeeDetail({
 	data,
 	canManageTeam,
 	onEdit,
+	onToggled,
 }: {
 	employee: Employee;
 	data: EmployeesData;
 	canManageTeam: boolean;
 	onEdit: () => void;
+	onToggled: (employee: Employee) => void;
 }) {
 	const t = useTranslations("hr.employees");
+	const router = useRouter();
+	const [toggling, setToggling] = useState(false);
+	// On the payroll only: no e-mail, role or space to show, deactivated from here.
+	const noAccess = e.role === "employee";
+	const toggle = async () => {
+		setToggling(true);
+		try {
+			const next = await api<Employee>(`/employees/${e.id}/active`, {
+				method: "PATCH",
+				body: JSON.stringify({ active: !e.active }),
+			});
+			toast.success(t(next.active ? "detail.enabled" : "detail.disabled", { name: e.name }));
+			onToggled(next);
+			router.refresh();
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : String(err));
+		} finally {
+			setToggling(false);
+		}
+	};
 	const fmt = useFormat();
 	const p = e.profile;
 	const day = (d: string | null) => (d ? fmt.date(`${d}T12:00:00`) : null);
 	const money = (v: number | null | undefined) => (v === null || v === undefined ? null : fmt.mad(v));
 	const spaceName = (id: string | null) => data.spaces.find((s) => s.id === id)?.name ?? null;
 
-	const sections: { title: string; items: [string, React.ReactNode][] }[] = [
-		{
-			title: t("detail.account"),
-			items: [
-				[t("detail.email"), e.email],
-				[t("detail.role"), e.roleLabel],
-				[t("detail.spaces"), e.spaceIds.map(spaceName).filter(Boolean).join(", ") || null],
-			],
-		},
-	];
+	const sections: { title: string; items: [string, React.ReactNode][] }[] = noAccess
+		? []
+		: [
+				{
+					title: t("detail.account"),
+					items: [
+						[t("detail.email"), e.email],
+						[t("detail.role"), e.roleLabel],
+						[t("detail.spaces"), e.spaceIds.map(spaceName).filter(Boolean).join(", ") || null],
+					],
+				},
+			];
 	if (p) {
 		sections.push(
 			{
@@ -137,6 +157,11 @@ function EmployeeDetail({
 				</div>
 			</SheetHeader>
 			<div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-3">
+				{noAccess && (
+					<p className="bg-muted/60 text-muted-foreground flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm">
+						<IconInfo className="mt-0.5 size-4 shrink-0" /> {t("detail.noAccess")}
+					</p>
+				)}
 				{!p && (
 					<p className="flex items-start gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-900 dark:bg-amber-500/10 dark:text-amber-200">
 						<IconWarning className="mt-0.5 size-4 shrink-0" /> {t("detail.noFile")}
@@ -157,7 +182,11 @@ function EmployeeDetail({
 				))}
 			</div>
 			<SheetFooter>
-				{canManageTeam && (
+				{noAccess ? (
+					<Button variant="outline" onClick={toggle} disabled={toggling}>
+						{toggling && <IconSpinner className="animate-spin" />} {e.active ? t("detail.disable") : t("detail.enable")}
+					</Button>
+				) : canManageTeam && (
 					<Button asChild variant="outline">
 						<Link href="/staff">
 							<IconExternal /> {t("detail.manageAccount")}
@@ -174,9 +203,6 @@ function EmployeeDetail({
 
 type Draft = {
 	name: string;
-	email: string;
-	role: StaffRole;
-	spaceIds: string[];
 	jobTitle: string;
 	cin: string;
 	phone: string;
@@ -201,9 +227,6 @@ function draftOf(e: Employee | null, data: EmployeesData): Draft {
 	const only = data.spaces.length === 1 ? data.spaces[0].id : null;
 	return {
 		name: e?.name ?? "",
-		email: e?.email ?? "",
-		role: "secretary",
-		spaceIds: only ? [only] : [],
 		jobTitle: text(p.jobTitle),
 		cin: text(p.cin),
 		phone: text(p.phone),
@@ -229,12 +252,10 @@ function EmployeeForm({
 	employee,
 	data,
 	onDone,
-	onInvited,
 }: {
 	employee: Employee | null;
 	data: EmployeesData;
 	onDone: () => void;
-	onInvited: (member: Member, link: MemberLink) => void;
 }) {
 	const t = useTranslations("hr.employees.form");
 	const router = useRouter();
@@ -265,11 +286,7 @@ function EmployeeForm({
 		const cnssRate = parseRate(draft.cnssRate);
 		if (cnssRate === undefined || (cnssRate !== null && cnssRate > 100)) found.cnssRate = t("errors.rate");
 		if (draft.birthDate && draft.hireDate && draft.hireDate <= draft.birthDate) found.hireDate = t("errors.dates");
-		if (isNew) {
-			if (draft.name.trim().length < 2) found.name = t("errors.name");
-			if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.email.trim())) found.email = t("errors.email");
-			if (draft.spaceIds.length === 0) found.spaceIds = t("errors.spaces");
-		}
+		if (isNew && draft.name.trim().length < 2) found.name = t("errors.name");
 		if (Object.keys(found).length > 0) return setErrors(found);
 
 		const profile = {
@@ -288,15 +305,11 @@ function EmployeeForm({
 		setSaving(true);
 		try {
 			if (isNew) {
-				const r = await api<{ member: Employee; link: MemberLink }>("/employees", {
+				const added = await api<Employee>("/employees", {
 					method: "POST",
-					body: JSON.stringify({
-						account: { name: draft.name, email: draft.email, role: draft.role, spaceIds: draft.spaceIds },
-						profile,
-					}),
+					body: JSON.stringify({ name: draft.name, profile }),
 				});
-				toast.success(t("added", { name: r.member.name }));
-				onInvited(r.member as unknown as Member, r.link);
+				toast.success(t("added", { name: added.name }));
 			} else {
 				await api(`/employees/${employee.id}`, { method: "PUT", body: JSON.stringify(profile) });
 				toast.success(t("saved", { name: employee.name }));
@@ -337,46 +350,8 @@ function EmployeeForm({
 
 			<div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto p-3">
 				{isNew && (
-					<Section title={t("sections.account")}>
-						{field("name", t("name"), textInput("name", { maxLength: 120 }), undefined, true)}
-						{field("email", t("email"), textInput("email", { maxLength: 200, dir: "ltr" }), t("emailHint"), true)}
-						{field(
-							"role",
-							t("role"),
-							<Select value={draft.role} onValueChange={(role) => set({ role: role as StaffRole })}>
-								<SelectTrigger id="employee-role" className="w-full">
-									<SelectValue />
-								</SelectTrigger>
-								<SelectContent>
-									{(["secretary", "doctor"] as const).map((r) => (
-										<SelectItem key={r} value={r}>
-											{t(`roles.${r}`)}
-										</SelectItem>
-									))}
-								</SelectContent>
-							</Select>,
-							t("roleHint"),
-							true,
-						)}
-						{data.spaces.length > 1 && (
-							<Field data-invalid={!!errors.spaceIds} className="sm:col-span-2">
-								<FieldLabel>{t("spaces")}</FieldLabel>
-								<div className="grid gap-2 sm:grid-cols-2">
-									{data.spaces.map((s) => (
-										<label key={s.id} className="flex items-center gap-2 rounded-lg border px-3 py-2 text-sm">
-											<Checkbox
-												checked={draft.spaceIds.includes(s.id)}
-												onCheckedChange={(on) =>
-													set({ spaceIds: on ? [...draft.spaceIds, s.id] : draft.spaceIds.filter((id) => id !== s.id) })
-												}
-											/>
-											{s.name}
-										</label>
-									))}
-								</div>
-								<FieldError>{errors.spaceIds}</FieldError>
-							</Field>
-						)}
+					<Section title={t("sections.employee")}>
+						{field("name", t("name"), textInput("name", { maxLength: 120 }), t("nameHint"), true)}
 					</Section>
 				)}
 

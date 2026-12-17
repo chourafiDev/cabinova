@@ -133,4 +133,32 @@ describe('clinic: employees and payroll', () => {
     await cab().delete(`/payroll/runs/${dec.id}`).expect(200);
     await cab().get(`/payroll/runs/${dec.id}`).expect(404);
   });
+
+  it('adds an employee without access to the app: on the payroll, not in Équipe', async () => {
+    await cab(secretary).post('/employees').send({ name: 'Nadia Infirmière', profile: {} }).expect(403);
+    await cab().post('/employees').send({ name: 'N', profile: {} }).expect(400);
+    // Their CIN is the secretary's: nothing is added.
+    await cab().post('/employees').send({ name: 'Nadia Infirmière', profile: { cin: 'AB123456' } }).expect(409);
+    const { body: nurse } = await cab()
+      .post('/employees')
+      .send({ name: ' Nadia  Infirmière ', profile: { jobTitle: 'Infirmière', salary: 400000 } })
+      .expect(201);
+    expect(nurse).toMatchObject({ name: 'Nadia Infirmière', email: null, role: 'employee', status: 'active' });
+    expect(nurse.profile).toMatchObject({ jobTitle: 'Infirmière', salary: 400000 });
+
+    const { body: team } = await cab().get('/team').expect(200);
+    expect(team.members.map((m: { id: string }) => m.id)).not.toContain(nurse.id);
+    await cab().put(`/team/${nurse.id}`).send({ name: 'Nadia', role: 'secretary', spaceIds: [team.spaces[0].id] }).expect(404);
+
+    const { body: jan } = await cab().post('/payroll/runs').send({ year: 2027, month: 1 }).expect(201);
+    const { body: run } = await cab().get(`/payroll/runs/${jan.id}`).expect(200);
+    expect(run.payslips.map((p: { name: string }) => p.name)).toContain('Nadia Infirmière');
+    await cab().delete(`/payroll/runs/${jan.id}`).expect(200);
+
+    // Off, then back; an account is deactivated in Équipe instead.
+    await cab(secretary).patch(`/employees/${nurse.id}/active`).send({ active: false }).expect(403);
+    expect((await cab().patch(`/employees/${nurse.id}/active`).send({ active: false }).expect(200)).body.status).toBe('disabled');
+    expect((await cab().patch(`/employees/${nurse.id}/active`).send({ active: true }).expect(200)).body.status).toBe('active');
+    await cab().patch(`/employees/${secretaryId}/active`).send({ active: false }).expect(403);
+  });
 });

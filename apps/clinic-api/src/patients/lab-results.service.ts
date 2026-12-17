@@ -1,9 +1,12 @@
 import type { Pool } from '@neondatabase/serverless';
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import type { ClinicUser } from '../auth/auth.types.js';
+import { isMedical } from '../auth/roles.js';
 import { today } from '../reports/period.js';
 import type { LabResultDto } from './dto.js';
 
@@ -13,7 +16,8 @@ const RESULT = `
 
 /**
  * Bilan biologique of a patient of the request's space: results kept
- * across visits, newest analysis first. Doctors only (the controller checks).
+ * across visits, newest analysis first. Doctors read them (the controller
+ * checks); the desk may add one, and remove only what it added.
  */
 @Injectable()
 export class LabResultsService {
@@ -83,8 +87,26 @@ export class LabResultsService {
     return created[0];
   }
 
-  async remove(db: Pool, spaceId: string, patientId: string, id: string) {
+  async remove(
+    db: Pool,
+    spaceId: string,
+    patientId: string,
+    id: string,
+    user: ClinicUser,
+  ) {
     await this.patient(db, spaceId, patientId);
+    const { rows } = await db.query<{ created_by: string | null }>(
+      'select created_by from lab_results where id = $1 and patient_id = $2',
+      [id, patientId],
+    );
+    if (rows[0] && !isMedical(user) && rows[0].created_by !== user.id) {
+      throw new ForbiddenException({
+        code: 'NOT_YOURS',
+        key: 'LAB_RESULT_NOT_YOURS',
+        message:
+          'Seul(e) la personne qui l’a saisi ou un médecin peut supprimer ce résultat.',
+      });
+    }
     const { rowCount } = await db.query(
       'delete from lab_results where id = $1 and patient_id = $2',
       [id, patientId],

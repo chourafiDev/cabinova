@@ -6,6 +6,7 @@ import { CurrentUserProvider } from "@/components/current-user";
 import { KeyboardShortcuts } from "@/components/keyboard-shortcuts";
 import { LiveMeetingStrip } from "@/components/meetings/live-meeting-strip";
 import { QuickBooking } from "@/components/quick-booking";
+import { DossierLoadingHost } from "@/components/dossier-loading";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { billingNotice } from "@/lib/billing-notice";
 import { can } from "@/lib/permissions";
@@ -71,6 +72,7 @@ export default async function ClinicLayout({ children }: LayoutProps<"/">) {
 								session.spaces?.current.openingHours ?? DEFAULT_OPENING_HOURS
 							}
 						/>
+						<DossierLoadingHost />
 						<KeyboardShortcuts
 							book={can(session.user, "agenda")}
 							navigation={allNavItems

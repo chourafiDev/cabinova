@@ -209,7 +209,8 @@
     "mutuelle": "Mutuelle",
     "yes": "Oui",
     "no": "Non",
-    "savedWithFinish": "Enregistré avec « Terminer » la consultation."
+    "savedWithFinish": "Enregistré avec « Terminer » la consultation.",
+    "noCoverage": "Pas de couverture dans le dossier du patient : ajoutez-la pour choisir « Oui »."
   },
   "movements": {
     "payments": "Paiements",

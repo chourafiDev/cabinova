@@ -1,5 +1,6 @@
 "use client";
 
+import { DossierLoadingOverlay } from "@/components/dossier-loading";
 import { FRAME } from "@/components/panel";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
@@ -253,6 +254,9 @@ export function DossierView({
 			</div>
 		);
 	}
+
+	// Until the patient is read: the same screen as while the page loaded.
+	if (patient.isPending) return <DossierLoadingOverlay />;
 
 	const ready =
 		!!visitId &&

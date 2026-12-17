@@ -212,6 +212,23 @@ describe('clinic: patients', () => {
     await atlas()
       .delete(`/patients/${fatimaId}/lab-results/${latest.id}`)
       .expect(404);
+
+    // Cycle glycémique: a row per day, saved again in place; an empty day goes.
+    const day = (d: string) => atlas().put(`/patients/${fatimaId}/glycemia/${d}`);
+    await day('2026-03-01').send({ fasting: 1.12, afterBreakfast: 1.85 }).expect(200);
+    const { body: resaved } = await day('2026-03-01')
+      .send({ fasting: 1.05, afterBreakfast: 1.85, beforeDinner: 0.65 })
+      .expect(200);
+    expect(resaved).toMatchObject({ day: '2026-03-01', fasting: 1.05, beforeDinner: 0.65, afterLunch: null });
+    await day('2026-03-02').send({ fasting: 12 }).expect(400);
+    await day('2999-01-01').send({ fasting: 1 }).expect(400);
+    await day('2026-03-02').send({ beforeLunch: 1.4 }).expect(200);
+    const { body: sheet } = await atlas().get(`/patients/${fatimaId}/glycemia`).expect(200);
+    expect(sheet.map((d: { day: string }) => d.day)).toEqual(['2026-03-02', '2026-03-01']);
+    await day('2026-03-02').send({ beforeLunch: null }).expect(200);
+    await atlas().delete(`/patients/${fatimaId}/glycemia/2026-03-01`).expect(200);
+    const { body: none } = await atlas().get(`/patients/${fatimaId}/glycemia`).expect(200);
+    expect(none).toEqual([]);
   });
 
   it('keeps each space isolated: patients of Fès are invisible from Marrakech', async () => {

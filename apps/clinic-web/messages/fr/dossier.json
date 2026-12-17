@@ -285,7 +285,7 @@
     "noneForVisit": "Aucun certificat pour cette consultation.",
     "deliveredWithFinish": "Délivré avec « Terminer » la consultation ; vous l’imprimerez juste après.",
     "textMissing": "Choisissez un modèle de certificat ou écrivez son texte.",
-    "addForCompanion": "Ajouter un certificat pour un accompagnant",
+    "addForCompanion": "Pour un accompagnant",
     "titleCompanion": "Certificat · accompagnant",
     "titleFor": "Certificat · {patient}"
   },
@@ -437,12 +437,14 @@
     "companionNameMissing": "Saisissez le nom de l’accompagnant.",
     "forCompanion": "Pour {name}",
     "add": "Ajouter un bilan",
-    "addForCompanion": "Ajouter un bilan pour un accompagnant",
+    "addForCompanion": "Pour un accompagnant",
     "noneForVisit": "Aucun bilan biologique pour cette consultation.",
     "titleFor": "Bilan biologique · {patient}",
     "titleCompanion": "Bilan biologique · accompagnant",
     "removeForm": "Retirer",
-    "savedWithFinish": "Enregistré avec « Terminer » la consultation ; vous l’imprimerez juste après."
+    "savedWithFinish": "Enregistré avec « Terminer » la consultation ; vous l’imprimerez juste après.",
+    "companionAlready": "L’accompagnant a déjà un bilan pour cette visite.",
+    "patientAlready": "Le patient a déjà un bilan pour cette visite."
   },
   "letters": {
     "title": "Nouvelle lettre",
@@ -554,6 +556,9 @@
     "title": "Consultation terminée",
     "description": "Imprimez les documents à remettre au patient.",
     "back": "Retour à l’agenda",
-    "forCompanion": "{name} (accompagnant)"
-  }
+    "forCompanion": "{name} (accompagnant)",
+    "printAll": "Imprimer tout et fermer"
+  },
+  "loadingOverlay": "Dossier en chargement…",
+  "loadingOverlayHint": "Antécédents, constantes et historique du patient"
 }

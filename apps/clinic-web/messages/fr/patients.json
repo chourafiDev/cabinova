@@ -55,7 +55,9 @@
       "vitals": "Constantes",
       "documents": "Documents",
       "prescriptions": "Ordonnances",
-      "certificates": "Certificats"
+      "certificates": "Certificats",
+      "bilan": "Bilan",
+      "glycemia": "Cycle glycémique"
     },
     "archivedOn": "Dossier archivé le {date} : consultable, mais plus modifiable. Restaurez-le pour le modifier ou prendre rendez-vous.",
     "nextAppointment": "Prochain rendez-vous",
@@ -84,12 +86,12 @@
     "dossier": "Dossier médical",
     "source": "Source",
     "gap": {
-      "sameDay": "Le même jour que la précédente",
+      "today": "Aujourd’hui",
       "days": "{count, plural, one {# jour} other {# jours}}",
       "weeks": "{count, plural, one {# semaine} other {# semaines}}",
       "months": "{count} mois",
       "years": "{count, plural, one {# an} other {# ans}}",
-      "after": "{gap} après la précédente",
+      "ago": "Il y a {gap}",
       "lastVisit": "Dernière visite : il y a {gap}",
       "lastVisitToday": "Dernière visite : aujourd’hui"
     }
@@ -279,7 +281,15 @@
     "historyHint": "Elles se prennent depuis la salle d’attente : bouton « Constantes » sur la ligne du patient.",
     "loadError": "Impossible de charger les constantes.",
     "take": "Constantes",
-    "sheetDescription": "Prises en salle d’attente, elles apparaissent dans le dossier du médecin."
+    "sheetDescription": "Prises en salle d’attente, elles apparaissent dans le dossier du médecin.",
+    "tabVitals": "Constantes",
+    "tabBilan": "Bilan",
+    "bilanDescription": "Les résultats d’analyses apportés par le patient, ajoutés à son dossier.",
+    "bilanAdded": "Ajoutés maintenant",
+    "bilanRemoveError": "Impossible de supprimer ce résultat.",
+    "tabGlycemia": "Cycle glycémique",
+    "glycemiaDescription": "Recopiez la feuille du patient : une ligne par jour, en g/L.",
+    "waitingAction": "Constantes, bilan et glycémie"
   },
   "documents": {
     "title": "Documents du patient",
@@ -316,5 +326,36 @@
     "sending": "{count, plural, one {Envoi d’un fichier…} other {Envoi de # fichiers…}}",
     "addTitle": "Ajoutez un document",
     "listTitle": "{count, plural, one {# document} other {# documents}}"
+  },
+  "glycemia": {
+    "title": "Cycle glycémique",
+    "addDay": "Ajouter le jour",
+    "dateError": "Choisissez un jour passé ou aujourd’hui.",
+    "loadError": "Impossible de charger le cycle glycémique.",
+    "empty": "Aucun jour saisi. Choisissez la date de la feuille, puis « Ajouter le jour ».",
+    "day": "Jour",
+    "average": "Moyenne",
+    "before": "Avant",
+    "after": "2 h après",
+    "meals": {
+      "breakfast": "Petit-déjeuner",
+      "lunch": "Déjeuner",
+      "dinner": "Dîner"
+    },
+    "slots": {
+      "fasting": "à jeun (avant le petit-déjeuner)",
+      "afterBreakfast": "2 h après le petit-déjeuner",
+      "beforeLunch": "avant le déjeuner",
+      "afterLunch": "2 h après le déjeuner",
+      "beforeDinner": "avant le dîner",
+      "afterDinner": "2 h après le dîner"
+    },
+    "legend": "En g/L (120 mg/dL s’écrit 1,20). Objectifs : avant repas ≤ 1,30, 2 h après ≤ 1,80 ; en rouge sous {hypo} (hypoglycémie). Chaque ligne s’enregistre quand vous la quittez.",
+    "invalid": "Valeur invalide : écrivez par exemple 1,20.",
+    "saveError": "Impossible d’enregistrer ce jour.",
+    "removeError": "Impossible de supprimer ce jour.",
+    "saved": "Enregistré",
+    "readingOf": "Glycémie {slot}, {day}",
+    "removeDay": "Supprimer le {day}"
   }
 }

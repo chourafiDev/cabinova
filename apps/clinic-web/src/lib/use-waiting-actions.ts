@@ -1,5 +1,6 @@
 "use client";
 
+import { startDossierLoading, stopDossierLoading } from "@/components/dossier-loading";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -52,7 +53,9 @@ export function useWaitingActions() {
 
 	/** The doctor takes a waiting patient: in consultation, and straight to their dossier. */
 	const openFile = async (a: Visit) => {
+		startDossierLoading();
 		if (await setStatus(a, "in_consultation")) router.push(dossierHref(a.patient.id, a.id));
+		else stopDossierLoading();
 	};
 
 	const back = async (a: Visit) => {

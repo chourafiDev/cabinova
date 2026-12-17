@@ -57,29 +57,26 @@
       "complete": "Compléter le dossier",
       "edit": "Modifier",
       "manageAccount": "Gérer le compte dans Équipe",
-      "close": "Fermer"
+      "close": "Fermer",
+      "noAccess": "Sans accès à l’application : uniquement dans la gestion des employés et la paie.",
+      "disable": "Désactiver",
+      "enable": "Réactiver",
+      "disabled": "{name} est désactivé",
+      "enabled": "{name} est réactivé"
     },
     "form": {
       "addTitle": "Ajouter un employé",
       "editTitle": "Dossier de {name}",
-      "addHint": "Il rejoint l’équipe : il reçoit un lien par e-mail pour choisir son mot de passe.",
+      "addHint": "Pour la paie et le dossier RH : il n’a pas d’accès à l’application (les comptes se créent dans Équipe).",
       "editHint": "Son dossier RH. Le nom, l’e-mail, le rôle et les espaces se changent dans Équipe.",
       "sections": {
         "account": "Compte",
         "identity": "Identité et contact",
         "contract": "Contrat",
-        "pay": "Rémunération"
+        "pay": "Rémunération",
+        "employee": "Employé"
       },
       "name": "Nom complet",
-      "email": "E-mail",
-      "emailHint": "Ce sera son identifiant de connexion.",
-      "role": "Rôle",
-      "roleHint": "Le rôle décide de ce qu’il peut faire dans l’application.",
-      "roles": {
-        "doctor": "Médecin",
-        "secretary": "Secrétaire"
-      },
-      "spaces": "Espaces où il travaille",
       "jobTitle": "Poste",
       "jobTitlePlaceholder": "Ex. Infirmière, Secrétaire médicale",
       "jobTitleHint": "Tel qu’il apparaît sur le bulletin de paie (sinon son rôle).",
@@ -97,19 +94,19 @@
       "cnssRateHint": "Sert à préremplir la CNSS de son premier bulletin.",
       "incomeTax": "IR retenu (par mois)",
       "cancel": "Annuler",
-      "submitAdd": "Ajouter et inviter",
+      "submitAdd": "Ajouter l’employé",
       "submitSave": "Enregistrer",
-      "added": "{name} est ajouté à l’équipe",
+      "added": "{name} est ajouté aux employés",
       "saved": "Dossier de {name} enregistré",
       "errors": {
         "name": "Indiquez le nom complet.",
-        "email": "Adresse e-mail invalide.",
-        "spaces": "Choisissez au moins un espace.",
         "amount": "Montant invalide.",
         "rate": "Pourcentage entre 0 et 100.",
         "dates": "La date d’embauche doit suivre la date de naissance."
-      }
-    }
+      },
+      "nameHint": "Tel qu’il apparaît sur ses bulletins de paie."
+    },
+    "noAccess": "Sans accès à l’application"
   },
   "payroll": {
     "title": "Gestion de salaire",

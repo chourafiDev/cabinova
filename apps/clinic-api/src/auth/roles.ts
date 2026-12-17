@@ -5,7 +5,14 @@ export const ROLE_LABELS: Record<string, string> = {
   owner: 'Médecin responsable',
   doctor: 'Médecin',
   secretary: 'Secrétaire',
+  employee: 'Employé',
 };
+
+/**
+ * Someone on the payroll with no access to the app (Gestion des employés): no
+ * e-mail, password or invitation, never in Équipe nor counted against the offer.
+ */
+export const EMPLOYEE_ROLE = 'employee';
 
 /** Roles the owner gives in Équipe (there is one owner per cabinet). */
 export const STAFF_ROLES = ['doctor', 'secretary'] as const;

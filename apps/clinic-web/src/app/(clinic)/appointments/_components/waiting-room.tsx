@@ -383,29 +383,33 @@ function WaitingTable({
 									<div className="flex items-center justify-end gap-1.5">
 										{doctor ? (
 											<>
-												<Button
-													size="sm"
-													disabled={busy}
-													onClick={() => actions.openFile(a)}
-													title={panel("openFile")}
-												>
-													<IconFolderOpen />
-													<span className="sr-only 2xl:not-sr-only">{panel("openFile")}</span>
-												</Button>
+												<Tooltip>
+													<TooltipTrigger asChild>
+														<Button
+															size="icon-sm"
+															aria-label={panel("openFile")}
+															disabled={busy}
+															onClick={() => actions.openFile(a)}
+														>
+															<IconFolderOpen />
+														</Button>
+													</TooltipTrigger>
+													<TooltipContent>{panel("openFile")}</TooltipContent>
+												</Tooltip>
 												{/* Constantes, for everyone: the front desk or the nurse takes them while the patient waits. */}
 												<Tooltip>
 													<TooltipTrigger asChild>
 														<Button
 															size="icon-sm"
 															variant="highlight"
-															aria-label={vitals("take")}
+															aria-label={vitals("waitingAction")}
 															disabled={busy}
 															onClick={() => setVitalsFor(a)}
 														>
 															<IconHeartPulse />
 														</Button>
 													</TooltipTrigger>
-													<TooltipContent>{vitals("take")}</TooltipContent>
+													<TooltipContent>{vitals("waitingAction")}</TooltipContent>
 												</Tooltip>
 												<Tooltip>
 													<TooltipTrigger asChild>
@@ -429,14 +433,14 @@ function WaitingTable({
 														<Button
 															size="icon-sm"
 															variant="highlight"
-															aria-label={vitals("take")}
+															aria-label={vitals("waitingAction")}
 															disabled={busy}
 															onClick={() => setVitalsFor(a)}
 														>
 															<IconHeartPulse />
 														</Button>
 													</TooltipTrigger>
-													<TooltipContent>{vitals("take")}</TooltipContent>
+													<TooltipContent>{vitals("waitingAction")}</TooltipContent>
 												</Tooltip>
 												<Button
 													size="sm"

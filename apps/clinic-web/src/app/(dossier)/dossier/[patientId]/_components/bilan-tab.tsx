@@ -118,7 +118,16 @@ type Row = { test: LabTest; value: string };
  * while ticking), then a value per test (with the catalog's unit). Enter goes
  * to the next value, and one button saves them all.
  */
-function AddResult({ patientId, appointmentId }: { patientId: string; appointmentId: string | null }) {
+/** Also in Salle d'attente › Bilan, where the desk enters the results the patient brought. */
+export function AddResult({
+	patientId,
+	appointmentId,
+	onAdded,
+}: {
+	patientId: string;
+	appointmentId: string | null;
+	onAdded?: (results: LabResult[]) => void;
+}) {
 	const t = useTranslations("dossier.bilan");
 	const queryClient = useQueryClient();
 	const today = moroccoDay();
@@ -156,7 +165,7 @@ function AddResult({ patientId, appointmentId }: { patientId: string; appointmen
 		setError(null);
 		const outcomes = await Promise.allSettled(
 			rows.map((r) =>
-				api(`/patients/${patientId}/lab-results`, {
+				api<LabResult>(`/patients/${patientId}/lab-results`, {
 					method: "POST",
 					body: JSON.stringify({
 						name: r.test.name,
@@ -173,6 +182,7 @@ function AddResult({ patientId, appointmentId }: { patientId: string; appointmen
 		if (saved.size) {
 			toast.success(saved.size === 1 ? t("added", { name: [...saved][0] }) : t("addedMany", { count: saved.size }));
 			void queryClient.invalidateQueries({ queryKey: labResultsKey(patientId) });
+			onAdded?.(outcomes.flatMap((o) => (o.status === "fulfilled" ? [o.value] : [])));
 		}
 		// The saved lines go; a failed one stays to try again. The day is kept.
 		setRows((all) => all.filter((r) => !saved.has(r.test.name)));

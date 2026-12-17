@@ -1,5 +1,6 @@
 "use client";
 
+import { UpcomingAppointmentNotice } from "@/components/upcoming-appointment-notice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -228,6 +229,13 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 									{t("checkIn")}
 								</Button>
 							</div>
+						) : patient ? (
+							<UpcomingAppointmentNotice
+								patientId={patient.id}
+								afterToday
+								walkIn={() => ({ practitionerId, reason, motifs, notes })}
+								onWalkedIn={onDone}
+							/>
 						) : null}
 
 						{/* A single doctor is already chosen (the default): nothing to ask.
