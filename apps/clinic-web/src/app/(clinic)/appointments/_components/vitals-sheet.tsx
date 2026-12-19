@@ -8,6 +8,7 @@ import { VitalsForm } from "@/app/(clinic)/patients/_components/vitals-tab";
 import { GlycemiaGrid } from "@/components/glycemia-grid";
 import { IconLab, IconTrash } from "@/components/icons";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
+import { LeaveDialog } from "@/components/leave-dialog";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SHEET_AT_END, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -30,13 +31,18 @@ const DESCRIPTION = { vitals: "sheetDescription", bilan: "bilanDescription", gly
 export function VitalsSheet({ appointment, onOpenChange }: { appointment: Appointment | null; onOpenChange: (open: boolean) => void }) {
 	const t = useTranslations("patients.vitals");
 	const [tab, setTab] = useState<Tab>("vitals");
+	// A click outside, Escape or ✕ asks first; saving the constantes closes at once.
+	const [leaving, setLeaving] = useState(false);
 	const change = (open: boolean) => {
 		if (!open) setTab("vitals");
 		onOpenChange(open);
 	};
 	return (
-		<Sheet open={!!appointment} onOpenChange={change}>
-			<SheetContent className={`w-full gap-0 data-[side=right]:sm:max-w-2xl ${SHEET_AT_END}`}>
+		<>
+		<Sheet open={!!appointment} onOpenChange={(open) => (open ? change(true) : setLeaving(true))}>
+			<SheetContent
+				className={`w-full gap-0 data-[side=right]:sm:max-w-2xl ${SHEET_AT_END}`}
+			>
 				{appointment && (
 					<Tabs value={tab} onValueChange={(v) => setTab(v as Tab)} className="flex min-h-0 flex-1 flex-col gap-0">
 						<SheetHeader className="gap-3 border-b p-3">
@@ -72,6 +78,15 @@ export function VitalsSheet({ appointment, onOpenChange }: { appointment: Appoin
 				)}
 			</SheetContent>
 		</Sheet>
+		<LeaveDialog
+			open={leaving}
+			onStay={() => setLeaving(false)}
+			onLeave={() => {
+				setLeaving(false);
+				change(false);
+			}}
+		/>
+		</>
 	);
 }
 

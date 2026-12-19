@@ -41,7 +41,10 @@
     "leaveTitle": "Quitter sans enregistrer ?",
     "leaveHint": "Les informations saisies seront perdues.",
     "stay": "Rester",
-    "leave": "Quitter"
+    "leave": "Quitter",
+    "closeTitle": "Fermer la fiche du patient ?",
+    "closeHint": "Vous revenez à la page derrière.",
+    "close": "Fermer"
   },
   "details": {
     "archived": "Archivé",

@@ -7,7 +7,7 @@ import { IconMail, IconSpinner } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ApiError, api } from "@/lib/api-client";
-import { AuthLabel, authButtonClass, authInputClass } from "../_components/auth-fields";
+import { AuthIconField, AuthLabel, authButtonClass, authInputClass } from "../_components/auth-fields";
 
 export function ForgotPasswordForm() {
 	const [sent, setSent] = useState<string | null>(null);
@@ -45,19 +45,21 @@ export function ForgotPasswordForm() {
 	}
 
 	return (
-		<form onSubmit={onSubmit} className="mt-10 grid gap-6">
+		<form onSubmit={onSubmit} className="mt-8 grid gap-5">
 			<div className="grid gap-2">
 				<AuthLabel htmlFor="email">{t("email")}</AuthLabel>
-				<Input
-					id="email"
-					name="email"
-					type="email"
-					autoFocus
-					autoComplete="email"
-					placeholder={t("emailPlaceholder")}
-					required
-					className={authInputClass}
-				/>
+				<AuthIconField icon={IconMail}>
+					<Input
+						id="email"
+						name="email"
+						type="email"
+						autoFocus
+						autoComplete="email"
+						placeholder={t("emailPlaceholder")}
+						required
+						className={`${authInputClass} ps-11`}
+					/>
+				</AuthIconField>
 			</div>
 			{error && (
 				<p role="alert" className="text-destructive -mt-2 text-sm">

@@ -5,16 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryStates } from "nuqs";
-import { useRef, useState } from "react";
-import { Button } from "@/components/ui/button";
-import {
-	Dialog,
-	DialogContent,
-	DialogDescription,
-	DialogFooter,
-	DialogHeader,
-	DialogTitle,
-} from "@/components/ui/dialog";
+import { useState } from "react";
+import { LeaveDialog } from "@/components/leave-dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Sheet, SheetContent, SHEET_AT_END, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ApiError, api } from "@/lib/api-client";
@@ -68,10 +60,10 @@ export function PatientSheet({
 	});
 
 	const close = () => setParams({ patient: null, nouveau: null, modifier: null });
-	// On the form (new or Modifier): a click outside, Escape or ✕ asks first; « Annuler » doesn't.
+	// A click outside, Escape or ✕ asks first (on the form: « Annuler » doesn't).
 	const [leaving, setLeaving] = useState(false);
-	const stay = useRef<HTMLButtonElement>(null);
-	const requestClose = () => (creating || editing ? setLeaving(true) : void close());
+	const form = creating || editing;
+	const requestClose = () => setLeaving(true);
 	const refresh = () => {
 		void queryClient.invalidateQueries({ queryKey: ["patient", id] });
 		void queryClient.invalidateQueries({ queryKey: ["patient-appointments", id] });
@@ -83,7 +75,9 @@ export function PatientSheet({
 	return (
 		<>
 			<Sheet open={open} onOpenChange={(next) => !next && requestClose()}>
-				<SheetContent className={`w-full gap-0 data-[side=right]:sm:max-w-5xl ${SHEET_AT_END}`}>
+				<SheetContent
+					className={`w-full gap-0 data-[side=right]:sm:max-w-5xl ${SHEET_AT_END}`}
+				>
 					{creating ? (
 						<>
 							<SheetHeader className="border-b p-3">
@@ -163,38 +157,15 @@ export function PatientSheet({
 					)}
 				</SheetContent>
 			</Sheet>
-			<Dialog open={leaving} onOpenChange={setLeaving}>
-				<DialogContent
-					className="sm:max-w-md"
-					showCloseButton={false}
-					// « Rester » holds the focus: Enter never throws the typing away.
-					onOpenAutoFocus={(e) => {
-						e.preventDefault();
-						stay.current?.focus();
-					}}
-				>
-					<DialogHeader>
-						<DialogTitle>{t("sheet.leaveTitle")}</DialogTitle>
-						<DialogDescription>{t("sheet.leaveHint")}</DialogDescription>
-					</DialogHeader>
-					<DialogFooter>
-						<Button
-							type="button"
-							variant="outline"
-							className="text-destructive hover:text-destructive"
-							onClick={() => {
-								setLeaving(false);
-								void close();
-							}}
-						>
-							{t("sheet.leave")}
-						</Button>
-						<Button ref={stay} type="button" onClick={() => setLeaving(false)}>
-							{t("sheet.stay")}
-						</Button>
-					</DialogFooter>
-				</DialogContent>
-			</Dialog>
+			<LeaveDialog
+				open={leaving}
+				onStay={() => setLeaving(false)}
+				onLeave={() => {
+					setLeaving(false);
+					void close();
+				}}
+				{...(!form && { title: t("sheet.closeTitle"), hint: t("sheet.closeHint"), leave: t("sheet.close") })}
+			/>
 		</>
 	);
 }

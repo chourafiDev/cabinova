@@ -237,6 +237,7 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-12**
+  - **Auth pages redesigned** (connexion, mot de passe oublié, invitation, sécurité): split layout, the form on one side with icon fields, a « Connexion sécurisée » note and the language switch, a dark panel on the other in the theme's colours: a headline, a quote signed « L'équipe Cabinova » and the modules (Agenda, Salle d'attente, Dossier médical…), large screens only, mirrored in Arabic.
   - **Caisse du jour**: lists only the finished visits (Terminé), with an Acte column (the billed acts, or the booked one); the Rendez-vous column is gone.
   - **Comptabilité**: the mutuelle filter takes several at once (`?mutuelle=cnss,far`), in the page, its PDF and its Excel.
   - **Patients' last names in capitals**: shown so as they're typed and saved so by the API (« El Ouafi » → « EL OUAFI », accents kept); migration 0059 puts the existing ones in capitals too.

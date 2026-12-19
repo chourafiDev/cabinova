@@ -4,14 +4,14 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { IconSpinner } from "@/components/icons";
+import { IconLock, IconMail, IconSpinner } from "@/components/icons";
 import { PasswordInput } from "@/components/password-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { adoptLocale } from "@/i18n/config";
 import { ApiError, api } from "@/lib/api-client";
-import { AuthLabel, authButtonClass, authInputClass } from "../_components/auth-fields";
+import { AuthIconField, AuthLabel, authButtonClass, authInputClass } from "../_components/auth-fields";
 
 export function LoginForm({ next }: { next: string }) {
 	const router = useRouter();
@@ -81,7 +81,7 @@ export function LoginForm({ next }: { next: string }) {
 
 	if (challenge) {
 		return (
-			<form onSubmit={onVerify} className="mt-10 grid gap-6">
+			<form onSubmit={onVerify} className="mt-8 grid gap-5">
 				<p className="text-muted-foreground text-center text-sm">
 					{useBackup ? t("twoFactor.backup") : t("twoFactor.app")}
 				</p>
@@ -123,34 +123,38 @@ export function LoginForm({ next }: { next: string }) {
 	}
 
 	return (
-		<form onSubmit={onSubmit} className="mt-10 grid gap-6">
+		<form onSubmit={onSubmit} className="mt-8 grid gap-5">
 			<div className="grid gap-2">
 				<AuthLabel htmlFor="email">{t("email")}</AuthLabel>
-				<Input
-					id="email"
-					name="email"
-					type="email"
-					autoComplete="email"
-					placeholder={t("emailPlaceholder")}
-					required
-					className={authInputClass}
-				/>
+				<AuthIconField icon={IconMail}>
+					<Input
+						id="email"
+						name="email"
+						type="email"
+						autoComplete="email"
+						placeholder={t("emailPlaceholder")}
+						required
+						className={`${authInputClass} ps-11`}
+					/>
+				</AuthIconField>
 			</div>
 			<div className="grid gap-2">
 				<div className="flex items-baseline justify-between gap-3">
 					<AuthLabel htmlFor="password">{t("password")}</AuthLabel>
-					<Link href="/forgot-password" className="text-muted-foreground hover:text-foreground text-sm">
+					<Link href="/forgot-password" className="text-primary text-sm font-medium hover:underline">
 						{t("login.forgot")}
 					</Link>
 				</div>
-				<PasswordInput
-					id="password"
-					name="password"
-					autoComplete="current-password"
-					placeholder={t("passwordPlaceholder")}
-					required
-					className={authInputClass}
-				/>
+				<AuthIconField icon={IconLock}>
+					<PasswordInput
+						id="password"
+						name="password"
+						autoComplete="current-password"
+						placeholder={t("passwordPlaceholder")}
+						required
+						className={`${authInputClass} ps-11`}
+					/>
+				</AuthIconField>
 			</div>
 			<label className="text-muted-foreground flex items-center gap-2.5 text-sm">
 				<Checkbox checked={remember} onCheckedChange={(v) => setRemember(v === true)} />

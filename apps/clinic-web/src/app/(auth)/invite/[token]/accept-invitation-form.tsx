@@ -3,13 +3,13 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { IconSpinner } from "@/components/icons";
+import { IconLock, IconMail, IconSpinner } from "@/components/icons";
 import { PasswordInput } from "@/components/password-input";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { adoptLocale } from "@/i18n/config";
 import { ApiError, api } from "@/lib/api-client";
-import { AuthLabel, authButtonClass, authInputClass } from "../../_components/auth-fields";
+import { AuthIconField, AuthLabel, authButtonClass, authInputClass } from "../../_components/auth-fields";
 
 const MIN_LENGTH = 8;
 
@@ -57,31 +57,37 @@ export function AcceptInvitationForm({ token, email }: { token: string; email: s
 	}
 
 	return (
-		<form onSubmit={onSubmit} className="mt-10 grid gap-6">
+		<form onSubmit={onSubmit} className="mt-8 grid gap-5">
 			{/* Lets password managers save the login with the right e-mail. */}
-			<Input type="email" value={email} readOnly autoComplete="username" className={authInputClass} />
+			<AuthIconField icon={IconMail}>
+				<Input type="email" value={email} readOnly autoComplete="username" className={`${authInputClass} ps-11`} />
+			</AuthIconField>
 			<div className="grid gap-2">
 				<AuthLabel htmlFor="password">{t("password")}</AuthLabel>
-				<PasswordInput
-					id="password"
-					name="password"
-					autoComplete="new-password"
-					placeholder={t("invite.minLength", { min: MIN_LENGTH })}
-					required
-					minLength={MIN_LENGTH}
-					className={authInputClass}
-				/>
+				<AuthIconField icon={IconLock}>
+					<PasswordInput
+						id="password"
+						name="password"
+						autoComplete="new-password"
+						placeholder={t("invite.minLength", { min: MIN_LENGTH })}
+						required
+						minLength={MIN_LENGTH}
+						className={`${authInputClass} ps-11`}
+					/>
+				</AuthIconField>
 			</div>
 			<div className="grid gap-2">
 				<AuthLabel htmlFor="confirm">{t("invite.confirm")}</AuthLabel>
-				<PasswordInput
-					id="confirm"
-					name="confirm"
-					autoComplete="new-password"
-					placeholder={t("invite.confirmPlaceholder")}
-					required
-					className={authInputClass}
-				/>
+				<AuthIconField icon={IconLock}>
+					<PasswordInput
+						id="confirm"
+						name="confirm"
+						autoComplete="new-password"
+						placeholder={t("invite.confirmPlaceholder")}
+						required
+						className={`${authInputClass} ps-11`}
+					/>
+				</AuthIconField>
 			</div>
 			{error && (
 				<p role="alert" className="text-destructive -mt-2 text-sm">

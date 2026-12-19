@@ -597,7 +597,7 @@ export function DossierView({
 						{p ? (
 							// Who, in a word (the patient card has the rest), then what must not be missed.
 							<div className="grid min-w-0">
-								<h1 className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-lg leading-tight font-semibold">
+								<h1 className="flex flex-wrap items-baseline mb-2 gap-x-2 gap-y-1 text-lg leading-tight font-semibold">
 									<span className="truncate">{fullName(p)}</span>
 									
 									{/* Every act on the visit's bill; before billing, the act booked. */}
