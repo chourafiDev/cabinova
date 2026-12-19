@@ -206,6 +206,8 @@ describe('clinic: payments', () => {
       total: 55000,
       paid: 55000,
       mutuelle: true,
+      // The billed acts, shown as badges in the lists.
+      acts: expect.arrayContaining([expect.objectContaining({ name: consultation.name })]),
     });
 
     // Paid in full: the acts are final, for everyone.
@@ -432,7 +434,12 @@ describe('clinic: payments', () => {
     expect(Date.now() - new Date(visit.completedAt).getTime()).toBeLessThan(
       60_000,
     );
-    expect(visit.charge).toEqual({ total: account.total, paid: account.paid, mutuelle: account.mutuelle });
+    expect(visit.charge).toEqual({
+      total: account.total,
+      paid: account.paid,
+      mutuelle: account.mutuelle,
+      acts: expect.any(Array),
+    });
 
     // Back to "in consultation" (a slip): no longer finished.
     await cab(owner)
