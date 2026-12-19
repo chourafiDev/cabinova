@@ -3,10 +3,13 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { IconSearch } from "@/components/icons";
+import { IconChevronDown, IconSearch } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ACCOUNTING_BALANCES, COVERAGES } from "@/lib/accounting";
+import { ACCOUNTING_BALANCES, type Coverage, COVERAGES } from "@/lib/accounting";
 import { HISTORY_PRESETS, type HistoryPreset } from "@/lib/payments";
 import { spaceLabel } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
@@ -32,7 +35,6 @@ export function AccountingFilters({
 	const params = useSearchParams();
 	const t = useTranslations("accounting");
 	const payments = useTranslations("payments");
-	const common = useTranslations("common");
 
 	const go = (changes: Record<string, string | null>) => {
 		const next = new URLSearchParams(params.toString());
@@ -112,19 +114,10 @@ export function AccountingFilters({
 						className="h-8 ps-8"
 					/>
 				</div>
-				<Select value={params.get("mutuelle") ?? ALL} onValueChange={(v) => go({ mutuelle: v === ALL ? null : v })}>
-					<SelectTrigger size="sm" className="w-auto min-w-44" aria-label={t("coverage")}>
-						<SelectValue />
-					</SelectTrigger>
-					<SelectContent>
-						<SelectItem value={ALL}>{t("allCoverages")}</SelectItem>
-						{COVERAGES.map((c) => (
-							<SelectItem key={c} value={c}>
-								{common(`coverage.${c}`)}
-							</SelectItem>
-						))}
-					</SelectContent>
-				</Select>
+				<CoverageFilter
+					value={COVERAGES.filter((c) => (params.get("mutuelle") ?? "").split(",").includes(c))}
+					onChange={(list) => go({ mutuelle: list.length ? list.join(",") : null })}
+				/>
 				<div className="bg-muted flex rounded-lg p-0.5 text-sm" role="group" aria-label={t("balance.label")}>
 					{[ALL, ...ACCOUNTING_BALANCES].map((b) => (
 						<button
@@ -143,5 +136,54 @@ export function AccountingFilters({
 				</div>
 			</div>
 		</div>
+	);
+}
+
+/** Mutuelles to show, several at once (none ticked: every one). */
+function CoverageFilter({ value, onChange }: { value: Coverage[]; onChange: (list: Coverage[]) => void }) {
+	const t = useTranslations("accounting");
+	const common = useTranslations("common");
+	const label =
+		value.length === 0
+			? t("allCoverages")
+			: value.length === 1
+				? common(`coverage.${value[0]}`)
+				: t("someCoverages", { count: value.length });
+	// Kept in the list's order, whatever the order of the clicks.
+	const toggle = (c: Coverage, on: boolean) => onChange(COVERAGES.filter((x) => (x === c ? on : value.includes(x))));
+
+	return (
+		<Popover>
+			<PopoverTrigger asChild>
+				<Button
+					variant="outline"
+					size="sm"
+					className={cn("min-w-44 justify-between gap-2 font-normal", value.length > 0 && "border-primary")}
+					aria-label={t("coverage")}
+				>
+					<span className="truncate">{label}</span>
+					<IconChevronDown className="text-muted-foreground" />
+				</Button>
+			</PopoverTrigger>
+			<PopoverContent align="start" className="w-60 p-1">
+				<ul role="group" aria-label={t("coverage")}>
+					{COVERAGES.map((c) => (
+						<li key={c}>
+							<label className="hover:bg-muted flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm">
+								<Checkbox checked={value.includes(c)} onCheckedChange={(on) => toggle(c, on === true)} />
+								<span className="min-w-0 flex-1 truncate">{common(`coverage.${c}`)}</span>
+							</label>
+						</li>
+					))}
+				</ul>
+				{value.length > 0 && (
+					<div className="mt-1 border-t pt-1">
+						<Button variant="ghost" size="sm" className="text-muted-foreground w-full" onClick={() => onChange([])}>
+							{t("allCoverages")}
+						</Button>
+					</div>
+				)}
+			</PopoverContent>
+		</Popover>
 	);
 }

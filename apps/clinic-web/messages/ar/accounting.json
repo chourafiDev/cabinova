@@ -4,6 +4,7 @@
   "search": "ابحث عن مريض (الاسم، البطاقة، الهاتف، الرقم)",
   "coverage": "التغطية",
   "allCoverages": "كل التغطيات",
+  "someCoverages": "{count} تعاضديات",
   "balance": {
     "label": "الرصيد",
     "all": "الكل",

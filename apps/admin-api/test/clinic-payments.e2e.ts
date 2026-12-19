@@ -227,7 +227,7 @@ describe('clinic: payments', () => {
       method: 'card',
       reference: 'TPE 0042',
       total: 55000,
-      patient: { lastName: 'Alaoui' },
+      patient: { lastName: 'ALAOUI' },
       cabinet: { name: `Cabinet ${SUB}` },
     });
     expect(receipt.items).toHaveLength(2);
@@ -537,7 +537,7 @@ describe('clinic: payments', () => {
     // Who owes most first.
     expect(body.patients[0]).toMatchObject({
       id: patientId,
-      lastName: 'Alaoui',
+      lastName: 'ALAOUI',
       visits: 1,
       mutuelleVisits: 1,
       billed: 55000,
@@ -549,7 +549,7 @@ describe('clinic: payments', () => {
       .get('/accounting/patients')
       .query({ balance: 'due' })
       .expect(200);
-    expect(due.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['Alaoui']);
+    expect(due.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI']);
     expect(due.totals.due).toBe(35000);
 
     const { body: found } = await cab(owner)
@@ -557,20 +557,27 @@ describe('clinic: payments', () => {
       .query({ search: 'tazi', balance: 'settled' })
       .expect(200);
     expect(found.patients).toHaveLength(1);
-    expect(found.patients[0]).toMatchObject({ lastName: 'Tazi', discount: 5000, billed: 0, due: 0 });
+    expect(found.patients[0]).toMatchObject({ lastName: 'TAZI', discount: 5000, billed: 0, due: 0 });
 
     const { body: none } = await cab(owner)
       .get('/accounting/patients')
       .query({ coverage: 'cnops' })
       .expect(200);
     expect(none.totals.patients).toBe(0);
+    // Several mutuelles at once (Alaoui is at the CNSS).
+    const { body: several } = await cab(owner)
+      .get('/accounting/patients')
+      .query({ coverage: 'cnops,cnss', all: '1' })
+      .expect(200);
+    expect(several.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI']);
+    await cab(owner).get('/accounting/patients').query({ coverage: 'cnss,nope' }).expect(400);
     await cab(owner).get('/accounting/patients').query({ sort: 'nope' }).expect(400);
     // The exports take every line at once.
     const { body: all } = await cab(owner)
       .get('/accounting/patients')
       .query({ all: '1', sort: 'name' })
       .expect(200);
-    expect(all.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['Alaoui', 'Tazi']);
+    expect(all.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI', 'TAZI']);
     expect(all.pageCount).toBe(1);
   });
 });

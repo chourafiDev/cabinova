@@ -151,6 +151,8 @@ export type Desk = {
 		/** Who took the payment(s); null while nothing is paid. */
 		cashier: string | null;
 		chargeId: string | null;
+		/** The acts billed; before billing, the act booked. */
+		acts: { name: string; short: string | null; color: ActColor | null }[];
 		total: number | null;
 		paid: number;
 		balance: number | null;

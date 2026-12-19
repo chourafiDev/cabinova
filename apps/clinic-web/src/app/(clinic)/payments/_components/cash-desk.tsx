@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
+import { ActBadges } from "@/components/act-badge";
 import { useCurrentUser } from "@/components/current-user";
 import {
 	IconCalendarCheck,
@@ -39,7 +39,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TableColumns } from "@/components/table-columns";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
-import type { AppointmentStatus } from "@/lib/appointments";
 import { formatFileNumber } from "@/lib/patients";
 import { type Desk, type PaymentMethod, parseMad } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
@@ -101,7 +100,9 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 			</div>
 		);
 	}
-	const { visits, closed, day, summary } = desk.data;
+	const { closed, day, summary } = desk.data;
+	// Only the visits that are over (Terminé): the ones to collect. The figures above count the whole day.
+	const visits = desk.data.visits.filter((v) => v.status === "completed");
 	const today = t("kpi.today");
 
 	return (
@@ -159,8 +160,8 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 							table="cash-desk"
 							columns={[
 								{ id: "time", label: t("time") },
+								{ id: "act", label: t("act") },
 								{ id: "cashier", label: t("cashier") },
-								{ id: "appointment", label: t("appointment") },
 								{ id: "amount", label: t("amount") },
 								{ id: "settlement", label: t("settlement") },
 								{ id: "rest", label: t("rest") },
@@ -181,8 +182,8 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 							<TableRow>
 								<TableHead data-col="time" className="w-16">{t("time")}</TableHead>
 								<TableHead>{t("patient")}</TableHead>
+								<TableHead data-col="act">{t("act")}</TableHead>
 								<TableHead data-col="cashier" className="hidden md:table-cell">{t("cashier")}</TableHead>
-								<TableHead data-col="appointment" className="hidden lg:table-cell">{t("appointment")}</TableHead>
 								<TableHead data-col="amount" className="text-end">{t("amount")}</TableHead>
 								<TableHead data-col="settlement">{t("settlement")}</TableHead>
 								<TableHead data-col="rest" className="text-end">{t("rest")}</TableHead>
@@ -201,11 +202,11 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 											</div>
 											<div className="text-muted-foreground text-xs tabular-nums">{formatFileNumber(v.patient.fileNumber)}</div>
 										</TableCell>
+										<TableCell data-col="act">
+											{v.acts.length ? <ActBadges acts={v.acts} max={3} /> : <EmptyValue kind="noReason" />}
+										</TableCell>
 										<TableCell data-col="cashier" className="text-muted-foreground hidden md:table-cell">
 											{v.cashier ?? <EmptyValue kind="notCollected" />}
-										</TableCell>
-										<TableCell data-col="appointment" className="hidden lg:table-cell">
-											<AppointmentStatusBadge status={v.status as AppointmentStatus} />
 										</TableCell>
 										<TableCell data-col="amount" className="text-end tabular-nums">{v.total === null ? <EmptyValue kind="notBilled" /> : mad(v.total)}</TableCell>
 										<TableCell data-col="settlement">

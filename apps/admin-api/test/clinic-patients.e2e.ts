@@ -106,12 +106,13 @@ describe('clinic: patients', () => {
       (await atlas().get('/patients').query({ search }).expect(200)).body.data
         .map((p: { lastName: string }) => p.lastName)
         .sort();
-    expect(await find('benjelloun')).toEqual(['Benjélloun']);
-    expect(await find('zahra el idrissi')).toEqual(['El Idrissi']);
-    expect(await find('idrissi fatima')).toEqual(['El Idrissi']);
-    expect(await find('ab1234')).toEqual(['El Idrissi']);
-    expect(await find('0612 34')).toEqual(['El Idrissi']);
-    expect(await find('2')).toEqual(['Benjélloun']);
+    // Saved in capitals, whatever was typed.
+    expect(await find('benjelloun')).toEqual(['BENJÉLLOUN']);
+    expect(await find('zahra el idrissi')).toEqual(['EL IDRISSI']);
+    expect(await find('idrissi fatima')).toEqual(['EL IDRISSI']);
+    expect(await find('ab1234')).toEqual(['EL IDRISSI']);
+    expect(await find('0612 34')).toEqual(['EL IDRISSI']);
+    expect(await find('2')).toEqual(['BENJÉLLOUN']);
     expect(await find('%')).toEqual([]);
   });
 
@@ -294,7 +295,7 @@ describe('clinic: patients', () => {
       .get('/patients/homonyms?firstName=youssef&lastName=EL%20%20IDRISSI%20')
       .expect(200);
     expect(found).toEqual([
-      expect.objectContaining({ id: first.id, lastName: 'El Idrissi' }),
+      expect.objectContaining({ id: first.id, lastName: 'EL IDRISSI' }),
     ]);
     const { body: swapped } = await atlas()
       .get('/patients/homonyms?firstName=El%20Idrissi&lastName=Youssef')

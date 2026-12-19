@@ -12,7 +12,7 @@ import {
 	CheckoutPanel,
 	type PriceHandle,
 } from "@/app/(clinic)/payments/_components/checkout-dialog";
-import { ActBadge } from "@/components/act-badge";
+import { ActBadge, ActBadges } from "@/components/act-badge";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
 import { DossierLoadingOverlay } from "@/components/dossier-loading";
 import {
@@ -600,9 +600,13 @@ export function DossierView({
 								<h1 className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-lg leading-tight font-semibold">
 									<span className="truncate">{fullName(p)}</span>
 									
-									{appointment && appointment.reason && (
-										<ActBadge name={appointment.reason} />
-									)}
+									{/* Every act on the visit's bill; before billing, the act booked. */}
+									{appointment &&
+										(appointment.charge?.acts.length ? (
+											<ActBadges acts={appointment.charge.acts} max={appointment.charge.acts.length} className="self-center" />
+										) : (
+											appointment.reason && <ActBadge name={appointment.reason} />
+										))}
 								</h1>
 								<ClinicalAlerts patient={p} />
 							</div>

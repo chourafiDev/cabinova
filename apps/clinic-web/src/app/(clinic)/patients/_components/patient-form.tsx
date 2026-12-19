@@ -228,7 +228,16 @@ export function PatientForm({
 				<Label htmlFor={name} required={required}>
 					{label}
 				</Label>
-				<Input id={name} aria-invalid={!!errors[name]} {...rest} {...form.register(name)} />
+				<Input
+					id={name}
+					aria-invalid={!!errors[name]}
+					{...rest}
+					{...form.register(
+						name,
+						// The last name is always in capitals: shown so as it's typed, saved so.
+						name === "lastName" ? { setValueAs: (v: string) => v?.toLocaleUpperCase("fr-FR") } : undefined,
+					)}
+				/>
 				<FieldError errors={[errors[name]]} />
 			</Field>
 		);
@@ -255,7 +264,7 @@ export function PatientForm({
 			<div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-3">
 				<section className="grid gap-4">
 					<div className="grid gap-4 sm:grid-cols-2">
-						{input("lastName", t("lastName"), { required: true, autoComplete: "off", autoFocus })}
+						{input("lastName", t("lastName"), { required: true, autoComplete: "off", autoFocus, className: "uppercase placeholder:normal-case" })}
 						{input("firstName", t("firstName"), { required: true, autoComplete: "off" })}
 					</div>
 					{homonyms.length > 0 && (

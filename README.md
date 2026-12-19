@@ -237,6 +237,9 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-12**
+  - **Caisse du jour**: lists only the finished visits (Terminé), with an Acte column (the billed acts, or the booked one); the Rendez-vous column is gone.
+  - **Comptabilité**: the mutuelle filter takes several at once (`?mutuelle=cnss,far`), in the page, its PDF and its Excel.
+  - **Patients' last names in capitals**: shown so as they're typed and saved so by the API (« El Ouafi » → « EL OUAFI », accents kept); migration 0059 puts the existing ones in capitals too.
   - **Paramètres › Mes modèles** (doctors): a tab each for Compte rendu, Lettre, Bilan, Ordonnance and Certificat, the doctor's own models. Comptes rendus and lettres (new `document_models` table, migration 0058) show first in the dossier's example picker, with the patient's blanks filled; an ordonnance type (medicines, posology, duration, advice) is added to the visit's ordonnance from « Ordonnance type », withdrawn medicines flagged as when renewing; bilans and certificats use the models the dossier already had.
   - **Paramètres on two levels**: tabs for the groups (Mon compte, Cabinet, Agenda & tarifs, Sécurité), the group's sections as a row below; a new section only needs its `group` in `SETTINGS_SECTIONS`.
   - **Dossier: Constantes | Cycle glycémique**: the left column's card has two tabs; Cycle glycémique shows the latest 3 days as on the paper sheet (a column per meal, avant / 2 h après, amber over target, red under 0,70), « Tout voir » opens every day, editable, in a side sheet (a day typed there is linked to the visit). The constantes' note shows above their tiles.

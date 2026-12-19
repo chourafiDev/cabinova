@@ -104,7 +104,7 @@ describe('clinic: certificates', () => {
       .get(`/certificates/${period.id}/print`)
       .expect(200);
     expect(printed).toMatchObject({
-      patient: { lastName: 'Benabbou' },
+      patient: { lastName: 'BENABBOU' },
       cabinet: { name: `Cabinet ${SUB}` },
     });
 

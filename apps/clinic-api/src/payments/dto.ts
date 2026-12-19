@@ -230,9 +230,15 @@ export class AccountingQuery extends PaymentsQuery {
   @MaxLength(100)
   search?: string;
 
+  /** One or several mutuelles: "cnss,far". */
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.split(',').map((v) => v.trim()).filter(Boolean) : value,
+  )
   @IsOptional()
-  @IsIn(COVERAGES)
-  coverage?: (typeof COVERAGES)[number];
+  @IsArray()
+  @ArrayMaxSize(COVERAGES.length)
+  @IsIn(COVERAGES, { each: true })
+  coverage?: (typeof COVERAGES)[number][];
 
   /** Only patients who still owe something, or only those settled. */
   @IsOptional()

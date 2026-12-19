@@ -575,6 +575,18 @@ export class PaymentsService {
                   'lastName', pa.last_name, 'fileNumber', pa.file_number) as patient,
                 u.name as practitioner, c.id as "chargeId", c.total,
                 (select ${PAID} from payments where charge_id = c.id) as paid,
+                -- The acts billed (in the bill's order); before billing, the act booked.
+                coalesce(
+                  (select json_agg(json_build_object('name', ci.label, 'short', ac.abbreviation, 'color', ac.color)
+                          order by ci.position)
+                     from charge_items ci left join acts ac on ac.id = ci.act_id
+                    where ci.charge_id = c.id),
+                  case when a.reason is not null then json_build_array(json_build_object(
+                    'name', a.reason,
+                    'short', (select ac.abbreviation from acts ac where lower(ac.name) = lower(a.reason) limit 1),
+                    'color', (select ac.color from acts ac where lower(ac.name) = lower(a.reason) limit 1)))
+                  end,
+                  '[]'::json) as acts,
                 -- Who took the money (each cashier once, first payment first).
                 (select string_agg(name, ', ' order by first_at) from (
                    select rb.name, min(p.received_at) as first_at
@@ -807,9 +819,9 @@ export class PaymentsService {
     const { from, to, spaceIds } = this.scope(accessible, query);
     const params: unknown[] = [from, to, spaceIds];
     const where: string[] = [];
-    if (query.coverage) {
+    if (query.coverage?.length) {
       params.push(query.coverage);
-      where.push(`pa.coverage = $${params.length}`);
+      where.push(`pa.coverage::text = any($${params.length})`);
     }
     const search =
       query.search && patientSearch(query.search, params.length + 1, 'pa.');

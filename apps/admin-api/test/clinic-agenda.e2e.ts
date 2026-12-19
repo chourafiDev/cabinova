@@ -98,7 +98,7 @@ describe('clinic: agenda', () => {
       status: 'scheduled',
       reason: 'Fièvre',
       arrivedAt: null,
-      patient: { id: patientId, lastName: 'Alaoui', fileNumber: 1 },
+      patient: { id: patientId, lastName: 'ALAOUI', fileNumber: 1 },
       practitioner: { id: doctorId },
     });
     expect(new Date(body.startsAt).toISOString()).toBe(

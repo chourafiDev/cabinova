@@ -42,7 +42,7 @@ export default async function AccountingPrintPage({ searchParams }: PageProps<"/
 	const multiSpace = (spaces?.spaces.length ?? 0) > 1;
 	const applied = [
 		multiSpace && `Espace : ${space ? spaceLabel(space) : "tous"}`,
-		filters.coverage && `Mutuelle : ${COVERAGE_LABELS[filters.coverage]}`,
+		filters.coverages.length > 0 && `Mutuelle : ${filters.coverages.map((c) => COVERAGE_LABELS[c]).join(", ")}`,
 		filters.balance && `Solde : ${filters.balance === "due" ? "reste dû" : "soldés"}`,
 		filters.search && `Recherche : « ${filters.search} »`,
 	].filter(Boolean);

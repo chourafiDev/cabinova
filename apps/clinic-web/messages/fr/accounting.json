@@ -4,6 +4,7 @@
   "search": "Rechercher un patient (nom, CIN, téléphone, N°)",
   "coverage": "Mutuelle",
   "allCoverages": "Toutes les mutuelles",
+  "someCoverages": "{count} mutuelles",
   "balance": {
     "label": "Solde",
     "all": "Tous",

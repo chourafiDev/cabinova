@@ -77,7 +77,9 @@ export function accountingFilters(params: Record<string, string | string[] | und
 	const range = du && au && DAY.test(du) && DAY.test(au) && du <= au ? { from: du, to: au } : null;
 	const space = one(params.espace) ?? null;
 	const search = one(params.q)?.trim() ?? "";
-	const coverage = COVERAGES.find((c) => c === one(params.mutuelle)) ?? null;
+	// One or several: ?mutuelle=cnss,far (kept in the list's order).
+	const picked = (one(params.mutuelle) ?? "").split(",");
+	const coverages = COVERAGES.filter((c) => picked.includes(c));
 	const balance = ACCOUNTING_BALANCES.find((b) => b === one(params.solde)) ?? null;
 	const sort: AccountingSort = ACCOUNTING_SORTS.find((s) => s === one(params.tri)) ?? "due";
 	const page = Math.max(1, Number(one(params.page)) || 1);
@@ -86,9 +88,9 @@ export function accountingFilters(params: Record<string, string | string[] | und
 		const query = new URLSearchParams({ ...(range ?? presetPeriod(preset)), sort, ...extra });
 		if (space) query.set("space", space);
 		if (search) query.set("search", search);
-		if (coverage) query.set("coverage", coverage);
+		if (coverages.length) query.set("coverage", coverages.join(","));
 		if (balance) query.set("balance", balance);
 		return query;
 	};
-	return { preset, range, space, search, coverage, balance, sort, page, apiQuery };
+	return { preset, range, space, search, coverages, balance, sort, page, apiQuery };
 }

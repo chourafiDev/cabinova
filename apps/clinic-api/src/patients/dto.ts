@@ -53,6 +53,12 @@ const clean = () =>
     typeof value === 'string' ? value.trim() || null : value,
   );
 
+/** A last name is always in capitals ("El Ouafi" → "EL OUAFI"); trimmed, empty → null. */
+const upper = () =>
+  Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLocaleUpperCase('fr-FR') || null : value,
+  );
+
 /**
  * "06 12-34 56 78" → "0612345678" (keeps a leading +). Input without digits
  * is kept as is so validation rejects it instead of silently clearing it.
@@ -73,7 +79,7 @@ export class PatientDto {
   @MaxLength(80)
   firstName: string;
 
-  @clean()
+  @upper()
   @IsString()
   @MinLength(1)
   @MaxLength(80)
@@ -171,7 +177,7 @@ export class HomonymsQuery {
   @MaxLength(80)
   firstName: string;
 
-  @clean()
+  @upper()
   @IsString()
   @MinLength(1)
   @MaxLength(80)
