@@ -143,13 +143,18 @@
     "historique": "السجل",
     "bilanBiologique": "التحاليل البيولوجية",
     "documents": "الوثائق",
-    "lettres": "الرسائل"
+    "lettres": "الرسائل",
+    "accompagnant": "المرافق"
   },
   "prescription": {
     "title": "الوصفة الطبية",
     "print": "طباعة",
     "renew": "تجديد وصفة {date}",
     "renewed": "{count, plural, one {أُخذ دواء واحد} two {أُخذ دواءان} few {أُخذت # أدوية} many {أُخذ # دواءً} other {أُخذ # دواء}} من وصفة {date}.",
+    "models": "وصفة نموذجية",
+    "modelSearch": "البحث عن وصفة نموذجية…",
+    "modelEmpty": "لم يتم العثور على وصفة نموذجية.",
+    "modelAdded": "تمت إضافة « {name} »: {count, plural, one {دواء واحد} other {# أدوية}}.",
     "saveFirst": "تعذّر حفظ الوصفة: حاول مرة أخرى قبل الطباعة.",
     "medication": "الدواء",
     "posology": "طريقة الاستعمال",
@@ -206,12 +211,23 @@
     },
     "watch": "للمراقبة",
     "historyCount": "السجل ({count})",
+    "tabs": {
+      "vitals": "المؤشرات",
+      "glycemia": "دورة السكر"
+    },
+    "glycemiaEmpty": "لم يتم إدخال أي يوم من دورة السكر.",
+    "glycemiaAll": "عرض الكل ({count})",
+    "glycemiaSheetDescription": "كل يوم من ورقة المريض، قبل كل وجبة وبعدها بساعتين (غ/ل).",
+    "note": "ملاحظة",
     "high": "مرتفعة",
     "low": "منخفضة",
     "toWatch": "{count, plural, one {قيمة واحدة للمراقبة} other {# قيم للمراقبة}}"
   },
   "planned": {
     "title": "قريبًا"
+  },
+  "folded": {
+    "open": "تعديل"
   },
   "certificate": {
     "title": "شهادة طبية",
@@ -281,13 +297,15 @@
     "forCompanion": "لِـ {name}",
     "historyTitle": "{count, plural, one {شهادة واحدة} two {شهادتان} few {# شهادات} many {# شهادة} other {# شهادة}}",
     "add": "إضافة شهادة",
+    "addAnother": "إضافة شهادة أخرى",
+    "fillFirst": "اكتب أولاً الشهادة الحالية.",
     "remove": "إزالة",
     "noneForVisit": "لا توجد شهادة لهذا الفحص.",
     "deliveredWithFinish": "تُسلَّم عند « إنهاء » الفحص؛ تطبعها مباشرة بعد ذلك.",
     "textMissing": "اختر نموذج شهادة أو اكتب نصها.",
     "addForCompanion": "لمرافق",
     "titleCompanion": "شهادة · مرافق",
-    "titleFor": "شهادة · {patient}"
+    "titleFor": "شهادة{n, select, 1 {} other { {n}}} · {patient}"
   },
   "backToPatients": "قائمة المرضى",
   "payments": {
@@ -437,14 +455,15 @@
     "companionNameMissing": "أدخل اسم المرافق.",
     "forCompanion": "لـ {name}",
     "add": "إضافة تحليل",
+    "addAnother": "إضافة تحليل آخر",
+    "fillFirst": "املأ أولاً التحليل الحالي.",
     "addForCompanion": "لمرافق",
     "noneForVisit": "لا توجد تحاليل بيولوجية لهذا الفحص.",
-    "titleFor": "تحليل بيولوجي · {patient}",
+    "titleFor": "تحليل بيولوجي{n, select, 1 {} other { {n}}} · {patient}",
     "titleCompanion": "تحليل بيولوجي · مرافق",
     "removeForm": "إزالة",
     "savedWithFinish": "يُحفظ عند « إنهاء » الفحص؛ تطبعه مباشرة بعد ذلك.",
-    "companionAlready": "للمرافق تحليل بالفعل في هذه الزيارة.",
-    "patientAlready": "للمريض تحليل بالفعل في هذه الزيارة."
+    "companionAlready": "للمرافق تحليل بالفعل في هذه الزيارة."
   },
   "letters": {
     "title": "رسالة جديدة",
@@ -464,6 +483,7 @@
     "open": "تعديل",
     "reprint": "طباعة",
     "examples": "نماذج الرسائل",
+    "mine": "نماذجي",
     "examplePlaceholder": "ابدأ من نموذج رسالة…",
     "exampleSearch": "بحث (توجيه، مستعجلات، طبيب القلب…)",
     "exampleEmpty": "لا يوجد نموذج مطابق.",
@@ -489,6 +509,7 @@
     "open": "تعديل",
     "reprint": "طباعة",
     "examples": "نماذج التقارير",
+    "mine": "نماذجي",
     "examplePlaceholder": "ابدأ من نموذج تقرير…",
     "exampleSearch": "بحث (استشارة، تخطيط القلب، فحص بالصدى…)",
     "exampleEmpty": "لا يوجد نموذج مطابق.",
@@ -555,7 +576,7 @@
   "finishSummary": {
     "title": "انتهى الفحص",
     "description": "اطبع الوثائق التي ستُسلَّم للمريض.",
-    "back": "العودة إلى المواعيد",
+    "back": "العودة إلى قاعة الانتظار",
     "forCompanion": "{name} (مرافق)",
     "printAll": "طباعة الكل والإغلاق"
   },

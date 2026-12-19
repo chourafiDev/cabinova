@@ -57,7 +57,7 @@ export function MotifsManager({ motifs }: { motifs: ManagedMotif[] }) {
 					<ul className={SHEET_LIST}>
 						{motifs.map((s) => (
 							<li key={s.id} className="flex items-center gap-3 px-5 py-2">
-								<span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
+								<span className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</span>
 								<span className="text-muted-foreground shrink-0 text-xs">{t("appointments", { count: s.appointments })}</span>
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>

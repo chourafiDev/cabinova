@@ -6,7 +6,6 @@ import { format } from "date-fns";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Abbreviation } from "@/components/act-picker";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
 import { DatePicker } from "@/components/date-picker";
 import { EmptyValue } from "@/components/empty-value";
@@ -23,6 +22,7 @@ import { fold } from "@/lib/format";
 import { type Act } from "@/lib/payments";
 import { formatFileNumber, formatPhone, fullName } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
+import { AppointmentActs } from "./appointment-acts";
 import { DayRowActions } from "./day-row-actions";
 import { useToday } from "./use-today";
 
@@ -182,10 +182,7 @@ export function DayList({ practitioners }: { practitioners: Practitioner[] }) {
 										</TableCell>
 									)}
 									<TableCell data-col="act" className="text-muted-foreground hidden max-w-56 sm:table-cell">
-										<span className="flex items-center gap-1.5 truncate">
-											{a.reasonShort && <Abbreviation>{a.reasonShort}</Abbreviation>}
-											<span className="truncate">{a.reason ?? <EmptyValue kind="noReason" />}</span>
-										</span>
+										<AppointmentActs appointment={a} />
 									</TableCell>
 									<TableCell data-col="status">
 										<AppointmentStatusBadge status={a.status} />

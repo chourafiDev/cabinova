@@ -5,6 +5,7 @@ import { differenceInCalendarDays, endOfDay } from "date-fns";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { ActBadge } from "@/components/act-badge";
 import { IconCalendarCheck, IconSpinner, IconUserCheck } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import {
@@ -17,7 +18,6 @@ import {
 } from "@/components/ui/dialog";
 import { api } from "@/lib/api-client";
 import { type Appointment, APPOINTMENTS_KEY } from "@/lib/appointments";
-import { actChip } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
 
 /** What the walk-in uses when the form gives nothing: the booked appointment's own doctor, act and motifs. */
@@ -126,11 +126,7 @@ export function UpcomingAppointmentNotice({
 					</p>
 					<p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
 						<span className="truncate">{next.practitioner.name}</span>
-						{next.reason && (
-							<span className="max-w-40 shrink-0 truncate rounded-md px-1.5 py-px font-medium" style={actChip(next.reasonColor ?? "gray")}>
-								{next.reason}
-							</span>
-						)}
+						{next.reason && <ActBadge name={next.reason} short={next.reasonShort} color={next.reasonColor} />}
 					</p>
 				</div>
 			</div>

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { toast } from "sonner";
 import {
+	IconChevronsUpDown,
 	IconEdit,
 	IconHistory,
 	IconPill,
@@ -17,9 +18,12 @@ import {
 } from "@/components/icons";
 import { RichTextEditor } from "@/components/rich-text-editor";
 import { Button } from "@/components/ui/button";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Input } from "@/components/ui/input";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
+import { type DocumentModel, documentModelsKey } from "@/lib/document-models";
 import { CUSTOM_MEDICATIONS_KEY, MEDICATION_OVERRIDES_KEY, type RenewalWarning } from "@/lib/medications";
 import {
 	ADVICE_HEADING,
@@ -29,6 +33,7 @@ import {
 	newItem,
 	type PastPrescription,
 	type Prescription,
+	type PrescriptionItem,
 	prescriptionLine,
 	toItems,
 } from "@/lib/prescriptions";
@@ -244,16 +249,15 @@ export function PrescriptionEditor({
 	 * Lines whose medicine has been withdrawn since are kept, flagged: the
 	 * doctor decides.
 	 */
-	const renew = async () => {
-		if (!previous) return;
+	const addLines = async (items: PrescriptionItem[], notes: string | null) => {
 		let warnings: RenewalWarning[] = [];
-		if (previous.items.some((i) => i.ammpsId || i.customMedicationId)) {
+		if (items.some((i) => i.ammpsId || i.customMedicationId)) {
 			try {
 				({ warnings } = await api<{ warnings: RenewalWarning[] }>("/medications/check-renewal", {
 					method: "POST",
 					// Only what the check reads (the API refuses other fields).
 					body: JSON.stringify({
-						items: previous.items.map(({ medication, ammpsId, customMedicationId }) => ({
+						items: items.map(({ medication, ammpsId, customMedicationId }) => ({
 							medication,
 							ammpsId: ammpsId ?? null,
 							customMedicationId: customMedicationId ?? null,
@@ -269,12 +273,23 @@ export function PrescriptionEditor({
 			...d,
 			items: [
 				...d.items.filter((i) => i.medication.trim()),
-				...previous.items.map((i, index) => ({ ...newItem(i), warning: flagged.get(index) })),
+				...items.map((i, index) => ({ ...newItem(i), warning: flagged.get(index) })),
 			],
-			notes: d.notes.trim() ? d.notes : (previous.notes ?? ""),
+			notes: d.notes.trim() ? d.notes : (notes ?? ""),
 		}));
-		toast.success(t("renewed", { count: previous.items.length, date: fmt.date(previous.date) }));
 		if (warnings.length) toast.warning(t("renewWarnings", { count: warnings.length }), { duration: 8000 });
+	};
+
+	const renew = async () => {
+		if (!previous) return;
+		await addLines(previous.items, previous.notes);
+		toast.success(t("renewed", { count: previous.items.length, date: fmt.date(previous.date) }));
+	};
+
+	/** An ordonnance type of the doctor's (Paramètres › Mes modèles): its lines after what's written. */
+	const applyModel = async (model: DocumentModel) => {
+		await addLines(model.items, model.notes);
+		toast.success(t("modelAdded", { name: model.name, count: model.items.length }));
 	};
 
 	/** A suggestion picked in the form: its printed label, where it comes from, and the usual posology unless one is typed. */
@@ -359,6 +374,7 @@ export function PrescriptionEditor({
 				</span>
 				<h2 className="text-sm font-medium">{t("title")}</h2>
 				<div className="ms-auto flex flex-wrap items-center gap-2">
+					<ModelPicker onPick={(m) => void applyModel(m)} />
 					{previous && (
 						<Button type="button" variant="outline" size="sm" onClick={() => void renew()}>
 							<IconHistory /> {t("renew", { date: fmt.date(previous.date, { day: "numeric", month: "short" }) })}
@@ -477,5 +493,52 @@ export function PrescriptionEditor({
 				</div>
 			</div>
 		</section>
+	);
+}
+
+/** The doctor's ordonnances types (Paramètres › Mes modèles), searched by name; nothing shown when they have none. */
+function ModelPicker({ onPick }: { onPick: (model: DocumentModel) => void }) {
+	const t = useTranslations("dossier.prescription");
+	const [open, setOpen] = useState(false);
+	const models = useQuery({
+		queryKey: documentModelsKey("prescription"),
+		queryFn: () => api<DocumentModel[]>("/document-models?kind=prescription"),
+	});
+	if (!models.data?.length) return null;
+
+	return (
+		<Popover open={open} onOpenChange={setOpen}>
+			<PopoverTrigger asChild>
+				<Button type="button" variant="outline" size="sm" role="combobox" aria-expanded={open}>
+					<IconPill /> {t("models")} <IconChevronsUpDown className="opacity-50" />
+				</Button>
+			</PopoverTrigger>
+			<PopoverContent className="w-80 p-0" align="end">
+				<Command>
+					<CommandInput placeholder={t("modelSearch")} />
+					<CommandList className="max-h-80">
+						<CommandEmpty>{t("modelEmpty")}</CommandEmpty>
+						<CommandGroup>
+							{models.data.map((m) => (
+								<CommandItem
+									key={m.id}
+									value={m.id}
+									keywords={[m.name, ...m.items.map((i) => i.medication)]}
+									onSelect={() => {
+										onPick(m);
+										setOpen(false);
+									}}
+								>
+									<span className="grid min-w-0 flex-1">
+										<span className="truncate">{m.name}</span>
+										<span className="text-muted-foreground truncate text-xs">{m.items.map((i) => i.medication).join(" · ")}</span>
+									</span>
+								</CommandItem>
+							))}
+						</CommandGroup>
+					</CommandList>
+				</Command>
+			</PopoverContent>
+		</Popover>
 	);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { ActBadge } from "@/components/act-badge";
 import { SHEET } from "@/components/panel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
@@ -49,8 +50,8 @@ import { PrintLink } from "@/components/print-dialog";
 import { can } from "@/lib/permissions";
 
 /** Queries a checkout refreshes (desk, patient file, visit). */
-// Appointments carry their account too (Patients vus: réglé or not).
-export const PAYMENT_KEYS = [["account"], ["desk"], ["patient-account"], ["appointments"]] as const;
+// Appointments carry their account too (Patients vus: réglé or not), and their act, set from the acts saved (the dossier's visit shows it).
+export const PAYMENT_KEYS = [["account"], ["desk"], ["patient-account"], ["appointments"], ["consultation-visit"]] as const;
 
 type Row = { key: number; actId: string | null; label: string; price: string; quantity: number };
 
@@ -211,7 +212,12 @@ function CheckoutForm({
 	const medical = can(user, "pricing");
 	// The dossier records the acts; money is taken at the desk.
 	const collects = !inline;
-	const [rows, setRows] = useState<Row[]>(() => account.items.map(rowOf));
+	// Not billed yet: starts with the act booked, when it is in the price list.
+	const [rows, setRows] = useState<Row[]>(() => {
+		if (account.chargeId) return account.items.map(rowOf);
+		const booked = acts.find((a) => a.name.toLowerCase() === (visit.reason ?? "").toLowerCase());
+		return booked ? [rowOf({ actId: booked.id, label: booked.name, unitPrice: booked.price, quantity: 1 })] : [];
+	});
 	const [discountText, setDiscountText] = useState(() => (account.discount ? toInput(account.discount) : ""));
 	const [mutuelle, setMutuelle] = useState(account.mutuelle);
 	const [amount, setAmount] = useState<string | null>(null);
@@ -376,7 +382,9 @@ function CheckoutForm({
 					<ul className="divide-y rounded-lg border text-sm">
 						{account.items.map((item) => (
 							<li key={item.id} className="flex items-center gap-3 px-3 py-2">
-								<span className="min-w-0 flex-1 truncate">{item.label}</span>
+								<span className="flex min-w-0 flex-1">
+									<ActBadge name={item.label} actId={item.actId} />
+								</span>
 								{item.quantity > 1 && (
 									<span className="text-muted-foreground tabular-nums">
 										{item.quantity} × {mad(item.unitPrice)}
@@ -469,7 +477,8 @@ function CheckoutForm({
 			<section className="grid gap-2">
 				<h3 className="text-sm font-medium">{t("acts")}</h3>
 				{rows.length > 0 && (
-					<ul className="grid gap-2">
+					// The acts on a panel in the sidebar's colour, the fields white on it.
+					<ul className="bg-sidebar grid gap-2 rounded-xl p-2.5 shadow-sm">
 						{rows.map((r, i) => (
 							<li key={r.key} className="grid grid-cols-[minmax(0,1fr)_3.5rem_6rem_2rem] items-center gap-2">
 								<Input
@@ -477,7 +486,7 @@ function CheckoutForm({
 									aria-label={t("label")}
 									maxLength={120}
 									onChange={(e) => setRow(r.key, { label: e.target.value })}
-									className="h-9"
+									className="bg-background dark:bg-background h-9 border-transparent"
 								/>
 								<Input
 									type="number"
@@ -486,7 +495,7 @@ function CheckoutForm({
 									value={r.quantity}
 									aria-label={t("quantity")}
 									onChange={(e) => setRow(r.key, { quantity: Math.min(99, Math.max(1, Number(e.target.value) || 1)) })}
-									className="h-9 text-center tabular-nums"
+									className="bg-background dark:bg-background h-9 border-transparent text-center tabular-nums"
 								/>
 								<div className="relative">
 									<Input
@@ -495,7 +504,7 @@ function CheckoutForm({
 										aria-label={t("unitPrice")}
 										aria-invalid={prices[i] === null}
 										onChange={(e) => setRow(r.key, { price: e.target.value })}
-										className="h-9 pe-10 text-end tabular-nums"
+										className="bg-background dark:bg-background h-9 border-transparent pe-10 text-end tabular-nums"
 									/>
 									<span className="text-muted-foreground pointer-events-none absolute end-2.5 top-1/2 -translate-y-1/2 text-xs">
 										MAD
@@ -505,7 +514,7 @@ function CheckoutForm({
 									type="button"
 									variant="ghost"
 									size="icon"
-									className="text-muted-foreground size-8"
+									className="text-sidebar-foreground/70 hover:bg-sidebar-accent hover:text-sidebar-foreground size-8"
 									aria-label={t("remove", { label: r.label })}
 									onClick={() => setRows((all) => all.filter((x) => x.key !== r.key))}
 								>

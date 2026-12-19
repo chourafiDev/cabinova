@@ -14,6 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
 import { fillBlanks } from "@/lib/certificates";
+import { type DocumentModel, documentModelsKey } from "@/lib/document-models";
 import { LETTER_EXAMPLES, type LetterExample } from "@/lib/letter-catalog";
 import { type Letter, type LetterKind, lettersKey } from "@/lib/letters";
 import type { PatientFile } from "@/lib/patients";
@@ -260,8 +261,14 @@ function ExamplePicker({
 }) {
 	const t = useTranslations(kind === "report" ? "dossier.reports" : "dossier.letters");
 	const [open, setOpen] = useState(false);
+	// The doctor's own (Paramètres › Mes modèles) first, then Cabinova's.
+	const mine = useQuery({
+		queryKey: documentModelsKey(kind),
+		queryFn: () => api<DocumentModel[]>(`/document-models?kind=${kind}`),
+	});
+	const own: LetterExample[] = (mine.data ?? []).map((m) => ({ key: `mine:${m.id}`, kind, name: m.name, keywords: "", body: m.body ?? "" }));
 	const examples = LETTER_EXAMPLES.filter((e) => e.kind === kind);
-	const chosen = examples.find((e) => e.key === current);
+	const chosen = [...own, ...examples].find((e) => e.key === current);
 
 	return (
 		<Popover open={open} onOpenChange={setOpen}>
@@ -283,6 +290,24 @@ function ExamplePicker({
 					<CommandInput placeholder={t("exampleSearch")} />
 					<CommandList className="max-h-80">
 						<CommandEmpty>{t("exampleEmpty")}</CommandEmpty>
+						{own.length > 0 && (
+							<CommandGroup heading={t("mine")}>
+								{own.map((e) => (
+									<CommandItem
+										key={e.key}
+										value={e.key}
+										keywords={[e.name]}
+										onSelect={() => {
+											onPick(e);
+											setOpen(false);
+										}}
+									>
+										<span className="min-w-0 flex-1 truncate">{e.name}</span>
+										<IconCheck className={cn("size-4", current === e.key ? "opacity-100" : "opacity-0")} />
+									</CommandItem>
+								))}
+							</CommandGroup>
+						)}
 						<CommandGroup heading={t("examples")}>
 							{examples.map((e) => (
 								<CommandItem

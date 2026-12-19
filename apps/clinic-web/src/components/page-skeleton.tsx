@@ -1,4 +1,5 @@
 import { getTranslations } from "next-intl/server";
+import { cn } from "@/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type Variant = "dashboard" | "list" | "agenda" | "detail" | "form" | "report" | "settings";
@@ -120,15 +121,16 @@ const BODIES: Record<Variant, React.ReactNode> = {
 	// Inside the settings layout, which keeps its own header and menu.
 	settings: (
 		<>
-			<FormCardSkeleton />
+			{/* Full width, as the settings cards. */}
+			<FormCardSkeleton wide />
 			<Skeleton className="h-32 rounded-xl" />
 		</>
 	),
 };
 
-function FormCardSkeleton() {
+function FormCardSkeleton({ wide }: { wide?: boolean }) {
 	return (
-		<div className="bg-card grid max-w-3xl gap-5 rounded-xl border p-5">
+		<div className={cn("bg-card grid gap-5 rounded-xl border p-5", !wide && "max-w-3xl")}>
 			<Skeleton className="h-5 w-48" />
 			{lines(4).map((i) => (
 				<div key={i} className="grid gap-2">

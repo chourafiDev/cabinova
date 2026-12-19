@@ -59,7 +59,7 @@ export function SourcesManager({ sources }: { sources: ManagedSource[] }) {
 					<ul className={SHEET_LIST}>
 						{sources.map((s) => (
 							<li key={s.id} className="flex items-center gap-3 px-5 py-2">
-								<span className="min-w-0 flex-1 truncate font-medium">{s.name}</span>
+								<span className="min-w-0 flex-1 truncate text-sm font-medium">{s.name}</span>
 								<span className="text-muted-foreground shrink-0 text-xs">{t("patients", { count: s.patients })}</span>
 								<DropdownMenu>
 									<DropdownMenuTrigger asChild>

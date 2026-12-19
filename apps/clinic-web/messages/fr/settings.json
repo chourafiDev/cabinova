@@ -3,6 +3,13 @@
   "ownerHint": "Votre compte, le cabinet, ses espaces et son agenda.",
   "staffHint": "Votre compte et vos appareils.",
   "sectionsLabel": "Sections des paramètres",
+  "groups": {
+    "account": "Mon compte",
+    "cabinet": "Cabinet",
+    "agenda": "Agenda & tarifs",
+    "security": "Sécurité",
+    "models": "Mes modèles"
+  },
   "sections": {
     "profile": {
       "label": "Mon profil",
@@ -47,6 +54,10 @@
     "medications": {
       "label": "Mes médicaments",
       "hint": "Favoris, posologies, hors AMMPS"
+    },
+    "models": {
+      "label": "Mes modèles",
+      "hint": "Comptes rendus, lettres, ordonnances…"
     }
   },
   "common": {
@@ -527,6 +538,69 @@
       "favorite": "Favori",
       "cancel": "Annuler",
       "save": "Enregistrer"
+    }
+  },
+  "models": {
+    "title": "Mes modèles",
+    "description": "Vos documents habituels, écrits une fois et proposés dans le dossier du patient. Seul vous les voyez.",
+    "kinds": {
+      "report": "Compte rendu",
+      "letter": "Lettre",
+      "lab": "Bilan",
+      "prescription": "Ordonnance",
+      "certificate": "Certificat"
+    },
+    "text": "Texte",
+    "blanks": "Blancs remplis avec le patient :",
+    "report": {
+      "new": "Nouveau compte rendu",
+      "empty": "Aucun compte rendu à vous : les exemples Cabinova restent proposés.",
+      "name": "Nom du modèle",
+      "namePlaceholder": "Ex. Compte rendu d’échographie",
+      "nameError": "Nom du modèle : 2 caractères minimum.",
+      "edit": "Modifier {name}",
+      "delete": "Supprimer {name}",
+      "confirmDelete": "Supprimer ?",
+      "deleted": "« {name} » supprimé",
+      "saved": "Modèle de compte rendu enregistré",
+      "error": "Opération impossible.",
+      "cancel": "Annuler",
+      "save": "Enregistrer"
+    },
+    "letter": {
+      "new": "Nouvelle lettre",
+      "empty": "Aucune lettre à vous : les exemples Cabinova restent proposés.",
+      "name": "Nom du modèle",
+      "namePlaceholder": "Ex. Lettre au cardiologue",
+      "nameError": "Nom du modèle : 2 caractères minimum.",
+      "edit": "Modifier {name}",
+      "delete": "Supprimer {name}",
+      "confirmDelete": "Supprimer ?",
+      "deleted": "« {name} » supprimé",
+      "saved": "Modèle de lettre enregistré",
+      "error": "Opération impossible.",
+      "cancel": "Annuler",
+      "save": "Enregistrer"
+    },
+    "prescription": {
+      "new": "Nouvelle ordonnance type",
+      "empty": "Aucune ordonnance type. Créez-en une pour l’ajouter en un clic pendant la consultation.",
+      "name": "Nom du modèle",
+      "namePlaceholder": "Ex. Angine de l’adulte, HTA initiale",
+      "nameError": "Nom du modèle : 2 caractères minimum.",
+      "edit": "Modifier {name}",
+      "delete": "Supprimer {name}",
+      "confirmDelete": "Supprimer ?",
+      "deleted": "« {name} » supprimé",
+      "saved": "Ordonnance type enregistrée",
+      "error": "Opération impossible.",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "lines": "Médicaments",
+      "addLine": "Ajouter un médicament",
+      "removeLine": "Retirer ce médicament",
+      "notes": "Conseils",
+      "notesPlaceholder": "À prendre au cours des repas, revoir dans 1 mois…"
     }
   }
 }

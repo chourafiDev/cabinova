@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { ActBadge } from "@/components/act-badge";
 import { useCurrentUser } from "@/components/current-user";
 import {
 	IconClock,
@@ -417,10 +418,10 @@ function FlowCard({
 					{fullName(a.patient)}
 				</Link>
 				{/* The act on its own line: the top one keeps the times whole. */}
-				{(a.reasonShort || a.reason) && (
-					<p className="text-muted-foreground mt-0.5 truncate text-xs" title={a.reason ?? undefined}>
-						{a.reasonShort ?? a.reason}
-					</p>
+				{a.reason && (
+					<div className="mt-1 flex min-w-0">
+						<ActBadge name={a.reason} short={a.reasonShort} color={a.reasonColor} />
+					</div>
 				)}
 				{a.patient.noShows >= NO_SHOW_RISK && (
 					<div className="mt-0.5 flex items-center gap-1.5">

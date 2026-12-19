@@ -47,6 +47,7 @@ import { useNow } from "@/lib/use-now";
 import { usePatientHref } from "@/lib/use-patient-href";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
 import { cn } from "@/lib/utils";
+import { AppointmentActs } from "./appointment-acts";
 import { useWaiting } from "./use-today";
 import { VitalsSheet } from "./vitals-sheet";
 import { WalkInSheet } from "./walk-in-sheet";
@@ -364,9 +365,9 @@ function WaitingTable({
 								</TableCell>
 								<TableCell
 									data-col="reason"
-									className="text-muted-foreground hidden max-w-36 whitespace-normal xl:table-cell"
+									className="text-muted-foreground hidden max-w-48 whitespace-normal xl:table-cell"
 								>
-									{a.reason ?? <EmptyValue kind="noReason" />}
+									<AppointmentActs appointment={a} />
 								</TableCell>
 								{/* Why the patient comes, as typed at booking (the dossier's Motif). */}
 								<TableCell

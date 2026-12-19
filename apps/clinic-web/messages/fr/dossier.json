@@ -143,13 +143,18 @@
     "historique": "Historique",
     "bilanBiologique": "Bilan biologique",
     "documents": "Documents",
-    "lettres": "Lettres"
+    "lettres": "Lettres",
+    "accompagnant": "Accompagnant"
   },
   "prescription": {
     "title": "Ordonnance",
     "print": "Imprimer",
     "renew": "Renouveler celle du {date}",
     "renewed": "{count, plural, one {# médicament repris} other {# médicaments repris}} de l’ordonnance du {date}.",
+    "models": "Ordonnance type",
+    "modelSearch": "Chercher une ordonnance type…",
+    "modelEmpty": "Aucune ordonnance type trouvée.",
+    "modelAdded": "« {name} » ajoutée : {count, plural, one {# médicament} other {# médicaments}}.",
     "saveFirst": "L’ordonnance n’a pas pu être enregistrée : réessayez avant d’imprimer.",
     "medication": "Médicament",
     "posology": "Posologie",
@@ -206,12 +211,23 @@
     },
     "watch": "À surveiller",
     "historyCount": "Historique ({count})",
+    "tabs": {
+      "vitals": "Constantes",
+      "glycemia": "Cycle glycémique"
+    },
+    "glycemiaEmpty": "Aucun jour de cycle glycémique saisi.",
+    "glycemiaAll": "Tout voir ({count})",
+    "glycemiaSheetDescription": "Chaque jour de la feuille du patient, avant et 2 h après chaque repas (g/L).",
+    "note": "Note",
     "high": "Élevée",
     "low": "Basse",
     "toWatch": "{count, plural, one {# valeur à surveiller} other {# valeurs à surveiller}}"
   },
   "planned": {
     "title": "Bientôt disponible"
+  },
+  "folded": {
+    "open": "Modifier"
   },
   "certificate": {
     "title": "Certificat médical",
@@ -281,13 +297,15 @@
     "forCompanion": "Pour {name}",
     "historyTitle": "{count, plural, one {# certificat} other {# certificats}}",
     "add": "Ajouter un certificat",
+    "addAnother": "Ajouter un autre certificat",
+    "fillFirst": "Rédigez d’abord le certificat en cours.",
     "remove": "Retirer",
     "noneForVisit": "Aucun certificat pour cette consultation.",
     "deliveredWithFinish": "Délivré avec « Terminer » la consultation ; vous l’imprimerez juste après.",
     "textMissing": "Choisissez un modèle de certificat ou écrivez son texte.",
     "addForCompanion": "Pour un accompagnant",
     "titleCompanion": "Certificat · accompagnant",
-    "titleFor": "Certificat · {patient}"
+    "titleFor": "Certificat{n, select, 1 {} other { {n}}} · {patient}"
   },
   "backToPatients": "Liste des patients",
   "payments": {
@@ -437,14 +455,15 @@
     "companionNameMissing": "Saisissez le nom de l’accompagnant.",
     "forCompanion": "Pour {name}",
     "add": "Ajouter un bilan",
+    "addAnother": "Ajouter un autre bilan",
+    "fillFirst": "Remplissez d’abord le bilan en cours.",
     "addForCompanion": "Pour un accompagnant",
     "noneForVisit": "Aucun bilan biologique pour cette consultation.",
-    "titleFor": "Bilan biologique · {patient}",
+    "titleFor": "Bilan biologique{n, select, 1 {} other { {n}}} · {patient}",
     "titleCompanion": "Bilan biologique · accompagnant",
     "removeForm": "Retirer",
     "savedWithFinish": "Enregistré avec « Terminer » la consultation ; vous l’imprimerez juste après.",
-    "companionAlready": "L’accompagnant a déjà un bilan pour cette visite.",
-    "patientAlready": "Le patient a déjà un bilan pour cette visite."
+    "companionAlready": "L’accompagnant a déjà un bilan pour cette visite."
   },
   "letters": {
     "title": "Nouvelle lettre",
@@ -464,6 +483,7 @@
     "open": "Modifier",
     "reprint": "Imprimer",
     "examples": "Modèles de lettres",
+    "mine": "Mes modèles",
     "examplePlaceholder": "Partir d’un modèle de lettre…",
     "exampleSearch": "Rechercher (adressage, urgences, cardiologue…)",
     "exampleEmpty": "Aucun modèle ne correspond.",
@@ -489,6 +509,7 @@
     "open": "Modifier",
     "reprint": "Imprimer",
     "examples": "Modèles de comptes rendus",
+    "mine": "Mes modèles",
     "examplePlaceholder": "Partir d’un modèle de compte rendu…",
     "exampleSearch": "Rechercher (consultation, ECG, échographie…)",
     "exampleEmpty": "Aucun modèle ne correspond.",
@@ -555,7 +576,7 @@
   "finishSummary": {
     "title": "Consultation terminée",
     "description": "Imprimez les documents à remettre au patient.",
-    "back": "Retour à l’agenda",
+    "back": "Retour à la salle d’attente",
     "forCompanion": "{name} (accompagnant)",
     "printAll": "Imprimer tout et fermer"
   },

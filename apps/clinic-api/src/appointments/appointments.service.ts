@@ -39,7 +39,12 @@ const APPOINTMENT = `
   (select json_build_object('total', c.total, 'mutuelle', c.mutuelle, 'paid', (
       select coalesce(sum(case when py.kind = 'payment' then py.amount else -py.amount end)
                filter (where py.cancelled_at is null), 0)::int
-        from payments py where py.charge_id = c.id))
+        from payments py where py.charge_id = c.id),
+      -- The acts billed, in the bill's order (a free line: its label, no abbreviation or colour).
+      'acts', (select coalesce(json_agg(json_build_object('name', ci.label, 'short', ac.abbreviation, 'color', ac.color)
+                 order by ci.position), '[]'::json)
+                 from charge_items ci left join acts ac on ac.id = ci.act_id
+                where ci.charge_id = c.id))
      from charges c where c.appointment_id = a.id) as charge,
   json_build_object('id', p.id, 'firstName', p.first_name, 'lastName', p.last_name,
     'fileNumber', p.file_number, 'phone', p.phone, 'birthDate', to_char(p.birth_date, 'YYYY-MM-DD'),

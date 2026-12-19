@@ -14,6 +14,7 @@ import { useAppointmentDialogs } from "@/calendar/components/dialogs/appointment
 import { useCalendar } from "@/calendar/contexts/calendar-context";
 import type { IEvent } from "@/calendar/interfaces";
 import { useFmt } from "@/calendar/locale";
+import { ActBadge } from "@/components/act-badge";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
 import {
   IconCalendar,
@@ -254,7 +255,11 @@ function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }
             <span className="text-muted-foreground"> · {panel("minutes", { count: differenceInMinutes(end, start) })}</span>
           </Row>
           <Row icon={IconStethoscope}>{event.user.name}</Row>
-          {event.reason && <Row icon={IconText}>{event.reason}</Row>}
+          {event.reason && (
+            <Row icon={IconText}>
+              <ActBadge name={event.reason} />
+            </Row>
+          )}
           {event.notes && (
             <Row icon={IconDocument}>
               <span className="whitespace-pre-line">{event.notes}</span>

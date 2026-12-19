@@ -7,7 +7,6 @@ import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { Abbreviation } from "@/components/act-picker";
 import { useCurrentUser } from "@/components/current-user";
 import { DatePicker } from "@/components/date-picker";
 import { IconFolderOpen, IconReceiptText, IconUserCheck } from "@/components/icons";
@@ -19,6 +18,7 @@ import type { Appointment } from "@/lib/appointments";
 import { dossierHref, formatFileNumber, fullName, sourceLabel } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
+import { AppointmentActs } from "./appointment-acts";
 import { VisitSheet } from "./visit-sheet";
 import { useWaiting } from "./use-today";
 import { can } from "@/lib/permissions";
@@ -171,10 +171,7 @@ function SeenTable({
 									{a.patient.source ? sourceLabel(a.patient.source, common) : <EmptyValue kind="notProvidedFem" />}
 								</TableCell>
 								<TableCell data-col="reason" className="text-muted-foreground hidden max-w-48 xl:table-cell">
-									<span className="flex items-center gap-1.5 truncate">
-										{a.reasonShort && <Abbreviation>{a.reasonShort}</Abbreviation>}
-										<span className="truncate">{a.reason ?? <EmptyValue kind="noReason" />}</span>
-									</span>
+									<AppointmentActs appointment={a} />
 								</TableCell>
 								<TableCell data-col="duration" className="text-muted-foreground hidden tabular-nums md:table-cell">
 									{minutes === null ? <EmptyValue kind="notRecorded" /> : fmt.duration(minutes)}

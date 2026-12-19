@@ -43,6 +43,7 @@ import { hasText, RICH_TEXT } from "@/lib/rich-text";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { LabModelsSheet } from "./lab-request-models";
+import { FoldedForm } from "./folded-form";
 import { Card } from "./patient-aside";
 import { PrintLink, usePrintDialog } from "@/components/print-dialog";
 
@@ -52,6 +53,8 @@ type LabFormHandle = {
 	flush: () => Promise<boolean>;
 	/** A past bilan as the start of this one (outside a visit). */
 	reuse: (request: LabRequest) => void;
+	/** Nothing picked or written yet (« Ajouter un autre » waits for it). */
+	empty: () => boolean;
 };
 
 /** During a visit, « Terminer » saves the bilans the doctor added. */
@@ -69,10 +72,13 @@ export function LabRequestTab({
 	appointmentId,
 	handle,
 	onUnsavedChange,
+	only,
 }: {
 	patient: PatientFile;
 	appointmentId: string | null;
 	handle?: React.Ref<LabRequestHandle>;
+	/** One side only: "patient" (Certificat / Bilan biologique tabs) or "companion" (Accompagnant tab). */
+	only?: "patient" | "companion";
 	/** Tells the dossier's tab bar whether a bilan is waiting to be saved (its dot). */
 	onUnsavedChange?: (unsaved: boolean) => void;
 }) {
@@ -82,6 +88,9 @@ export function LabRequestTab({
 	const [drafts, setDrafts] = useState<{ id: number; companion: boolean; from?: LabRequest }[]>([]);
 	const nextDraft = useRef(0);
 	const forms = useRef(new Map<number, LabFormHandle>());
+	// The one being written; the others fold to a line (no long scroll).
+	const [openId, setOpenId] = useState<number | null>(null);
+	const shownId = drafts.some((d) => d.id === openId) ? openId : (drafts.at(-1)?.id ?? null);
 	const single = useRef<LabFormHandle>(null);
 	const [singleUnsaved, setSingleUnsaved] = useState(false);
 
@@ -91,7 +100,10 @@ export function LabRequestTab({
 		flush: async () => {
 			if (drafts.length === 0) return "none";
 			for (const { id } of drafts) {
-				if (!(await forms.current.get(id)?.flush())) return "error";
+				if (!(await forms.current.get(id)?.flush())) {
+					setOpenId(id); // open where it stopped
+					return "error";
+				}
 			}
 			return "saved";
 		},
@@ -99,12 +111,23 @@ export function LabRequestTab({
 	const hasPatient = drafts.some((d) => !d.companion);
 	// One for the accompagnant per visit, as for the patient.
 	const hasCompanion = drafts.some((d) => d.companion);
+	const forPatient = only !== "companion";
+	const forCompanion = only !== "patient";
 	const add = (companion: boolean, from?: LabRequest) => {
-		if (companion ? hasCompanion : hasPatient) {
-			toast.error(t(companion ? "companionAlready" : "patientAlready"));
+		// The accompagnant: one per visit; the patient: as many as needed.
+		if (companion && hasCompanion) {
+			toast.error(t("companionAlready"));
 			return;
 		}
-		setDrafts((d) => [...d, { id: nextDraft.current++, companion, from }]);
+		// Another one for the patient once the last is filled, not a pile of empty forms.
+		const last = drafts.findLast((d) => d.companion === companion);
+		if (!from && last && forms.current.get(last.id)?.empty()) {
+			toast.error(t("fillFirst"));
+			return;
+		}
+		const id = nextDraft.current++;
+		setDrafts((d) => [...d, { id, companion, from }]);
+		setOpenId(id);
 	};
 
 	return (
@@ -115,7 +138,8 @@ export function LabRequestTab({
 					patient={patient}
 					appointmentId={appointmentId}
 					withVisit={false}
-					title={t("title")}
+					title={only === "companion" ? t("titleCompanion") : t("title")}
+					forWhom={only}
 					onUnsavedChange={setSingleUnsaved}
 				/>
 			) : drafts.length === 0 ? (
@@ -123,18 +147,22 @@ export function LabRequestTab({
 					<div className="flex flex-col items-center gap-3 py-8 text-center">
 						<p className="text-muted-foreground text-sm">{t("noneForVisit")}</p>
 						<div className="flex flex-wrap justify-center gap-2">
-							<Button type="button" variant="highlight" onClick={() => add(false)} disabled={archived}>
-								<IconPlus /> {t("add")}
-							</Button>
-							<Button type="button" variant="highlight" onClick={() => add(true)} disabled={archived}>
-								<IconUsers /> {t("addForCompanion")}
-							</Button>
+							{forPatient && (
+								<Button type="button" variant="highlight" onClick={() => add(false)} disabled={archived}>
+									<IconPlus /> {t("add")}
+								</Button>
+							)}
+							{forCompanion && (
+								<Button type="button" variant="highlight" onClick={() => add(true)} disabled={archived}>
+									<IconUsers /> {t("addForCompanion")}
+								</Button>
+							)}
 						</div>
 					</div>
 				</Card>
 			) : (
 				<>
-					{drafts.map(({ id, companion, from }) => (
+					{drafts.map(({ id, companion, from }, index) => (
 						<LabRequestForm
 							key={id}
 							handle={(h) => {
@@ -145,18 +173,28 @@ export function LabRequestTab({
 							appointmentId={appointmentId}
 							withVisit
 							from={from}
-							title={companion ? t("titleCompanion") : t("titleFor", { patient: `${patient.firstName} ${patient.lastName}` })}
+							title={
+								companion
+									? t("titleCompanion")
+									: t("titleFor", {
+											// The second one on: numbered, to tell them apart.
+											patient: `${patient.firstName} ${patient.lastName}`,
+											n: drafts.slice(0, index + 1).filter((d) => !d.companion).length,
+										})
+							}
 							forWhom={companion ? "companion" : "patient"}
 							onRemove={() => setDrafts((d) => d.filter((x) => x.id !== id))}
+							folded={id !== shownId}
+							onOpen={() => setOpenId(id)}
 						/>
 					))}
 					<div className="flex flex-wrap gap-2">
-						{!hasPatient && (
+						{forPatient && (
 							<Button type="button" variant="highlight" onClick={() => add(false)}>
-								<IconPlus /> {t("add")}
+								<IconPlus /> {hasPatient ? t("addAnother") : t("add")}
 							</Button>
 						)}
-						{!hasCompanion && (
+						{forCompanion && !hasCompanion && (
 							<Button type="button" variant="highlight" onClick={() => add(true)}>
 								<IconUsers /> {t("addForCompanion")}
 							</Button>
@@ -166,6 +204,7 @@ export function LabRequestTab({
 			)}
 			<LabRequestHistory
 				patientId={patient.id}
+				only={only}
 				onReuse={(r) => {
 					// During a visit: a new bilan from it, for the same person.
 					if (withVisit) add(!!r.companion, r);
@@ -192,6 +231,8 @@ function LabRequestForm({
 	from,
 	onRemove,
 	onUnsavedChange,
+	folded,
+	onOpen,
 }: {
 	patient: PatientFile;
 	appointmentId: string | null;
@@ -205,6 +246,9 @@ function LabRequestForm({
 	from?: LabRequest;
 	onRemove?: () => void;
 	onUnsavedChange?: (unsaved: boolean) => void;
+	/** Another form of the visit is open: this one folds to a line. */
+	folded?: boolean;
+	onOpen?: () => void;
 }) {
 	const t = useTranslations("dossier.labRequest");
 	const uid = useId();
@@ -287,6 +331,7 @@ function LabRequestForm({
 	};
 
 	useImperativeHandle(handle, () => ({
+		empty: () => !hasText(body),
 		flush: async () => {
 			try {
 				return (await save()) !== null;
@@ -308,144 +353,162 @@ function LabRequestForm({
 
 	return (
 		<>
-			<Card
-				icon={IconLab}
-				title={title}
-				aside={
-					withVisit
-						? onRemove && (
-								<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={onRemove}>
-									<IconClose /> {t("removeForm")}
-								</Button>
-							)
-						: saved && (
-								<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={reset}>
-									<IconPlus /> {t("new")}
-								</Button>
-							)
-				}
-			>
-				<div className="grid gap-3">
-					{!forWhom && (
-					<div className="flex flex-wrap items-center gap-2">
-						<span id={`${uid}-for`} className="text-muted-foreground text-sm">
-							{t("for")}
-						</span>
-						<Segmented
-							labelledBy={`${uid}-for`}
-							value={forCompanion ? "companion" : "patient"}
-							onChange={(v) => setForCompanion(v === "companion")}
-							options={[
-								{
-									value: "patient",
-									label: (
-										<>
-											<IconUser className="size-3.5" />
-											<span className="max-w-40 truncate">
-												{patient.firstName} {patient.lastName}
-											</span>
-										</>
-									),
-								},
-								{
-									value: "companion",
-									label: (
-										<>
-											<IconUsers className="size-3.5" /> {t("companion")}
-										</>
-									),
-								},
-							]}
-						/>
-					</div>
-					)}
-					{forCompanion && (
-						<div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border p-2">
-							<Input
-								value={companionName}
-								onChange={(e) => setCompanionName(e.target.value)}
-								maxLength={120}
-								placeholder={t("companionName")}
-								aria-label={t("companionName")}
-								autoFocus
-								className="bg-background h-9 min-w-56 flex-1"
+			{/* Folded once another is opened: one line, the form kept mounted (« Terminer » delivers it). */}
+			{folded && (
+				<FoldedForm
+					icon={IconLab}
+					title={title}
+					body={body}
+					onOpen={() => onOpen?.()}
+					remove={
+						onRemove && (
+							<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={onRemove}>
+								<IconClose /> {t("removeForm")}
+							</Button>
+						)
+					}
+				/>
+			)}
+			<div className={folded ? "hidden" : "contents"}>
+				<Card
+					icon={IconLab}
+					title={title}
+					aside={
+						withVisit
+							? onRemove && (
+									<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={onRemove}>
+										<IconClose /> {t("removeForm")}
+									</Button>
+								)
+							: saved && (
+									<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={reset}>
+										<IconPlus /> {t("new")}
+									</Button>
+								)
+					}
+				>
+					<div className="grid gap-3">
+						{!forWhom && (
+						<div className="flex flex-wrap items-center gap-2">
+							<span id={`${uid}-for`} className="text-muted-foreground text-sm">
+								{t("for")}
+							</span>
+							<Segmented
+								labelledBy={`${uid}-for`}
+								value={forCompanion ? "companion" : "patient"}
+								onChange={(v) => setForCompanion(v === "companion")}
+								options={[
+									{
+										value: "patient",
+										label: (
+											<>
+												<IconUser className="size-3.5" />
+												<span className="max-w-40 truncate">
+													{patient.firstName} {patient.lastName}
+												</span>
+											</>
+										),
+									},
+									{
+										value: "companion",
+										label: (
+											<>
+												<IconUsers className="size-3.5" /> {t("companion")}
+											</>
+										),
+									},
+								]}
 							/>
-							<p className="text-muted-foreground basis-full ps-1 text-xs">
-								{t("companionHint", { patient: `${patient.firstName} ${patient.lastName}` })}
-							</p>
 						</div>
-					)}
-					<div className="flex flex-wrap items-center gap-2">
-						<BilanPicker picked={picked} models={models.data ?? []} onToggle={toggle} />
-						<Button type="button" variant="ghost" size="sm" className="h-9 font-normal" onClick={() => setManaging(true)}>
-							<IconSettings /> {t("manage")}
-						</Button> 
-					</div>
-
-					{picked.length > 0 && (
-						<ul className="flex flex-wrap gap-1.5" aria-label={t("picked")}>
-							{picked.map((p) => (
-								<li
-									key={pickedKey(p)}
-									className="border-primary/30 bg-primary/10 text-primary flex items-center gap-1 rounded-md border py-0.5 ps-2 pe-0.5 text-xs"
-								>
-									{p.kind === "builtIn" ? p.bilan.name : p.model.name}
-									<button
-										type="button"
-										onClick={() => toggle(p)}
-										aria-label={t("remove", { name: p.kind === "builtIn" ? p.bilan.name : p.model.name })}
-										className="hover:bg-primary/15 rounded p-0.5"
-									>
-										<IconClose className="size-3" />
-									</button>
-								</li>
-							))}
-						</ul>
-					)}
-
-					<RichTextEditor
-						id={`${uid}-text`}
-						value={body}
-						onChange={(html) => {
-							setText(html);
-							setEdited(true);
-						}}
-						minHeight="min-h-48"
-					/>
-					{edited && picked.length > 0 && (
-						<button
-							type="button"
-							onClick={() => setEdited(false)}
-							className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-xs"
-						>
-							<IconReset className="size-3" /> {t("reapply")}
-						</button>
-					)}
-
-					{withVisit ? (
-						<p className="text-muted-foreground border-t pt-4 text-xs">{t("savedWithFinish")}</p>
-					) : (
-						<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-							<p className="text-muted-foreground text-xs">
-								{saved ? (dirty ? t("unsaved") : t("savedHint")) : t("hint")}
-							</p>
-							<div className="flex gap-2">
-								<Button
-									type="button"
-									variant="outline"
-									onClick={() => void run("save")}
-									disabled={!!busy || archived || (!!saved && !dirty)}
-								>
-									{busy === "save" ? <IconSpinner className="animate-spin" /> : <IconSave />} {t("save")}
-								</Button>
-								<Button type="button" onClick={() => void run("print")} disabled={!!busy || archived}>
-									{busy === "print" ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {t("print")}
-								</Button>
+						)}
+						{forCompanion && (
+							<div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border p-2">
+								<Input
+									value={companionName}
+									onChange={(e) => setCompanionName(e.target.value)}
+									maxLength={120}
+									placeholder={t("companionName")}
+									aria-label={t("companionName")}
+									autoFocus
+									className="bg-background h-9 min-w-56 flex-1"
+								/>
+								<p className="text-muted-foreground basis-full ps-1 text-xs">
+									{t("companionHint", { patient: `${patient.firstName} ${patient.lastName}` })}
+								</p>
 							</div>
+						)}
+						<div className="flex flex-wrap items-center gap-2">
+							<BilanPicker picked={picked} models={models.data ?? []} onToggle={toggle} />
+							<Button type="button" variant="ghost" size="sm" className="h-9 font-normal" onClick={() => setManaging(true)}>
+								<IconSettings /> {t("manage")}
+							</Button> 
 						</div>
-					)}
-				</div>
-			</Card>
+
+						{picked.length > 0 && (
+							<ul className="flex flex-wrap gap-1.5" aria-label={t("picked")}>
+								{picked.map((p) => (
+									<li
+										key={pickedKey(p)}
+										className="border-primary/30 bg-primary/10 text-primary flex items-center gap-1 rounded-md border py-0.5 ps-2 pe-0.5 text-xs"
+									>
+										{p.kind === "builtIn" ? p.bilan.name : p.model.name}
+										<button
+											type="button"
+											onClick={() => toggle(p)}
+											aria-label={t("remove", { name: p.kind === "builtIn" ? p.bilan.name : p.model.name })}
+											className="hover:bg-primary/15 rounded p-0.5"
+										>
+											<IconClose className="size-3" />
+										</button>
+									</li>
+								))}
+							</ul>
+						)}
+
+						<RichTextEditor
+							id={`${uid}-text`}
+							value={body}
+							onChange={(html) => {
+								setText(html);
+								setEdited(true);
+							}}
+							minHeight="min-h-48"
+						/>
+						{edited && picked.length > 0 && (
+							<button
+								type="button"
+								onClick={() => setEdited(false)}
+								className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-xs"
+							>
+								<IconReset className="size-3" /> {t("reapply")}
+							</button>
+						)}
+
+						{withVisit ? (
+							<p className="text-muted-foreground border-t pt-4 text-xs">{t("savedWithFinish")}</p>
+						) : (
+							<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+								<p className="text-muted-foreground text-xs">
+									{saved ? (dirty ? t("unsaved") : t("savedHint")) : t("hint")}
+								</p>
+								<div className="flex gap-2">
+									<Button
+										type="button"
+										variant="outline"
+										onClick={() => void run("save")}
+										disabled={!!busy || archived || (!!saved && !dirty)}
+									>
+										{busy === "save" ? <IconSpinner className="animate-spin" /> : <IconSave />} {t("save")}
+									</Button>
+									<Button type="button" onClick={() => void run("print")} disabled={!!busy || archived}>
+										{busy === "print" ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {t("print")}
+									</Button>
+								</div>
+							</div>
+						)}
+					</div>
+				</Card>
+			</div>
 			<LabModelsSheet open={managing} onOpenChange={setManaging} />
 		</>
 	);
@@ -558,12 +621,22 @@ function BilanPicker({
 }
 
 /** The patient's bilans: reprint, or start a new one from it. */
-function LabRequestHistory({ patientId, onReuse }: { patientId: string; onReuse: (request: LabRequest) => void }) {
+function LabRequestHistory({
+	patientId,
+	only,
+	onReuse,
+}: {
+	patientId: string;
+	only?: "patient" | "companion";
+	onReuse: (request: LabRequest) => void;
+}) {
 	const t = useTranslations("dossier.labRequest");
 	const format = useFormat();
 	const history = useQuery({
 		queryKey: labRequestsKey(patientId),
 		queryFn: () => api<LabRequest[]>(`/lab-requests?patientId=${patientId}`),
+		// This tab's side only: the patient's, or the accompagnants'.
+		select: (all) => (only ? all.filter((r) => !!r.companion === (only === "companion")) : all),
 	});
 
 	return (

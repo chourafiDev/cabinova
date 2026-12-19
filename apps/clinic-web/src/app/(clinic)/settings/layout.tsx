@@ -5,7 +5,7 @@ import { SETTINGS_SECTIONS } from "@/lib/settings";
 import { SettingsNav } from "./_components/settings-nav";
 import { can } from "@/lib/permissions";
 
-/** Paramètres: a section list beside the current section (one page each). */
+/** Paramètres: the sections as tabs, above the current section (one page each). */
 export default async function SettingsLayout({ children }: { children: React.ReactNode }) {
 	const state = await getClinicState();
 	const user = state.status === "signed-in" ? state.session.user : { role: "" };
@@ -17,7 +17,8 @@ export default async function SettingsLayout({ children }: { children: React.Rea
 	const t = await getTranslations("settings");
 
 	return (
-		<div className="grid gap-4">
+		// One column that never grows past the page (the tab row scrolls inside it).
+		<div className="grid grid-cols-[minmax(0,1fr)] gap-4">
 			<header className="flex items-center gap-3">
 				<span className="bg-brand flex size-9 text-white items-center justify-center rounded-full">
 					<IconSettings className="size-4" />
@@ -29,10 +30,9 @@ export default async function SettingsLayout({ children }: { children: React.Rea
 					</p>
 				</div>
 			</header>
-			<div className="grid gap-4 md:grid-cols-[210px_minmax(0,1fr)] md:items-start">
-				<SettingsNav sections={sections} />
-				<div className="grid max-w-3xl gap-4">{children}</div>
-			</div>
+			{/* The sections as tabs above, the current one's page below. */}
+			<SettingsNav sections={sections} />
+			<div className="grid gap-4">{children}</div>
 		</div>
 	);
 }

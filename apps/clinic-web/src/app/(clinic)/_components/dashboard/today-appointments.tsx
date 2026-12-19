@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePatientHref } from "@/lib/use-patient-href";
 import { useTranslations } from "next-intl";
 import { differenceInMinutes } from "date-fns";
+import { ActBadge } from "@/components/act-badge";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -82,8 +83,11 @@ export function TodayAppointments({ appointments }: { appointments: NonNullable<
 											</span>
 										)}
 									</p>
-									<p className="truncate text-xs text-muted-foreground">
-										{[age !== null && t("common.age", { age }), a.reason, a.practitioner.name].filter(Boolean).join(" · ")}
+									<p className="flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground">
+										{a.reason && <ActBadge name={a.reason} short={a.reasonShort} color={a.reasonColor} />}
+										<span className="truncate">
+											{[age !== null && t("common.age", { age }), a.practitioner.name].filter(Boolean).join(" · ")}
+										</span>
 									</p>
 								</div>
 								<AppointmentStatusBadge status={a.status} />

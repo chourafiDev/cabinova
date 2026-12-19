@@ -315,6 +315,11 @@ export class VitalSignsDto {
   @IsISO8601()
   measuredAt?: string;
 
+  /** The visit they are taken for (salle d'attente). */
+  @IsOptional()
+  @IsUUID()
+  appointmentId?: string;
+
   @measure(0.5, 400)
   weightKg?: number | null;
 

@@ -112,6 +112,8 @@ export type Account = {
 		id: string;
 		startsAt: string;
 		status: string;
+		/** The act booked (by name): a visit not yet billed starts with it. */
+		reason: string | null;
 		/** coverage "none": « Mutuelle : Oui » can't be chosen. */
 		patient: { id: string; firstName: string; lastName: string; fileNumber: number; coverage: string };
 		practitioner: { id: string; name: string };

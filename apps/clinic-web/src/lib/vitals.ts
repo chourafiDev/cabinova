@@ -50,6 +50,8 @@ export type VitalSigns = Record<Measure, number | null> & {
 	recordedBy: string | null;
 	bloodGroup: BloodGroup | null;
 	note: string | null;
+	/** The visit they were taken for (salle d'attente), when linked. */
+	appointmentId: string | null;
 };
 
 export const vitalsKey = (patientId: string) => ["patient-vitals", patientId];

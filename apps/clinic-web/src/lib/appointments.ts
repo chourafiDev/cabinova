@@ -70,7 +70,13 @@ export type Appointment = {
 	/** When the doctor finished the visit. */
 	completedAt: string | null;
 	/** The visit's account (centimes), once acts were charged; `mutuelle`: it goes to the patient's mutuelle (answered at checkout). */
-	charge: { total: number; paid: number; mutuelle: boolean } | null;
+	charge: {
+		total: number;
+		paid: number;
+		mutuelle: boolean;
+		/** The acts billed, in order (`short`, `color`: the tarif's, none for a free line). */
+		acts: { name: string; short: string | null; color: ActColor | null }[];
+	} | null;
 	patient: {
 		id: string;
 		firstName: string;

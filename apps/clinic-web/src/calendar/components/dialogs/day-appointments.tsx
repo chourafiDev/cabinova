@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { addDays, format } from "date-fns";
 import { useLocale, useTranslations } from "next-intl";
 import { arMA, fr } from "react-day-picker/locale";
+import { ActBadge } from "@/components/act-badge";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
 import { IconSpinner } from "@/components/icons";
 import { Calendar } from "@/components/ui/calendar";
@@ -91,9 +92,11 @@ export function DayAppointments({
 									</span>
 									<AppointmentStatusBadge status={a.status} />
 								</span>
-								<span className="truncate" dir="auto">
-									{fullName(a.patient)}
-									{a.reason && <span className="text-muted-foreground"> · {a.reason}</span>}
+								<span className="flex min-w-0 items-center gap-1.5">
+									<span className="truncate" dir="auto">
+										{fullName(a.patient)}
+									</span>
+									{a.reason && <ActBadge name={a.reason} />}
 								</span>
 							</li>
 						))}

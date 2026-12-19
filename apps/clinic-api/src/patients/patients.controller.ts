@@ -156,6 +156,19 @@ export class PatientsController {
     return this.vitals.create(db, space.id, id, dto, user.id);
   }
 
+  /** Salle d'attente: the visit's constantes, corrected (the whole staff, like recording them). */
+  @Activity('patient.vitals', 'patient')
+  @Put(':id/vitals/:vitalsId')
+  updateVitals(
+    @Clinic() { db }: ClinicContext,
+    @CurrentSpace() space: Space,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Param('vitalsId', ParseUUIDPipe) vitalsId: string,
+    @Body() dto: VitalSignsDto,
+  ) {
+    return this.vitals.update(db, space.id, id, vitalsId, dto);
+  }
+
   @Activity('patient.vitals_delete', 'patient')
   @Delete(':id/vitals/:vitalsId')
   removeVitals(

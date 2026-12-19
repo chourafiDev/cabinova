@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SHEET_AT_END, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
-import { BLANKS, BUILT_IN, type CertificateModel, MODELS_KEY } from "@/lib/certificates";
+import { BLANKS, type CertificateModel, MODELS_KEY } from "@/lib/certificates";
 
 /** The doctor's own certificate models: written once, with blanks filled in when used. */
 export function ModelsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -117,8 +117,8 @@ function ModelForm({ model, onDone }: { model: CertificateModel | null; onDone: 
 	const t = useTranslations("dossier.certificate.modelsSheet");
 	const queryClient = useQueryClient();
 	const [name, setName] = useState(model?.name ?? "");
-	// A new model starts from Cabinova's, ready to be adapted.
-	const [body, setBody] = useState(model?.body ?? BUILT_IN[0].body);
+	// A new model starts empty.
+	const [body, setBody] = useState(model?.body ?? "");
 	const [error, setError] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
 

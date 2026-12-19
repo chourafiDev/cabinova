@@ -333,6 +333,10 @@ export const vitalSigns = pgTable(
     recordedBy: uuid('recorded_by').references(() => users.id, {
       onDelete: 'set null',
     }),
+    /** The visit they were taken for (salle d'attente): reopened there to correct them. */
+    appointmentId: uuid('appointment_id').references(() => appointments.id, {
+      onDelete: 'set null',
+    }),
     weightKg: numeric('weight_kg', { precision: 5, scale: 2 }),
     heightCm: numeric('height_cm', { precision: 4, scale: 1 }),
     temperatureC: numeric('temperature_c', { precision: 3, scale: 1 }),
@@ -369,7 +373,10 @@ export const vitalSigns = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [index('vital_signs_patient_idx').on(t.patientId, t.measuredAt)],
+  (t) => [
+    index('vital_signs_patient_idx').on(t.patientId, t.measuredAt),
+    index('vital_signs_appointment_idx').on(t.appointmentId),
+  ],
 );
 
 // ── Agenda ────────────────────────────────────────────────────────────────
@@ -875,6 +882,36 @@ export const labRequestModels = pgTable(
   },
   (t) => [
     uniqueIndex('lab_request_models_name_idx').on(t.practitionerId, sql`lower(${t.name})`),
+  ],
+);
+
+/** What a doctor's own model writes (certificats and bilans have their own tables). */
+export const documentModelKind = pgEnum('document_model_kind', ['letter', 'report', 'prescription']);
+
+/**
+ * Each doctor's own models (Paramètres › Mes modèles): a lettre or a
+ * compte rendu to start from (sanitized HTML, with the certificates' blanks),
+ * or an ordonnance type — its lines and advice, added in one click.
+ */
+export const documentModels = pgTable(
+  'document_models',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    practitionerId: uuid('practitioner_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    kind: documentModelKind('kind').notNull(),
+    name: text('name').notNull(),
+    /** Lettre, compte rendu: the text (sanitized HTML). */
+    body: text('body'),
+    /** Ordonnance: its lines, as on an ordonnance. */
+    items: jsonb('items').$type<PrescriptionItem[]>().notNull().default([]),
+    /** Ordonnance: the advice printed under the lines. */
+    notes: text('notes'),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex('document_models_name_idx').on(t.practitionerId, t.kind, sql`lower(${t.name})`),
   ],
 );
 

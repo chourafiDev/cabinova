@@ -14,6 +14,7 @@ import {
 	IconSignature,
 	IconSpinner,
 } from "@/components/icons";
+import { ActBadge } from "@/components/act-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SHEET_AT_END, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
@@ -234,9 +235,9 @@ function PaymentTab({ account }: { account: Account }) {
 					<ul className="divide-y rounded-lg border text-sm">
 						{account.items.map((item) => (
 							<li key={item.id} className="flex items-center gap-3 px-3 py-2">
-								<span className="min-w-0 flex-1 truncate">
-									{item.label}
-									{item.quantity > 1 && <span className="text-muted-foreground"> × {item.quantity}</span>}
+								<span className="flex min-w-0 flex-1 items-center gap-1.5">
+									<ActBadge name={item.label} actId={item.actId} />
+									{item.quantity > 1 && <span className="text-muted-foreground shrink-0"> × {item.quantity}</span>}
 								</span>
 								<span className="tabular-nums">{mad(item.unitPrice * item.quantity)}</span>
 							</li>

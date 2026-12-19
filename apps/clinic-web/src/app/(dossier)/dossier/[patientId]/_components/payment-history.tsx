@@ -1,5 +1,6 @@
 "use client";
 
+import { ActBadges } from "@/components/act-badge";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -56,9 +57,10 @@ export function PaymentHistory({ patientId }: { patientId: string }) {
 						<div className="flex items-start gap-3 p-3">
 							<div className="min-w-0 flex-1">
 								<p className="text-sm font-medium first-letter:uppercase">
-									{format.date(v.startsAt, { weekday: "short", month: "short" })} · {v.practitioner}
+									{format.date(v.startsAt, { weekday: "short", month: "short" })} · {format.clock(v.startsAt)}
+									<span className="text-muted-foreground font-normal"> · {format.ago(v.startsAt)}</span> · {v.practitioner}
 								</p>
-								<p className="text-muted-foreground text-xs">{v.acts.join(", ")}</p>
+								<ActBadges acts={v.acts.map((name) => ({ name }))} max={3} className="mt-1" />
 							</div>
 							<div className="text-end text-sm tabular-nums">
 								<p className="font-medium">

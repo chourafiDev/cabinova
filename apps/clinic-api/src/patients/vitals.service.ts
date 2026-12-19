@@ -32,7 +32,7 @@ const FIELDS = [
 /** numeric comes back as text: numbers for the app. */
 const VITALS = `
   v.id, v.measured_at as "measuredAt", v.recorded_by as "recordedById",
-  u.name as "recordedBy", v.note,
+  u.name as "recordedBy", v.note, v.appointment_id as "appointmentId",
   ${FIELDS.map(([column, key]) =>
     column === 'blood_group'
       ? `v.blood_group as "${key}"`
@@ -76,6 +76,76 @@ export class VitalsService {
           'Ce dossier est archivé : restaurez-le pour ajouter des constantes.',
       });
     }
+    const values = this.values(dto);
+    const measuredAt = dto.measuredAt ? new Date(dto.measuredAt) : new Date();
+    if (measuredAt.getTime() > Date.now() + DRIFT_MS) {
+      throw new BadRequestException({
+        code: 'MEASURED_IN_FUTURE',
+        message: 'La date de la mesure ne peut pas être dans le futur.',
+      });
+    }
+    if (dto.appointmentId) {
+      await this.visit(db, spaceId, patientId, dto.appointmentId);
+    }
+    const columns = FIELDS.map(([c]) => c);
+    const { rows } = await db.query<{ id: string }>(
+      `insert into vital_signs
+         (patient_id, measured_at, recorded_by, note, appointment_id, ${columns.join(', ')})
+       values ($1, $2, $3, $4, $5, ${columns.map((_, i) => `$${i + 6}`).join(', ')})
+       returning id`,
+      [
+        patientId,
+        measuredAt,
+        userId,
+        dto.note ?? null,
+        dto.appointmentId ?? null,
+        ...values,
+      ],
+    );
+    return this.one(db, rows[0].id);
+  }
+
+  /**
+   * Corrects a measurement (salle d'attente: the visit's constantes, reopened).
+   * Every value is replaced; the date stays. Linked to the visit given.
+   */
+  async update(
+    db: Pool,
+    spaceId: string,
+    patientId: string,
+    id: string,
+    dto: VitalSignsDto,
+  ) {
+    const patient = await this.patient(db, spaceId, patientId);
+    if (patient.archived) {
+      throw new ConflictException({
+        code: 'PATIENT_ARCHIVED',
+        message:
+          'Ce dossier est archivé : restaurez-le pour modifier des constantes.',
+      });
+    }
+    const values = this.values(dto);
+    if (dto.appointmentId) {
+      await this.visit(db, spaceId, patientId, dto.appointmentId);
+    }
+    const { rowCount } = await db.query(
+      `update vital_signs
+          set note = $3, appointment_id = coalesce($4, appointment_id),
+              ${FIELDS.map(([c], i) => `${c} = $${i + 5}`).join(', ')}
+        where id = $1 and patient_id = $2`,
+      [id, patientId, dto.note ?? null, dto.appointmentId ?? null, ...values],
+    );
+    if (!rowCount) {
+      throw new NotFoundException({
+        code: 'VITALS_NOT_FOUND',
+        message: 'Mesure introuvable.',
+      });
+    }
+    return this.one(db, id);
+  }
+
+  /** The values to write, checked: at least one, and each tension whole. */
+  private values(dto: VitalSignsDto) {
     const values = FIELDS.map(([, key]) => dto[key] ?? null);
     if (values.every((v) => v === null)) {
       throw new BadRequestException({
@@ -100,22 +170,26 @@ export class VitalsService {
         });
       }
     }
-    const measuredAt = dto.measuredAt ? new Date(dto.measuredAt) : new Date();
-    if (measuredAt.getTime() > Date.now() + DRIFT_MS) {
-      throw new BadRequestException({
-        code: 'MEASURED_IN_FUTURE',
-        message: 'La date de la mesure ne peut pas être dans le futur.',
+    return values;
+  }
+
+  /** The visit is this patient's, in this space. */
+  private async visit(
+    db: Pool,
+    spaceId: string,
+    patientId: string,
+    appointmentId: string,
+  ) {
+    const { rows } = await db.query(
+      'select 1 from appointments where id = $1 and patient_id = $2 and space_id = $3',
+      [appointmentId, patientId, spaceId],
+    );
+    if (!rows[0]) {
+      throw new NotFoundException({
+        code: 'APPOINTMENT_NOT_FOUND',
+        message: 'Rendez-vous introuvable.',
       });
     }
-    const columns = FIELDS.map(([c]) => c);
-    const { rows } = await db.query<{ id: string }>(
-      `insert into vital_signs
-         (patient_id, measured_at, recorded_by, note, ${columns.join(', ')})
-       values ($1, $2, $3, $4, ${columns.map((_, i) => `$${i + 5}`).join(', ')})
-       returning id`,
-      [patientId, measuredAt, userId, dto.note ?? null, ...values],
-    );
-    return this.one(db, rows[0].id);
   }
 
   async remove(

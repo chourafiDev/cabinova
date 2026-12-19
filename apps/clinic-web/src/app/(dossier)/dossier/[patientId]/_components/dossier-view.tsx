@@ -1,7 +1,5 @@
 "use client";
 
-import { DossierLoadingOverlay } from "@/components/dossier-loading";
-import { FRAME } from "@/components/panel";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -10,8 +8,13 @@ import { useCallback, useRef, useState } from "react";
 import { toast } from "sonner";
 import { DocumentsTab } from "@/app/(clinic)/patients/_components/documents-tab";
 import { PatientSheet } from "@/app/(clinic)/patients/_components/patient-sheet";
-import { CheckoutPanel, type PriceHandle } from "@/app/(clinic)/payments/_components/checkout-dialog";
+import {
+	CheckoutPanel,
+	type PriceHandle,
+} from "@/app/(clinic)/payments/_components/checkout-dialog";
+import { ActBadge } from "@/components/act-badge";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
+import { DossierLoadingOverlay } from "@/components/dossier-loading";
 import {
 	IconArrowLeft,
 	IconCalendarClock,
@@ -26,15 +29,16 @@ import {
 	IconSignature,
 	IconStethoscope,
 	IconTimer,
+	IconUsers,
 } from "@/components/icons";
-import { NoShowBadge } from "@/components/no-show-badge";
+import { FRAME } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { api } from "@/lib/api-client";
+import type { PastConsultation, Visit } from "@/lib/consultations";
 import { documentsKey, type PatientDocument } from "@/lib/documents";
 import { type LabResult, labResultsKey } from "@/lib/lab-results";
-import type { PastConsultation, Visit } from "@/lib/consultations";
 import {
 	ageOf,
 	formatFileNumber,
@@ -48,7 +52,6 @@ import { toPoint, type VitalSigns, vitalsKey } from "@/lib/vitals";
 import { PatientNoteCard } from "./antecedents-card";
 import { BackToWaitingRoom } from "./back-to-waiting-room";
 import { BilanTab } from "./bilan-tab";
-import { type DossierTab, DossierTabs } from "./dossier-tabs";
 import { BookAppointment, type BookingSettings } from "./book-appointment";
 import { type CertificateHandle, CertificateTab } from "./certificate-tab";
 import { ClinicalAlerts } from "./clinical-alerts";
@@ -57,14 +60,18 @@ import {
 	ConsultationSections,
 	type WorkspaceHandle,
 } from "./consultation-workspace";
+import { type DossierTab, DossierTabs } from "./dossier-tabs";
 import { FinishButton } from "./finish-button";
-import { type LabRequestHandle, LabRequestTab } from "./lab-request-tab";
-import { ShortcutsHelp } from "./header-actions";
-import { type LetterHandle, LettersTab } from "./letters-tab";
 import { FinishSummary } from "./finish-summary";
+import { ShortcutsHelp } from "./header-actions";
+import { type LabRequestHandle, LabRequestTab } from "./lab-request-tab";
+import { type LetterHandle, LettersTab } from "./letters-tab";
 import { PatientAside } from "./patient-aside";
 import { PaymentHistory } from "./payment-history";
-import { PrescriptionEditor, type PrescriptionHandle } from "./prescription-editor";
+import {
+	PrescriptionEditor,
+	type PrescriptionHandle,
+} from "./prescription-editor";
 import { PrescriptionHistory } from "./prescription-history";
 import { type SaveState, SaveStatus } from "./save-status";
 import type { Point } from "./trends-card";
@@ -105,8 +112,11 @@ export function DossierView({
 	const [notesState, setNotesState] = useState<SaveState["status"]>("idle");
 	const [rxState, setRxState] = useState<SaveState["status"]>("idle");
 	const [unsaved, setUnsaved] = useState<Partial<Record<Tab, boolean>>>({});
+	// The Accompagnant tab holds two forms: its dot shows for either.
+	const [companionLabUnsaved, setCompanionLabUnsaved] = useState(false);
 	const markUnsaved = useCallback(
-		(value: Tab) => (dirty: boolean) => setUnsaved((u) => (u[value] === dirty ? u : { ...u, [value]: dirty })),
+		(value: Tab) => (dirty: boolean) =>
+			setUnsaved((u) => (u[value] === dirty ? u : { ...u, [value]: dirty })),
 		[],
 	);
 	const onNotesState = useCallback((state: SaveState) => {
@@ -159,7 +169,7 @@ export function DossierView({
 		queryKey: labResultsKey(patientId),
 		queryFn: () => api<LabResult[]>(`/patients/${patientId}/lab-results`),
 	});
-	
+
 	const p = patient.data;
 	const appointment = visit.data?.appointment;
 	const age = p ? ageOf(p.birthDate) : null;
@@ -203,6 +213,9 @@ export function DossierView({
 	const price = useRef<PriceHandle>(null);
 	const certificateTab = useRef<CertificateHandle>(null);
 	const labTab = useRef<LabRequestHandle>(null);
+	// Accompagnant tab: their certificate and bilan, delivered with the patient's.
+	const companionCertificate = useRef<CertificateHandle>(null);
+	const companionLab = useRef<LabRequestHandle>(null);
 	const [finished, setFinished] = useState(false);
 	const checkPrice = async () => {
 		if (visitId && price.current) {
@@ -218,9 +231,17 @@ export function DossierView({
 			void setTab("bilan-biologique");
 			return false;
 		}
+		if ((await companionLab.current?.flush()) === "error") {
+			void setTab("accompagnant");
+			return false;
+		}
 		// Last, once the visit can be finished: the certificate added (created once).
 		if ((await certificateTab.current?.flush()) === "error") {
 			void setTab("certificat");
+			return false;
+		}
+		if ((await companionCertificate.current?.flush()) === "error") {
+			void setTab("accompagnant");
 			return false;
 		}
 		return true;
@@ -276,24 +297,78 @@ export function DossierView({
 		);
 
 	const savingDot = (status: SaveState["status"]) =>
-		status === "error" ? ("error" as const) : status === "saving" ? ("pending" as const) : undefined;
-	const draftDot = (value: Tab) => (unsaved[value] ? ("pending" as const) : undefined);
+		status === "error"
+			? ("error" as const)
+			: status === "saving"
+				? ("pending" as const)
+				: undefined;
+	const draftDot = (value: Tab) =>
+		unsaved[value] ? ("pending" as const) : undefined;
 	const tabs: DossierTab<Tab>[] = [
-		{ value: "interrogatoire", icon: IconMessage, label: t("tabs.interrogatoire"), dot: savingDot(notesState) },
-		{ value: "bilan", icon: IconClipboard, label: t("tabs.bilan"), badge: labResults.data?.length },
-		{ value: "documents", icon: IconFolderOpen, label: t("tabs.documents"), badge: documents.data?.length },
-		{ value: "certificat", icon: IconSignature, label: t("tabs.certificat"), dot: draftDot("certificat") },
-		{ value: "bilan-biologique", icon: IconLab, label: t("tabs.bilanBiologique"), dot: draftDot("bilan-biologique") },
-		{ value: "ordonnance", icon: IconPill, label: t("tabs.prescription"), badge: lines, dot: savingDot(rxState) },
+		{
+			value: "interrogatoire",
+			icon: IconMessage,
+			label: t("tabs.interrogatoire"),
+			dot: savingDot(notesState),
+		},
+		{
+			value: "bilan",
+			icon: IconClipboard,
+			label: t("tabs.bilan"),
+			badge: labResults.data?.length,
+		},
+		{
+			value: "documents",
+			icon: IconFolderOpen,
+			label: t("tabs.documents"),
+			badge: documents.data?.length,
+		},
+		{
+			value: "certificat",
+			icon: IconSignature,
+			label: t("tabs.certificat"),
+			dot: draftDot("certificat"),
+		},
+		{
+			value: "bilan-biologique",
+			icon: IconLab,
+			label: t("tabs.bilanBiologique"),
+			dot: draftDot("bilan-biologique"),
+		},
+		{
+			value: "ordonnance",
+			icon: IconPill,
+			label: t("tabs.prescription"),
+			badge: lines,
+			dot: savingDot(rxState),
+		},
 		{ value: "prix", icon: IconReceipt, label: t("tabs.prix") },
-		{ value: "compte-rendu", icon: IconDocument, label: t("tabs.compteRendu"), dot: draftDot("compte-rendu") },
-		{ value: "lettres", icon: IconMail, label: t("tabs.lettres"), dot: draftDot("lettres") },
+		{
+			value: "compte-rendu",
+			icon: IconDocument,
+			label: t("tabs.compteRendu"),
+			dot: draftDot("compte-rendu"),
+		},
+		{
+			value: "lettres",
+			icon: IconMail,
+			label: t("tabs.lettres"),
+			dot: draftDot("lettres"),
+		},
+		{
+			value: "accompagnant",
+			icon: IconUsers,
+			label: t("tabs.accompagnant"),
+			dot: unsaved["accompagnant"] || companionLabUnsaved ? ("pending" as const) : undefined,
+		},
 	];
 	const page = (
 		<main className="mx-auto grid w-full max-w-[1700px] grid-cols-1 gap-4 px-4 xl:min-h-0 xl:flex-1 xl:grid-cols-[376px_minmax(0,1fr)]">
 			<div className="no-scrollbar order-2 grid grid-cols-1 content-start gap-4 pb-4 xl:order-1 xl:overflow-y-auto xl:border-e xl:py-4 xl:pe-4">
 				{p && <PatientAside patient={p} />}
 				<LatestVitals
+					patientId={patientId}
+					appointmentId={visitId && visit.data ? visit.data.appointment.id : null}
 					entries={measurements}
 					points={points}
 					loading={recorded.isPending || history.isPending}
@@ -344,7 +419,11 @@ export function DossierView({
 						{p && <DocumentsTab patientId={p.id} archived={!!p.archivedAt} />}
 					</TabsContent>
 					{/* Kept mounted: « Terminer » delivers the certificate added here. */}
-					<TabsContent value="certificat" forceMount className="data-[state=inactive]:hidden">
+					<TabsContent
+						value="certificat"
+						forceMount
+						className="data-[state=inactive]:hidden"
+					>
 						{p && (
 							<CertificateTab
 								handle={certificateTab}
@@ -353,11 +432,16 @@ export function DossierView({
 								appointmentId={
 									visitId && visit.data ? visit.data.appointment.id : null
 								}
+								only="patient"
 							/>
 						)}
 					</TabsContent>
 					{/* Kept mounted, like the ordonnance: a draft survives switching tabs. */}
-					<TabsContent value="bilan-biologique" forceMount className="data-[state=inactive]:hidden">
+					<TabsContent
+						value="bilan-biologique"
+						forceMount
+						className="data-[state=inactive]:hidden"
+					>
 						{p && (
 							<LabRequestTab
 								handle={labTab}
@@ -366,17 +450,54 @@ export function DossierView({
 								appointmentId={
 									visitId && visit.data ? visit.data.appointment.id : null
 								}
+								only="patient"
 							/>
 						)}
 					</TabsContent>
+					{/* The accompagnant's certificate and bilan; kept mounted, delivered by « Terminer ». */}
+					<TabsContent
+						value="accompagnant"
+						forceMount
+						className="data-[state=inactive]:hidden"
+					>
+						{p && (
+							<div className="grid gap-6">
+								<CertificateTab
+									handle={companionCertificate}
+									onUnsavedChange={markUnsaved("accompagnant")}
+									patient={p}
+									appointmentId={
+										visitId && visit.data ? visit.data.appointment.id : null
+									}
+									only="companion"
+								/>
+								<LabRequestTab
+									handle={companionLab}
+									onUnsavedChange={setCompanionLabUnsaved}
+									patient={p}
+									appointmentId={
+										visitId && visit.data ? visit.data.appointment.id : null
+									}
+									only="companion"
+								/>
+							</div>
+						)}
+					</TabsContent>
 					{/* Kept mounted: « Terminer » saves the price typed here. */}
-					<TabsContent value="prix" forceMount className="data-[state=inactive]:hidden">
+					<TabsContent
+						value="prix"
+						forceMount
+						className="data-[state=inactive]:hidden"
+					>
 						{/* The acts and the payment, right here: no dialog over the consultation. Outside a visit, what was paid. */}
 						{visitId ? (
 							withVisit(
 								appointment && (
 									<div className={FRAME}>
-										<CheckoutPanel appointmentId={appointment.id} handle={price} />
+										<CheckoutPanel
+											appointmentId={appointment.id}
+											handle={price}
+										/>
 									</div>
 								),
 							)
@@ -413,7 +534,11 @@ export function DossierView({
 							appointmentId={visitId ? (appointment?.id ?? null) : null}
 						/>
 					</TabsContent>
-					<TabsContent value="compte-rendu" forceMount className="data-[state=inactive]:hidden">
+					<TabsContent
+						value="compte-rendu"
+						forceMount
+						className="data-[state=inactive]:hidden"
+					>
 						{p && (
 							<LettersTab
 								onUnsavedChange={markUnsaved("compte-rendu")}
@@ -426,7 +551,11 @@ export function DossierView({
 							/>
 						)}
 					</TabsContent>
-					<TabsContent value="lettres" forceMount className="data-[state=inactive]:hidden">
+					<TabsContent
+						value="lettres"
+						forceMount
+						className="data-[state=inactive]:hidden"
+					>
 						{p && (
 							<LettersTab
 								onUnsavedChange={markUnsaved("lettres")}
@@ -452,7 +581,10 @@ export function DossierView({
 				<div className="dark text-foreground mx-auto flex max-w-[1700px] flex-wrap items-center gap-x-4 gap-y-3 px-4 py-1">
 					<div className="flex min-w-0 flex-1 basis-80 items-center gap-4">
 						{visitId ? (
-							<BackToWaitingRoom appointment={appointment} beforeLeave={flush} />
+							<BackToWaitingRoom
+								appointment={appointment}
+								beforeLeave={flush}
+							/>
 						) : (
 							<Button asChild variant="ghost" size="sm" className="-ms-2">
 								<Link href={back.href}>
@@ -467,11 +599,10 @@ export function DossierView({
 							<div className="grid min-w-0">
 								<h1 className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-lg leading-tight font-semibold">
 									<span className="truncate">{fullName(p)}</span>
-									<span className="text-muted-foreground text-xs font-normal tabular-nums">
-										{formatFileNumber(p.fileNumber)}
-										{age !== null && ` · ${common("age", { age })}`}
-									</span>
-									<NoShowBadge count={p.noShows} />
+									
+									{appointment && appointment.reason && (
+										<ActBadge name={appointment.reason} />
+									)}
 								</h1>
 								<ClinicalAlerts patient={p} />
 							</div>
@@ -484,7 +615,9 @@ export function DossierView({
 					</div>
 
 					<div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
-						{p && !p.archivedAt && <BookAppointment patient={p} settings={booking} />}
+						{p && !p.archivedAt && (
+							<BookAppointment patient={p} settings={booking} />
+						)}
 						<div className="h-5 w-px bg-border" />
 						<ShortcutsHelp tabs={tabs.map((tab) => tab.label)} />
 					</div>
@@ -507,7 +640,6 @@ export function DossierView({
 											: t("appointmentAt", {
 													time: format.clock(appointment.startsAt),
 												})}
-										{appointment.reason && ` · ${appointment.reason}`}
 									</span>
 									<SaveStatus state={saveState} />
 								</div>
@@ -521,14 +653,20 @@ export function DossierView({
 						)}
 						{appointment && (
 							<div className="shrink-0">
-								<FinishButton appointment={appointment} beforeFinish={flush} checkPrice={checkPrice} onPriceMissing={() => void setTab("prix")}
+								<FinishButton
+									appointment={appointment}
+									beforeFinish={flush}
+									checkPrice={checkPrice}
+									onPriceMissing={() => void setTab("prix")}
 									onFinished={() => setFinished(true)}
 								/>
-								{finished && <FinishSummary
+								{finished && (
+									<FinishSummary
 										patientId={patientId}
 										patientName={fullName(appointment.patient)}
 										appointmentId={appointment.id}
-									/>}
+									/>
+								)}
 							</div>
 						)}
 					</div>
@@ -565,6 +703,7 @@ const TABS = [
 	"ordonnance",
 	"compte-rendu",
 	"lettres",
+	"accompagnant",
 ] as const;
 const TAB = parseAsStringLiteral(TABS).withDefault("interrogatoire");
 type Tab = (typeof TABS)[number];

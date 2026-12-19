@@ -31,6 +31,16 @@ const empty = (): Draft => ({
 	note: "",
 });
 
+/** A saved measurement, back in the form to correct it. */
+const draftOf = (v: VitalSigns): Draft => ({
+	...(Object.fromEntries(Object.keys(MEASURES).map((m) => [m, v[m as Measure] == null ? "" : String(v[m as Measure])])) as Record<
+		Measure,
+		string
+	>),
+	bloodGroup: v.bloodGroup ?? NONE,
+	note: v.note ?? "",
+});
+
 /** What's wrong with a typed value, or null. */
 function problem(measure: Measure, text: string) {
 	const value = toNumber(text);
@@ -46,14 +56,39 @@ function problem(measure: Measure, text: string) {
  * Constantes, for the whole staff: the secretary or the nurse takes them
  * (Salle d'attente › Constantes), the doctor reads them in the dossier.
  */
-export function VitalsForm({ patientId, onSaved }: { patientId: string; onSaved?: () => void }) {
+export function VitalsForm({
+	patientId,
+	visit,
+	onSaved,
+}: {
+	patientId: string;
+	/** Salle d'attente: the visit they are taken for; what was already taken for it opens here, to correct. */
+	visit?: { id: string; arrivedAt: string | null };
+	onSaved?: () => void;
+}) {
 	const t = useTranslations("patients.vitals");
+	const format = useFormat();
 	const queryClient = useQueryClient();
 	const vitals = useQuery({
 		queryKey: vitalsKey(patientId),
 		queryFn: () => api<VitalSigns[]>(`/patients/${patientId}/vitals`),
 	});
+	// The visit's measurement: linked to it, or (taken before the link existed) unlinked since the arrival.
+	const existing = visit
+		? (vitals.data?.find((v) => v.appointmentId === visit.id) ??
+			(visit.arrivedAt
+				? vitals.data?.find(
+						(v) => !v.appointmentId && new Date(v.measuredAt).getTime() >= new Date(visit.arrivedAt!).getTime(),
+					)
+				: undefined))
+		: undefined;
 	const [draft, setDraft] = useState<Draft>(empty);
+	// Loaded once it arrives (and again for another one), never over what is being typed.
+	const [loaded, setLoaded] = useState<string | null>(null);
+	if (existing && existing.id !== loaded) {
+		setLoaded(existing.id);
+		setDraft(draftOf(existing));
+	}
 	const [showErrors, setShowErrors] = useState(false);
 	const set = (key: keyof Draft, value: string) => setDraft((d) => ({ ...d, [key]: value }));
 	const refresh = () => queryClient.invalidateQueries({ queryKey: vitalsKey(patientId) });
@@ -66,16 +101,17 @@ export function VitalsForm({ patientId, onSaved }: { patientId: string; onSaved?
 
 	const save = useMutation({
 		mutationFn: () =>
-			api<VitalSigns>(`/patients/${patientId}/vitals`, {
-				method: "POST",
+			api<VitalSigns>(`/patients/${patientId}/vitals${existing ? `/${existing.id}` : ""}`, {
+				method: existing ? "PUT" : "POST",
 				body: JSON.stringify({
 					...Object.fromEntries((Object.keys(MEASURES) as Measure[]).map((m) => [m, toNumber(draft[m])])),
 					bloodGroup: draft.bloodGroup === NONE ? null : draft.bloodGroup,
 					note: draft.note.trim() || null,
+					...(visit && { appointmentId: visit.id }),
 				}),
 			}),
 		onSuccess: () => {
-			toast.success(t("saved"));
+			toast.success(t(existing ? "updated" : "saved"));
 			setDraft(empty());
 			setShowErrors(false);
 			void refresh();
@@ -113,8 +149,18 @@ export function VitalsForm({ patientId, onSaved }: { patientId: string; onSaved?
 		);
 	};
 
+	// The visit's measurement still loading: not an empty form that would add a second one.
+	if (visit && vitals.isPending) return <Skeleton className="h-96 w-full rounded-xl" />;
+
 	return (
 		<form onSubmit={submit} noValidate className="grid gap-4">
+			{existing && (
+				// In the warning colour: these values are already saved, the button corrects them.
+				<p className="border-warning/60 bg-warning/15 text-warning-strong dark:text-warning flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium">
+					<IconHistory className="size-4 shrink-0" />
+					{t("visitTaken", { time: format.clock(existing.measuredAt), name: existing.recordedBy ?? "—" })}
+				</p>
+			)}
 			{SECTIONS.map(({ key, measures }) => {
 				const Icon = ICONS[key];
 				return (
@@ -181,7 +227,7 @@ export function VitalsForm({ patientId, onSaved }: { patientId: string; onSaved?
 			)}
 			<div className="flex justify-end">
 				<Button type="submit" disabled={save.isPending}>
-					{save.isPending && <IconSpinner className="animate-spin" />} {t("save")}
+					{save.isPending && <IconSpinner className="animate-spin" />} {t(existing ? "update" : "save")}
 				</Button>
 			</div>
 		</form>

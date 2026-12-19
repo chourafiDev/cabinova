@@ -47,6 +47,7 @@ import { hasText } from "@/lib/rich-text";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { ModelsSheet } from "./certificate-models";
+import { FoldedForm } from "./folded-form";
 import { Card } from "./patient-aside";
 import { PrintLink, usePrintDialog } from "@/components/print-dialog";
 
@@ -57,7 +58,11 @@ type Template = { key: string; body: string };
  * During a visit, « Terminer » delivers the certificates the doctor added:
  * "none" (none added), "saved", or "error" (shown, the visit stays open).
  */
-export type CertificateHandle = { flush: () => Promise<"none" | "saved" | "error"> };
+export type CertificateHandle = {
+	flush: () => Promise<"none" | "saved" | "error">;
+	/** Nothing written yet (one form: « Ajouter un autre » waits for it). */
+	empty?: () => boolean;
+};
 
 /**
  * Certificat tab. During a visit, « Ajouter un certificat » adds one (and
@@ -71,10 +76,13 @@ export function CertificateTab({
 	appointmentId,
 	handle,
 	onUnsavedChange,
+	only,
 }: {
 	patient: PatientFile;
 	appointmentId: string | null;
 	handle?: React.Ref<CertificateHandle>;
+	/** One side only: "patient" (Certificat / Bilan biologique tabs) or "companion" (Accompagnant tab). */
+	only?: "patient" | "companion";
 	/** Certificates added and not delivered yet: the tab shows a dot. */
 	onUnsavedChange?: (unsaved: boolean) => void;
 }) {
@@ -84,6 +92,9 @@ export function CertificateTab({
 	const [drafts, setDrafts] = useState<{ id: number; companion: boolean }[]>([]);
 	const nextDraft = useRef(0);
 	const forms = useRef(new Map<number, CertificateHandle>());
+	// The one being written; the others fold to a line (no long scroll).
+	const [openId, setOpenId] = useState<number | null>(null);
+	const shownId = drafts.some((d) => d.id === openId) ? openId : (drafts.at(-1)?.id ?? null);
 
 	useEffect(() => onUnsavedChange?.(drafts.length > 0), [drafts.length, onUnsavedChange]);
 	useImperativeHandle(handle, () => ({
@@ -91,37 +102,62 @@ export function CertificateTab({
 			if (drafts.length === 0) return "none";
 			// One after the other: one delivered stays delivered if a later one stops.
 			for (const { id } of drafts) {
-				if ((await forms.current.get(id)?.flush()) === "error") return "error";
+				if ((await forms.current.get(id)?.flush()) === "error") {
+					setOpenId(id); // open where it stopped
+					return "error";
+				}
 			}
 			return "saved";
 		},
 	}));
-	const add = (companion: boolean) => setDrafts((d) => [...d, { id: nextDraft.current++, companion }]);
+	const add = (companion: boolean) => {
+		// Another one for the patient once the last is written, not a pile of empty forms.
+		const last = drafts.findLast((d) => d.companion === companion);
+		if (last && forms.current.get(last.id)?.empty?.()) {
+			toast.error(t("fillFirst"));
+			return;
+		}
+		const id = nextDraft.current++;
+		setDrafts((d) => [...d, { id, companion }]);
+		setOpenId(id);
+	};
 	const hasPatient = drafts.some((d) => !d.companion);
 	// One for the accompagnant per visit, as for the patient.
 	const hasCompanion = drafts.some((d) => d.companion);
+	const forPatient = only !== "companion";
+	const forCompanion = only !== "patient";
 
 	return (
 		<div className="grid gap-4">
 			{!withVisit ? (
-				<CertificateForm patient={patient} appointmentId={appointmentId} withVisit={false} title={t("title")} />
+				<CertificateForm
+					patient={patient}
+					appointmentId={appointmentId}
+					withVisit={false}
+					title={only === "companion" ? t("titleCompanion") : t("title")}
+					forWhom={only}
+				/>
 			) : drafts.length === 0 ? (
 				<Card icon={IconSignature} title={t("title")}>
 					<div className="flex flex-col items-center gap-3 py-8 text-center">
 						<p className="text-muted-foreground text-sm">{t("noneForVisit")}</p>
 						<div className="flex flex-wrap justify-center gap-2">
-							<Button type="button" variant="highlight" onClick={() => add(false)} disabled={patient.archivedAt !== null}>
-								<IconPlus /> {t("add")}
-							</Button>
-							<Button type="button" variant="highlight" onClick={() => add(true)} disabled={patient.archivedAt !== null}>
-								<IconUsers /> {t("addForCompanion")}
-							</Button>
+							{forPatient && (
+								<Button type="button" variant="highlight" onClick={() => add(false)} disabled={patient.archivedAt !== null}>
+									<IconPlus /> {t("add")}
+								</Button>
+							)}
+							{forCompanion && (
+								<Button type="button" variant="highlight" onClick={() => add(true)} disabled={patient.archivedAt !== null}>
+									<IconUsers /> {t("addForCompanion")}
+								</Button>
+							)}
 						</div>
 					</div>
 				</Card>
 			) : (
 				<>
-					{drafts.map(({ id, companion }) => (
+					{drafts.map(({ id, companion }, index) => (
 						<CertificateForm
 							key={id}
 							handle={(h) => {
@@ -131,18 +167,29 @@ export function CertificateTab({
 							patient={patient}
 							appointmentId={appointmentId}
 							withVisit
-							title={companion ? t("titleCompanion") : t("titleFor", { patient: `${patient.firstName} ${patient.lastName}` })}
+							title={
+								companion
+									? t("titleCompanion")
+									: t("titleFor", {
+											// The second one on: numbered, to tell them apart.
+											patient: `${patient.firstName} ${patient.lastName}`,
+											n: drafts.slice(0, index + 1).filter((d) => !d.companion).length,
+										})
+							}
 							forWhom={companion ? "companion" : "patient"}
 							onRemove={() => setDrafts((d) => d.filter((x) => x.id !== id))}
+							folded={id !== shownId}
+							onOpen={() => setOpenId(id)}
 						/>
 					))}
 					<div className="flex flex-wrap gap-2">
-						{!hasPatient && (
+						{/* The patient may need several (arrêt de travail, aptitude…): one more each time. */}
+						{forPatient && (
 							<Button type="button" variant="highlight" onClick={() => add(false)}>
-								<IconPlus /> {t("add")}
+								<IconPlus /> {hasPatient ? t("addAnother") : t("add")}
 							</Button>
 						)}
-						{!hasCompanion && (
+						{forCompanion && !hasCompanion && (
 							<Button type="button" variant="highlight" onClick={() => add(true)}>
 								<IconUsers /> {t("addForCompanion")}
 							</Button>
@@ -150,7 +197,7 @@ export function CertificateTab({
 					</div>
 				</>
 			)}
-			<CertificateHistory patientId={patient.id} />
+			<CertificateHistory patientId={patient.id} only={only} />
 		</div>
 	);
 }
@@ -167,9 +214,14 @@ function CertificateForm({
 	handle,
 	forWhom,
 	onRemove,
+	folded,
+	onOpen,
 }: {
 	patient: PatientFile;
 	appointmentId: string | null;
+	/** Another form of the visit is open: this one folds to a line. */
+	folded?: boolean;
+	onOpen?: () => void;
 	/** Delivered by « Terminer » (no buttons of its own). */
 	withVisit: boolean;
 	title: string;
@@ -232,6 +284,7 @@ function CertificateForm({
 		});
 
 	useImperativeHandle(handle, () => ({
+		empty: () => !hasText(body),
 		flush: async () => {
 			if (!hasText(body)) {
 				toast.error(t("textMissing"));
@@ -295,183 +348,201 @@ function CertificateForm({
 
 	return (
 		<>
-			<Card
-				icon={IconSignature}
-				title={title}
-				aside={
-					withVisit &&
-					onRemove && (
-						<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={() => void remove()}>
-							<IconBan /> {t("remove")}
-						</Button>
-					)
-				}
-			>
-				<div className="grid gap-4">
-					<div className="grid gap-2">
-						{!forWhom && (
-						<div className="flex flex-wrap items-center gap-2">
-							<span id={`${uid}-for`} className="text-muted-foreground text-sm">
-								{t("for")}
-							</span>
-							<Segmented
-								labelledBy={`${uid}-for`}
-								value={forCompanion ? "companion" : "patient"}
-								onChange={(v) => setForCompanion(v === "companion")}
-								options={[
-									{
-										value: "patient",
-										label: (
-											<>
-												<IconUser className="size-3.5" />
-												<span className="max-w-40 truncate">
-													{patient.firstName} {patient.lastName}
-												</span>
-											</>
-										),
-									},
-									{
-										value: "companion",
-										label: (
-											<>
-												<IconUsers className="size-3.5" /> {t("companion")}
-											</>
-										),
-									},
-								]}
-							/>
-						</div>
-						)}
-						{forCompanion && (
-							<div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border p-2">
-								<Input
-									value={companionName}
-									onChange={(e) => setCompanionName(e.target.value)}
-									maxLength={120}
-									placeholder={t("companionName")}
-									aria-label={t("companionName")}
-									autoFocus
-									className="bg-background h-9 min-w-56 flex-1"
+			{/* Folded once another is opened: one line, the form kept mounted (« Terminer » delivers it). */}
+			{folded && (
+				<FoldedForm
+					icon={IconSignature}
+					title={title}
+					body={body}
+					onOpen={() => onOpen?.()}
+					remove={
+						onRemove && (
+							<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={() => void remove()}>
+								<IconBan /> {t("remove")}
+							</Button>
+						)
+					}
+				/>
+			)}
+			<div className={folded ? "hidden" : "contents"}>
+				<Card
+					icon={IconSignature}
+					title={title}
+					aside={
+						withVisit &&
+						onRemove && (
+							<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={() => void remove()}>
+								<IconBan /> {t("remove")}
+							</Button>
+						)
+					}
+				>
+					<div className="grid gap-4">
+						<div className="grid gap-2">
+							{!forWhom && (
+							<div className="flex flex-wrap items-center gap-2">
+								<span id={`${uid}-for`} className="text-muted-foreground text-sm">
+									{t("for")}
+								</span>
+								<Segmented
+									labelledBy={`${uid}-for`}
+									value={forCompanion ? "companion" : "patient"}
+									onChange={(v) => setForCompanion(v === "companion")}
+									options={[
+										{
+											value: "patient",
+											label: (
+												<>
+													<IconUser className="size-3.5" />
+													<span className="max-w-40 truncate">
+														{patient.firstName} {patient.lastName}
+													</span>
+												</>
+											),
+										},
+										{
+											value: "companion",
+											label: (
+												<>
+													<IconUsers className="size-3.5" /> {t("companion")}
+												</>
+											),
+										},
+									]}
 								/>
-								<p className="text-muted-foreground basis-full ps-1 text-xs">
-									{t("companionHint", { patient: `${patient.firstName} ${patient.lastName}` })}
-								</p>
+							</div>
+							)}
+							{forCompanion && (
+								<div className="bg-muted/40 flex flex-wrap items-center gap-2 rounded-lg border p-2">
+									<Input
+										value={companionName}
+										onChange={(e) => setCompanionName(e.target.value)}
+										maxLength={120}
+										placeholder={t("companionName")}
+										aria-label={t("companionName")}
+										autoFocus
+										className="bg-background h-9 min-w-56 flex-1"
+									/>
+									<p className="text-muted-foreground basis-full ps-1 text-xs">
+										{t("companionHint", { patient: `${patient.firstName} ${patient.lastName}` })}
+									</p>
+								</div>
+							)}
+						</div>
+
+						<Tabs value={kind} onValueChange={(v) => changeKind(v as CertificateKind)}>
+							<TabsList>
+								<TabsTrigger value="day" className="px-3">
+									{t("kind.day")}
+								</TabsTrigger>
+								<TabsTrigger value="period" className="px-3">
+									{t("kind.period")}
+								</TabsTrigger>
+							</TabsList>
+						</Tabs>
+
+						{kind === "day" ? (
+							<label className="grid w-48 gap-1 text-sm">
+								<span className="text-muted-foreground text-xs">{t("date")}</span>
+								<DatePicker value={startsOn} onChange={setStartsOn} />
+							</label>
+						) : (
+							<div className="flex flex-wrap items-end gap-3">
+								<label className="grid w-28 gap-1 text-sm">
+									<span className="text-muted-foreground text-xs">{t("days")}</span>
+									<Input
+										type="number"
+										min={1}
+										max={365}
+										value={days ?? ""}
+										onChange={(e) => {
+											const n = Math.min(365, Math.max(1, Number(e.target.value) || 1));
+											setEndsOn(periodEnd(startsOn, n));
+										}}
+										className="h-9 tabular-nums"
+									/>
+								</label>
+								<label className="grid w-44 gap-1 text-sm mr-3">
+									<span className="text-muted-foreground text-xs">{t("from")}</span>
+									<DatePicker
+										value={startsOn}
+										onChange={(day) => {
+											// The length is kept: moving the start moves the end.
+											if (day && days) setEndsOn(periodEnd(day, days));
+											setStartsOn(day);
+										}}
+									/>
+								</label>
+								<label className="grid w-44 gap-1 text-sm">
+									<span className="text-muted-foreground text-xs">{t("to")}</span>
+									<DatePicker value={endsOn} min={startsOn} onChange={setEndsOn} invalid={!days} />
+								</label>
+							</div>
+						)}
+
+						<CertificateFinder
+							models={models.data ?? []}
+							kind={kind}
+							onPick={(p) => {
+								setPicked({ key: p.key, name: p.name, body: p.body });
+								use({ key: p.key, body: p.body }, p.kind);
+							}}
+						/>
+
+						<div className="grid gap-2">
+							<div className="flex flex-wrap items-center gap-1.5">
+								<span className="text-muted-foreground me-1 text-xs">{t("models")}</span>
+								{picked && !BUILT_IN.some((m) => m.key === picked.key) && !models.data?.some((m) => m.id === picked.key) && (
+									<ModelChip active={template.key === picked.key} onClick={() => use({ key: picked.key, body: picked.body })}>
+										{picked.name}
+									</ModelChip>
+								)}
+								{BUILT_IN.map((m) => (
+									<ModelChip key={m.key} active={template.key === m.key} onClick={() => use({ key: m.key, body: m.body }, m.kind)}>
+										{t(`builtIn.${m.key}`)}
+									</ModelChip>
+								))}
+								{models.data?.map((m) => (
+									<ModelChip key={m.id} active={template.key === m.id} onClick={() => use({ key: m.id, body: m.body })}>
+										{m.name}
+									</ModelChip>
+								))}
+								<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={() => setManaging(true)}>
+									<IconSettings /> {t("manageModels")}
+								</Button>
+							</div>
+							<RichTextEditor
+								id={`${uid}-text`}
+								value={body}
+								onChange={(html) => {
+									setText(html);
+									setEdited(true);
+								}}
+							/>
+							{edited && (
+								<button
+									type="button"
+									onClick={() => setEdited(false)}
+									className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-xs"
+								>
+									<IconReset className="size-3" /> {t("reapply")}
+								</button>
+							)}
+						</div>
+
+						{withVisit ? (
+							<p className="text-muted-foreground border-t pt-4 text-xs">{t("deliveredWithFinish")}</p>
+						) : (
+							<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
+								<p className="text-muted-foreground text-xs">{t("final")}</p>
+								<Button onClick={save} disabled={saving || patient.archivedAt !== null}>
+									{saving ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {t("saveAndPrint")}
+								</Button>
 							</div>
 						)}
 					</div>
-
-					<Tabs value={kind} onValueChange={(v) => changeKind(v as CertificateKind)}>
-						<TabsList>
-							<TabsTrigger value="day" className="px-3">
-								{t("kind.day")}
-							</TabsTrigger>
-							<TabsTrigger value="period" className="px-3">
-								{t("kind.period")}
-							</TabsTrigger>
-						</TabsList>
-					</Tabs>
-
-					{kind === "day" ? (
-						<label className="grid w-48 gap-1 text-sm">
-							<span className="text-muted-foreground text-xs">{t("date")}</span>
-							<DatePicker value={startsOn} onChange={setStartsOn} />
-						</label>
-					) : (
-						<div className="flex flex-wrap items-end gap-3">
-							<label className="grid w-28 gap-1 text-sm">
-								<span className="text-muted-foreground text-xs">{t("days")}</span>
-								<Input
-									type="number"
-									min={1}
-									max={365}
-									value={days ?? ""}
-									onChange={(e) => {
-										const n = Math.min(365, Math.max(1, Number(e.target.value) || 1));
-										setEndsOn(periodEnd(startsOn, n));
-									}}
-									className="h-9 tabular-nums"
-								/>
-							</label>
-							<label className="grid w-44 gap-1 text-sm mr-3">
-								<span className="text-muted-foreground text-xs">{t("from")}</span>
-								<DatePicker
-									value={startsOn}
-									onChange={(day) => {
-										// The length is kept: moving the start moves the end.
-										if (day && days) setEndsOn(periodEnd(day, days));
-										setStartsOn(day);
-									}}
-								/>
-							</label>
-							<label className="grid w-44 gap-1 text-sm">
-								<span className="text-muted-foreground text-xs">{t("to")}</span>
-								<DatePicker value={endsOn} min={startsOn} onChange={setEndsOn} invalid={!days} />
-							</label>
-						</div>
-					)}
-
-					<CertificateFinder
-						models={models.data ?? []}
-						kind={kind}
-						onPick={(p) => {
-							setPicked({ key: p.key, name: p.name, body: p.body });
-							use({ key: p.key, body: p.body }, p.kind);
-						}}
-					/>
-
-					<div className="grid gap-2">
-						<div className="flex flex-wrap items-center gap-1.5">
-							<span className="text-muted-foreground me-1 text-xs">{t("models")}</span>
-							{picked && !BUILT_IN.some((m) => m.key === picked.key) && !models.data?.some((m) => m.id === picked.key) && (
-								<ModelChip active={template.key === picked.key} onClick={() => use({ key: picked.key, body: picked.body })}>
-									{picked.name}
-								</ModelChip>
-							)}
-							{BUILT_IN.map((m) => (
-								<ModelChip key={m.key} active={template.key === m.key} onClick={() => use({ key: m.key, body: m.body }, m.kind)}>
-									{t(`builtIn.${m.key}`)}
-								</ModelChip>
-							))}
-							{models.data?.map((m) => (
-								<ModelChip key={m.id} active={template.key === m.id} onClick={() => use({ key: m.id, body: m.body })}>
-									{m.name}
-								</ModelChip>
-							))}
-							<Button type="button" variant="ghost" size="sm" className="h-7 font-normal" onClick={() => setManaging(true)}>
-								<IconSettings /> {t("manageModels")}
-							</Button>
-						</div>
-						<RichTextEditor
-							id={`${uid}-text`}
-							value={body}
-							onChange={(html) => {
-								setText(html);
-								setEdited(true);
-							}}
-						/>
-						{edited && (
-							<button
-								type="button"
-								onClick={() => setEdited(false)}
-								className="text-muted-foreground hover:text-foreground flex w-fit items-center gap-1 text-xs"
-							>
-								<IconReset className="size-3" /> {t("reapply")}
-							</button>
-						)}
-					</div>
-
-					{withVisit ? (
-						<p className="text-muted-foreground border-t pt-4 text-xs">{t("deliveredWithFinish")}</p>
-					) : (
-						<div className="flex flex-wrap items-center justify-between gap-3 border-t pt-4">
-							<p className="text-muted-foreground text-xs">{t("final")}</p>
-							<Button onClick={save} disabled={saving || patient.archivedAt !== null}>
-								{saving ? <IconSpinner className="animate-spin" /> : <IconPrinter />} {t("saveAndPrint")}
-							</Button>
-						</div>
-					)}
-				</div>
-			</Card>
+				</Card>
+			</div>
 			<ModelsSheet open={managing} onOpenChange={setManaging} />
 		</>
 	);
@@ -624,13 +695,15 @@ function ModelChip({ active, onClick, children }: { active: boolean; onClick: ()
 }
 
 /** The patient's certificates: reprint, or cancel one given by mistake. */
-function CertificateHistory({ patientId }: { patientId: string }) {
+function CertificateHistory({ patientId, only }: { patientId: string; only?: "patient" | "companion" }) {
 	const t = useTranslations("dossier.certificate");
 	const empty = useTranslations("common.empty");
 	const format = useFormat();
 	const history = useQuery({
 		queryKey: certificatesKey(patientId),
 		queryFn: () => api<Certificate[]>(`/certificates?patientId=${patientId}`),
+		// This tab's side only: the patient's, or the accompagnants'.
+		select: (all) => (only ? all.filter((c) => !!c.companion === (only === "companion")) : all),
 	});
 
 	return (

@@ -3,23 +3,9 @@
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import {
-	type AppIcon,
-	IconActivity,
-	IconArrowDown,
-	IconArrowUp,
-	IconChevronRight,
-	IconDrop,
-	IconGauge,
-	IconHeartPulse,
-	IconLab,
-	IconRuler,
-	IconThermometer,
-	IconWarning,
-	IconWeight,
-	IconWind,
-} from "@/components/icons";
+import { IconActivity, IconArrowDown, IconArrowUp, IconChevronRight, IconDrop, IconGauge, IconHeartPulse, IconLab, IconRuler, IconText, IconThermometer, IconWarning, IconWeight, IconWind, type AppIcon } from "@/components/icons";
 import { useFlaggedCount, VitalsTiles } from "@/components/vitals-chips";
+import { GlycemiaGrid } from "@/components/glycemia-grid";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { moroccoDay } from "@cabinova/morocco-time";
@@ -35,7 +21,8 @@ import {
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { ARMS, bmiFor, MEASURES, type Measure, type VitalSigns } from "@/lib/vitals";
-import { Eyebrow, SectionHeading } from "./patient-aside";
+import { GlycemiaSummary, useGlycemiaDays } from "./glycemia-summary";
+import { Eyebrow } from "./patient-aside";
 import { type Point, TrendsCard } from "./trends-card";
 
 /** One dated measurement: taken by the team, or during a consultation. */
@@ -57,6 +44,7 @@ export function consultationVitals(
 			recordedBy: by,
 			bloodGroup: null,
 			note: null,
+			appointmentId: null,
 			weightKg: c.weightKg,
 			heightCm: c.heightCm,
 			temperatureC: c.temperature,
@@ -81,10 +69,15 @@ export function consultationVitals(
  * and the whole history (curves and every measurement) in a sheet below.
  */
 export function LatestVitals({
+	patientId,
+	appointmentId,
 	entries,
 	points,
 	loading,
 }: {
+	patientId: string;
+	/** The visit open in the dossier: a day typed in the Cycle glycémique sheet is linked to it. */
+	appointmentId: string | null;
 	/** Newest first. */
 	entries: VitalsEntry[];
 	points: Point[];
@@ -96,6 +89,11 @@ export function LatestVitals({
 	const bmiLabel = useTranslations("patients.vitals.bmiCategory");
 	const format = useFormat();
 	const [open, setOpen] = useState(false);
+	// Two tabs: the constantes, and the cycle glycémique (its whole sheet in a side panel).
+	const [view, setView] = useState<"vitals" | "glycemia">("vitals");
+	const [glycemiaOpen, setGlycemiaOpen] = useState(false);
+	const glycemiaDays = useGlycemiaDays(patientId);
+	const glycemiaLabel = useTranslations("patients.glycemia");
 
 	const latest = entries[0];
 	// Each measure from the newest measurement that has it, and the one before (for the change).
@@ -182,20 +180,52 @@ export function LatestVitals({
 
 	return (
 		<section className={FRAME} aria-label={t("title")}>
-			<SectionHeading
-				title={t("title")}
-				action={
-					entries.length > 0 && (
+			<header className={cn(FRAME_HEADER, "gap-2")}>
+				<div role="tablist" aria-label={t("title")} className="bg-muted flex items-center rounded-lg p-0.5">
+					{(["vitals", "glycemia"] as const).map((v) => (
 						<button
+							key={v}
 							type="button"
-							onClick={() => setOpen(true)}
-							className="text-primary flex items-center gap-0.5 text-xs font-medium hover:underline"
+							role="tab"
+							aria-selected={view === v}
+							onClick={() => setView(v)}
+							className={cn(
+								"rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
+								view === v ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground",
+							)}
 						>
-							{t("historyCount", { count: entries.length })} <IconChevronRight className="size-3.5 rtl:-scale-x-100" />
+							{t(`tabs.${v}`)}
 						</button>
-					)
-				}
-			/>
+					))}
+				</div>
+				{view === "vitals"
+					? entries.length > 0 && (
+							<button
+								type="button"
+								onClick={() => setOpen(true)}
+								className="text-primary flex items-center gap-0.5 text-xs font-medium hover:underline"
+							>
+								{t("historyCount", { count: entries.length })} <IconChevronRight className="size-3.5 rtl:-scale-x-100" />
+							</button>
+						)
+					: (
+							<button
+								type="button"
+								onClick={() => setGlycemiaOpen(true)}
+								className="text-primary flex items-center gap-0.5 text-xs font-medium hover:underline"
+							>
+								{glycemiaDays.data?.length
+									? t("glycemiaAll", { count: glycemiaDays.data.length })
+									: glycemiaLabel("addDay")}{" "}
+								<IconChevronRight className="size-3.5 rtl:-scale-x-100" />
+							</button>
+						)}
+			</header>
+			{view === "glycemia" ? (
+				<div className={cn(SHEET, "p-2")}>
+					<GlycemiaSummary patientId={patientId} />
+				</div>
+			) : (
 			<div className={cn(SHEET, "grid gap-2 p-2")}>
 			{loading ? (
 				<div className="grid grid-cols-3 gap-1.5">
@@ -212,6 +242,15 @@ export function LatestVitals({
 						{" · "}
 						{latest.vitals.recordedBy ?? t(`source.${latest.source}`)}
 					</Eyebrow>
+					{/* The note taken with these constantes (salle d'attente or the doctor). */}
+					{latest.vitals.note && (
+						<div className="bg-muted/50 grid gap-0.5 rounded-lg border px-2.5 py-2">
+							<p className="text-muted-foreground flex items-center gap-1 text-[10px] font-medium tracking-wide uppercase">
+								<IconText className="size-3" /> {t("note")}
+							</p>
+							<p className="text-sm whitespace-pre-line">{latest.vitals.note}</p>
+						</div>
+					)}
 					{/* Three to a row, high or low ones first on a light amber: the column fits without scrolling. */}
 					<dl className="grid grid-cols-3 gap-1.5">
 						{ordered.map((r) => (
@@ -258,6 +297,20 @@ export function LatestVitals({
 				</>
 			)}
 			</div>
+			)}
+
+			{/* Every day of the cycle glycémique, editable (typed from the patient's sheet). */}
+			<Sheet open={glycemiaOpen} onOpenChange={setGlycemiaOpen}>
+				<SheetContent className="w-full gap-0 overflow-y-auto data-[side=right]:sm:max-w-4xl">
+					<SheetHeader className="border-b p-3">
+						<SheetTitle>{glycemiaLabel("title")}</SheetTitle>
+						<SheetDescription>{t("glycemiaSheetDescription")}</SheetDescription>
+					</SheetHeader>
+					<div className="p-3">
+						<GlycemiaGrid patientId={patientId} appointmentId={appointmentId} />
+					</div>
+				</SheetContent>
+			</Sheet>
 
 			<Sheet open={open} onOpenChange={setOpen}>
 				<SheetContent side="bottom" className="max-h-[85svh] overflow-y-auto">

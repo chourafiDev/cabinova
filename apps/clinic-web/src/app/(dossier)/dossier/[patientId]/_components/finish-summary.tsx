@@ -105,7 +105,8 @@ export function FinishSummary({
 		...lines(ofVisit(reports.data), "report", t("report"), (r) => `/lettres/${r.id}`),
 		...lines(ofVisit(letters.data), "letter", t("letter"), (l) => `/lettres/${l.id}`),
 	];
-	const back = () => router.push("/appointments");
+	// Back to the waiting room: the next patient is there.
+	const back = () => router.push("/appointments?tab=waiting");
 	const [printing, setPrinting] = useState(false);
 	// Every document, one print after the other, then back to the agenda.
 	const printAllAndClose = async () => {

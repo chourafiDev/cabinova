@@ -58,6 +58,7 @@ export class PaymentsService {
       id: string;
       starts_at: Date;
       status: string;
+      reason: string | null;
       patient: {
         id: string;
         firstName: string;
@@ -72,7 +73,7 @@ export class PaymentsService {
       discount: number | null;
       mutuelle: boolean | null;
     }>(
-      `select a.id, a.starts_at, a.status,
+      `select a.id, a.starts_at, a.status, a.reason,
               json_build_object('id', pa.id, 'firstName', pa.first_name,
                 'lastName', pa.last_name, 'fileNumber', pa.file_number,
                 'coverage', pa.coverage) as patient,
@@ -118,6 +119,8 @@ export class PaymentsService {
         id: visit.id,
         startsAt: visit.starts_at,
         status: visit.status,
+        /** The act booked: the bill starts from it. */
+        reason: visit.reason,
         patient: visit.patient,
         practitioner: visit.practitioner,
       },
@@ -295,6 +298,17 @@ export class PaymentsService {
           dto.items.map((i) => i.quantity),
           dto.items.map((_, index) => index),
         ],
+      );
+      // The appointment's act follows the bill: kept while still billed, else the first act on it.
+      await client.query(
+        `update appointments a set reason = first.name, updated_at = now()
+           from (select ac.name from charge_items ci join acts ac on ac.id = ci.act_id
+                  where ci.charge_id = $2 order by ci.position limit 1) first
+          where a.id = $1
+            and a.reason is distinct from first.name
+            and not exists (select 1 from charge_items ci join acts ac on ac.id = ci.act_id
+                             where ci.charge_id = $2 and lower(ac.name) = lower(coalesce(a.reason, '')))`,
+        [appointmentId, chargeId],
       );
       if (!dto.payment) return null;
 

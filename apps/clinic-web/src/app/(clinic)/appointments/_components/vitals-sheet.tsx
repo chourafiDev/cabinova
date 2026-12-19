@@ -54,7 +54,12 @@ export function VitalsSheet({ appointment, onOpenChange }: { appointment: Appoin
 						</SheetHeader>
 						<div className="min-h-0 flex-1 overflow-y-auto p-3">
 							<TabsContent value="vitals">
-								<VitalsForm key={appointment.id} patientId={appointment.patient.id} onSaved={() => change(false)} />
+								<VitalsForm
+									key={appointment.id}
+									patientId={appointment.patient.id}
+									visit={{ id: appointment.id, arrivedAt: appointment.arrivedAt }}
+									onSaved={() => change(false)}
+								/>
 							</TabsContent>
 							<TabsContent value="bilan">
 								<BilanPanel key={appointment.id} patientId={appointment.patient.id} appointmentId={appointment.id} />

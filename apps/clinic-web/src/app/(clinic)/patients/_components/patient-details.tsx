@@ -1,6 +1,6 @@
 "use client";
 
-import { actChip } from "@/lib/payments";
+import { ActBadge } from "@/components/act-badge";
 import { openQuickBooking, QuickBookingTrigger } from "@/components/quick-booking";
 import Link from "next/link";
 import { differenceInCalendarDays, differenceInMinutes } from "date-fns";
@@ -281,15 +281,7 @@ function AppointmentRow({ a, muted, ago }: { a: Appointment; muted?: boolean; ag
 				</p>
 				<p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
 					<span className="truncate">{a.practitioner.name}</span>
-					{a.reason && (
-						// The act in its agenda colour.
-						<span
-							className="max-w-48 shrink-0 truncate rounded-md px-1.5 py-0.5 font-medium"
-							style={actChip(a.reasonColor ?? "gray")}
-						>
-							{a.reason}
-						</span>
-					)}
+					{a.reason && <ActBadge name={a.reason} short={a.reasonShort} color={a.reasonColor} />}
 					<span className="shrink-0">· {t("minutes", { count: differenceInMinutes(new Date(a.endsAt), new Date(a.startsAt)) })}</span>
 				</p>
 			</div>
@@ -407,8 +399,9 @@ export function PatientDetails({
 										<p className="truncate font-medium first-letter:uppercase">
 											{t("nextAt", { day: dayLabel(format, next.startsAt), time: format.clock(next.startsAt) })}
 										</p>
-										<p className="text-muted-foreground truncate text-sm">
-											{[next.practitioner.name, next.reason].filter(Boolean).join(" · ")}
+										<p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-sm">
+											<span className="truncate">{next.practitioner.name}</span>
+											{next.reason && <ActBadge name={next.reason} short={next.reasonShort} color={next.reasonColor} />}
 										</p>
 									</div>
 									<AppointmentStatusBadge status={next.status} />

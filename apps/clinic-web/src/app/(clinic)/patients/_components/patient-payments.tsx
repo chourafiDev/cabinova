@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { ActBadges } from "@/components/act-badge";
 import { IconReceipt, IconWallet } from "@/components/icons";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { Button } from "@/components/ui/button";
@@ -69,9 +70,11 @@ export function PatientPayments({ patientId }: { patientId: string }) {
 					<li key={v.appointmentId} className="flex items-center gap-3 py-3">
 						<div className="min-w-0 flex-1">
 							<p className="truncate text-sm font-medium">
-								{format.date(v.startsAt, { month: "short" })} · {v.practitioner}
+								{format.date(v.startsAt, { month: "short" })} · {format.clock(v.startsAt)}
+								{/* How long ago, beside the date (« il y a 1 mois »). */}
+								<span className="text-muted-foreground font-normal"> · {format.ago(v.startsAt)}</span> · {v.practitioner}
 							</p>
-							<p className="text-muted-foreground truncate text-xs">{v.acts.join(", ")}</p>
+							<ActBadges acts={v.acts.map((name) => ({ name }))} max={3} className="mt-1" />
 						</div>
 						<div className="text-end text-sm tabular-nums">
 							{/* What the patient pays; the acts' price struck through when the doctor reduced it. */}

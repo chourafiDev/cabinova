@@ -54,9 +54,14 @@ export const DEFAULT_OPENING_HOURS: OpeningHours = {
 	"6": [{ from: "08:00", to: "13:00" }],
 };
 
+/** Paramètres' groups, in order: a tab each, their sections a row below (the list can grow). */
+export const SETTINGS_GROUPS = ["account", "cabinet", "agenda", "security", "models"] as const;
+export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
+
 export type SettingsSection = {
 	href: string;
-	key: "profile" | "medications" | "cabinet" | "spaces" | "hours" | "tarifs" | "motifs" | "sources" | "sessions" | "activity" | "integrations";
+	group: SettingsGroup;
+	key: "profile" | "medications" | "models" | "cabinet" | "spaces" | "hours" | "tarifs" | "motifs" | "sources" | "sessions" | "activity" | "integrations";
 	ownerOnly?: boolean;
 	/** Doctors only (owner included): their own medical settings. */
 	medicalOnly?: boolean;
@@ -65,17 +70,18 @@ export type SettingsSection = {
 };
 
 export const SETTINGS_SECTIONS: SettingsSection[] = [
-	{ href: "/settings/profile", key: "profile" },
-	{ href: "/settings/medications", key: "medications", medicalOnly: true },
-	{ href: "/settings/cabinet", key: "cabinet", permission: "settings" },
-	{ href: "/settings/spaces", key: "spaces", permission: "settings" },
-	{ href: "/settings/hours", key: "hours", permission: "settings" },
-	{ href: "/settings/tarifs", key: "tarifs", permission: "tarifs" },
-	{ href: "/settings/motifs", key: "motifs", permission: "settings" },
-	{ href: "/settings/sources", key: "sources", permission: "settings" },
-	{ href: "/settings/integrations", key: "integrations", ownerOnly: true },
-	{ href: "/settings/sessions", key: "sessions", permission: "team" },
-	{ href: "/settings/activity", key: "activity", permission: "activity" },
+	{ href: "/settings/profile", key: "profile", group: "account" },
+	{ href: "/settings/medications", key: "medications", group: "account", medicalOnly: true },
+	{ href: "/settings/models", key: "models", group: "models", medicalOnly: true },
+	{ href: "/settings/cabinet", key: "cabinet", group: "cabinet", permission: "settings" },
+	{ href: "/settings/spaces", key: "spaces", group: "cabinet", permission: "settings" },
+	{ href: "/settings/hours", key: "hours", group: "agenda", permission: "settings" },
+	{ href: "/settings/tarifs", key: "tarifs", group: "agenda", permission: "tarifs" },
+	{ href: "/settings/motifs", key: "motifs", group: "agenda", permission: "settings" },
+	{ href: "/settings/sources", key: "sources", group: "agenda", permission: "settings" },
+	{ href: "/settings/integrations", key: "integrations", group: "cabinet", ownerOnly: true },
+	{ href: "/settings/sessions", key: "sessions", group: "security", permission: "team" },
+	{ href: "/settings/activity", key: "activity", group: "security", permission: "activity" },
 ];
 
 /** Days in the order a French week is read (Monday first), as OpeningHours keys. */
