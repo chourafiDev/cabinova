@@ -474,7 +474,7 @@ function Preview({ letterhead: l, document, format }: { letterhead: Letterhead; 
 				<div style={{ height: paper.height * MM * scale }} className={cn(!scale && "invisible")}>
 					<article
 						className={cn(
-							"relative isolate flex origin-top-left flex-col rounded-xl overflow-hidden bg-white p-[12mm] text-zinc-900 shadow-sm rtl:origin-top-right",
+							"relative isolate flex origin-top-left flex-col rounded-xl overflow-hidden bg-white p-[8mm] text-zinc-900 shadow-sm rtl:origin-top-right",
 							paper.text,
 						)}
 						style={{
@@ -488,7 +488,7 @@ function Preview({ letterhead: l, document, format }: { letterhead: Letterhead; 
 						<LetterheadWatermark letterhead={l} />
 						<LetterheadHeader letterhead={l} />
 						<SampleBody document={document} />
-						<LetterheadFooter letterhead={l} pad="12mm" className="mt-6" />
+						<LetterheadFooter letterhead={l} pad="8mm" className="mt-6" />
 					</article>
 				</div>
 			</div>
