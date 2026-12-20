@@ -886,6 +886,42 @@ export const labRequestModels = pgTable(
 );
 
 /** What a doctor's own model writes (certificats and bilans have their own tables). */
+/** One side of a letterhead: French (start) or Arabic (end), as on Moroccan papers. */
+export type LetterheadSide = {
+  /** « Dr. Hind OUAKRIM ». */
+  name: string;
+  /** Specialty lines, under the name. */
+  lines: string[];
+  /** Everything else (diplomas, what the doctor treats…): rich text, cleaned HTML. */
+  body: string;
+};
+
+/** Paramètres › Papier à en-tête: what the doctor's printed documents carry. */
+export type LetterheadContent = {
+  /** Accent colour (#rrggbb): the name, the rules, the footer band. */
+  color: string;
+  /** The logo, faint, behind the text. */
+  watermark: boolean;
+  /** data:image/… URL (png, jpeg, webp, svg), or null. */
+  logo: string | null;
+  fr: LetterheadSide;
+  ar: LetterheadSide;
+  /** The footer band's text (address, phone): rich text, cleaned HTML. */
+  footer: string;
+};
+
+/**
+ * Each doctor's letterhead: printed on their ordonnances, certificats,
+ * lettres, comptes rendus and bilans instead of the plain header.
+ */
+export const letterheads = pgTable('letterheads', {
+  practitionerId: uuid('practitioner_id')
+    .primaryKey()
+    .references(() => users.id, { onDelete: 'cascade' }),
+  content: jsonb('content').$type<LetterheadContent>().notNull(),
+  ...timestamps,
+});
+
 export const documentModelKind = pgEnum('document_model_kind', ['letter', 'report', 'prescription']);
 
 /**

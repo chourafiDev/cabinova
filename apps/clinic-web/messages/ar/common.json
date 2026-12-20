@@ -234,7 +234,14 @@
     "bulletList": "قائمة نقطية",
     "orderedList": "قائمة مرقمة",
     "undo": "تراجع",
-    "redo": "إعادة"
+    "redo": "إعادة",
+    "block": "نمط النص",
+    "paragraph": "فقرة",
+    "heading": "عنوان {level}",
+    "font": "الخط",
+    "fontDefault": "افتراضي",
+    "color": "لون النص",
+    "colorDefault": "اللون الافتراضي"
   },
   "datePicker": {
     "placeholder": "اختر تاريخًا",

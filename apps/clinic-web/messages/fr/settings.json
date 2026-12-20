@@ -8,7 +8,8 @@
     "cabinet": "Cabinet",
     "agenda": "Agenda & tarifs",
     "security": "Sécurité",
-    "models": "Mes modèles"
+    "models": "Mes modèles",
+    "letterhead": "Papier à en-tête"
   },
   "sections": {
     "profile": {
@@ -58,6 +59,10 @@
     "models": {
       "label": "Mes modèles",
       "hint": "Comptes rendus, lettres, ordonnances…"
+    },
+    "letterhead": {
+      "label": "Papier à en-tête",
+      "hint": "Logo, en-tête et pied de page de vos documents"
     }
   },
   "common": {
@@ -601,6 +606,66 @@
       "removeLine": "Retirer ce médicament",
       "notes": "Conseils",
       "notesPlaceholder": "À prendre au cours des repas, revoir dans 1 mois…"
+    }
+  },
+  "letterhead": {
+    "title": "Papier à en-tête",
+    "description": "Le logo, l’en-tête et le pied de page imprimés sur vos ordonnances, certificats, comptes rendus, lettres et bilans.",
+    "save": "Enregistrer",
+    "saved": "Papier à en-tête enregistré.",
+    "saveError": "Impossible d’enregistrer. Réessayez.",
+    "reset": "Revenir à l’en-tête simple",
+    "resetTitle": "Revenir à l’en-tête simple ?",
+    "resetHint": "Vos documents reprendront l’en-tête par défaut (nom, spécialité, adresse). Ce que vous avez saisi ici sera effacé.",
+    "resetDone": "En-tête simple rétabli.",
+    "cancel": "Annuler",
+    "unsaved": "Modifications non enregistrées",
+    "notYet": "Pas encore utilisé : vos documents gardent l’en-tête simple jusqu’au premier enregistrement.",
+    "sections": {
+      "logo": "Logo",
+      "fr": "En-tête en français",
+      "ar": "En-tête en arabe",
+      "footer": "Pied de page"
+    },
+    "logo": {
+      "choose": "Choisir une image",
+      "replace": "Remplacer",
+      "remove": "Retirer",
+      "hint": "PNG, JPG, WebP ou SVG. Les photos sont réduites à 600 px de large.",
+      "tooBig": "Image trop lourde, même réduite. Essayez une image plus simple.",
+      "invalid": "Ce fichier n’est pas une image utilisable."
+    },
+    "fields": {
+      "name": "Nom affiché",
+      "namePlaceholder": "Dr. Prénom NOM",
+      "lines": "Spécialité",
+      "linesHint": "Une ligne par ligne imprimée (4 au plus).",
+      "body": "Autres informations",
+      "bodyHint": "Diplômes, domaines de prise en charge… en liste, en couleur, comme vous voulez.",
+      "footer": "Lignes du pied de page",
+      "footerHint": "Le bandeau de couleur est toujours imprimé en bas de page ; vous ne changez que son texte (adresse, téléphone), qui s'imprime en blanc."
+    },
+    "preview": {
+      "title": "Aperçu",
+      "document": "Document",
+      "format": "Format",
+      "color": "Couleur",
+      "customColor": "Autre couleur",
+      "watermark": "Logo en filigrane",
+      "watermarkHint": "Le logo, très pâle, derrière le texte.",
+      "sample": "Exemple : le contenu réel vient de chaque document."
+    },
+    "documents": {
+      "prescription": "Ordonnance",
+      "certificate": "Certificat",
+      "report": "Compte rendu",
+      "letter": "Lettre",
+      "lab": "Bilan"
+    },
+    "sample": {
+      "patient": "Nom et prénom",
+      "date": "Le",
+      "signature": "Cachet et signature"
     }
   }
 }

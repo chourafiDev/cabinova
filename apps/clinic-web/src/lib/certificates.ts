@@ -1,3 +1,4 @@
+import type { Letterhead } from "@/lib/letterhead";
 import { addDays, differenceInCalendarDays, differenceInYears, format, parseISO } from "date-fns";
 import { moroccoDay } from "@cabinova/morocco-time";
 import type { Sex } from "./patients";
@@ -26,6 +27,8 @@ export type Certificate = {
 
 /** GET /certificates/:id/print */
 export type PrintedCertificate = Certificate & {
+	/** The doctor's letterhead (Paramètres › Papier à en-tête), or null: the plain header. */
+	letterhead: Letterhead | null;
 	patient: { firstName: string; lastName: string; sex: Sex; birthDate: string | null; cin: string | null; fileNumber: number };
 	space: PrintedPrescription["space"];
 	cabinet: PrintedPrescription["cabinet"];

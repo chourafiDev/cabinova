@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { IconCalendar } from "@/components/icons";
+import { focusWithinRing } from "@/lib/focus-ring";
 import { cn } from "@/lib/utils";
 
 /** Typed but not a real day (31/02, half filled): the form's check refuses it. */
@@ -76,7 +77,8 @@ export function BirthDateInput({
 		<div
 			dir="ltr"
 			className={cn(
-				"border-input bg-background focus-within:border-ring focus-within:ring-ring/50 flex h-9 w-full items-center gap-1 rounded-md border px-3 text-sm shadow-xs transition-[color,box-shadow] focus-within:ring-3",
+				"border-input bg-background flex h-9 w-full items-center gap-1 rounded-md border px-3 text-sm shadow-xs",
+				focusWithinRing,
 				invalid && "border-destructive ring-destructive/20",
 				disabled && "pointer-events-none opacity-50",
 				className,

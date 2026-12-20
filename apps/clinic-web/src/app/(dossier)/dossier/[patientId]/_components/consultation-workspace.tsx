@@ -35,6 +35,7 @@ import {
 } from "@/lib/consultations";
 import { htmlToText, textToHtml } from "@/lib/rich-text";
 import { useFormat } from "@/lib/use-format";
+import { focusWithinRing } from "@/lib/focus-ring";
 import { cn } from "@/lib/utils";
 import { PhrasesMenu } from "./phrases-menu";
 import type { SaveState } from "./save-status";
@@ -324,7 +325,7 @@ function Section({
 				<span className="ms-auto">{aside}</span>
 			</header>
 			{/* Text sections fill the sheet: one white card, the field without a box of its own (the sheet shows the focus). */}
-			<div className={cn(SHEET, flush ? "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-3" : "p-4")}>{children}</div>
+			<div className={cn(SHEET, flush ? focusWithinRing : "p-4")}>{children}</div>
 		</section>
 	);
 }
@@ -351,7 +352,8 @@ function Vitals({
 		return (
 			<div
 				className={cn(
-					"border-input bg-background focus-within:ring-ring/50 focus-within:border-ring flex h-10 items-center rounded-md border px-3 transition-[color,box-shadow] focus-within:ring-[3px]",
+					"border-input bg-background flex h-10 items-center rounded-md border px-3",
+					focusWithinRing,
 					abnormal && "border-amber-400 bg-amber-50",
 					bad && "border-destructive bg-destructive/5",
 					className,

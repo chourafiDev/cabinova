@@ -55,13 +55,13 @@ export const DEFAULT_OPENING_HOURS: OpeningHours = {
 };
 
 /** Paramètres' groups, in order: a tab each, their sections a row below (the list can grow). */
-export const SETTINGS_GROUPS = ["account", "cabinet", "agenda", "security", "models"] as const;
+export const SETTINGS_GROUPS = ["account", "cabinet", "agenda", "security", "models", "letterhead"] as const;
 export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
 
 export type SettingsSection = {
 	href: string;
 	group: SettingsGroup;
-	key: "profile" | "medications" | "models" | "cabinet" | "spaces" | "hours" | "tarifs" | "motifs" | "sources" | "sessions" | "activity" | "integrations";
+	key: "profile" | "medications" | "models" | "letterhead" | "cabinet" | "spaces" | "hours" | "tarifs" | "motifs" | "sources" | "sessions" | "activity" | "integrations";
 	ownerOnly?: boolean;
 	/** Doctors only (owner included): their own medical settings. */
 	medicalOnly?: boolean;
@@ -73,6 +73,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
 	{ href: "/settings/profile", key: "profile", group: "account" },
 	{ href: "/settings/medications", key: "medications", group: "account", medicalOnly: true },
 	{ href: "/settings/models", key: "models", group: "models", medicalOnly: true },
+	{ href: "/settings/letterhead", key: "letterhead", group: "letterhead", medicalOnly: true },
 	{ href: "/settings/cabinet", key: "cabinet", group: "cabinet", permission: "settings" },
 	{ href: "/settings/spaces", key: "spaces", group: "cabinet", permission: "settings" },
 	{ href: "/settings/hours", key: "hours", group: "agenda", permission: "settings" },

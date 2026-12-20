@@ -1,4 +1,5 @@
 import type { Pool } from '@neondatabase/serverless';
+import { letterheadOf } from '../letterheads/letterheads.service.js';
 import {
   BadRequestException,
   ConflictException,
@@ -154,7 +155,11 @@ export class CertificatesService {
       `select name, legal_name as "legalName", specialty, address, city, phone, email
          from clinic_settings where id = 1`,
     );
-    return { ...rows[0], cabinet: cabinet.rows[0] };
+    return {
+      ...rows[0],
+      cabinet: cabinet.rows[0],
+      letterhead: await letterheadOf(db, rows[0].practitionerId),
+    };
   }
 
   // ── The doctor's models ──

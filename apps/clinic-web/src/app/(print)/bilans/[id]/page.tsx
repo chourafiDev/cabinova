@@ -1,3 +1,5 @@
+import { RICH_HEADINGS } from "@/lib/rich-text";
+import { LetterheadFooter, LetterheadHeader, LetterheadWatermark, letterheadStyle } from "@/components/letterhead";
 import { differenceInMonths, differenceInYears, parseISO } from "date-fns";
 import type { Metadata } from "next";
 import { formatDate } from "@/lib/format";
@@ -36,6 +38,7 @@ export default async function LabRequestPage({ params, searchParams }: PageProps
 	const format: Format = query.format === "a4" ? "a4" : "a5";
 	const f = FORMATS[format];
 	const r = await apiGet<PrintedLabRequest>(`/lab-requests/${id}/print`);
+	const lh = r.letterhead;
 	const { cabinet, space, patient } = r;
 	const address = [space.address ?? cabinet.address, space.city ?? cabinet.city].filter(Boolean).join(", ");
 	const phone = space.phone ?? cabinet.phone;
@@ -62,33 +65,52 @@ export default async function LabRequestPage({ params, searchParams }: PageProps
 
 			<article
 				className={cn(
-					"paper flex max-w-full flex-col bg-white p-[12mm] text-zinc-900 shadow-sm print:max-w-none print:shadow-none",
+					"paper relative isolate flex max-w-full flex-col bg-white p-[12mm] text-zinc-900 shadow-sm print:max-w-none print:shadow-none",
 					f.width,
 					f.height,
 					f.text,
 					// One sheet: a hair under the page, or the browser adds a blank one.
 					format === "a5" ? "print:h-[209mm]" : "print:h-[296mm]",
 				)}
+				style={lh ? letterheadStyle(lh) : undefined}
 			>
-				<header className="border-primary flex items-start justify-between gap-6 border-b-2 pb-3">
-					<div className="grid gap-0.5">
-						<p className="text-primary text-base leading-tight font-bold">{r.practitioner}</p>
-						{cabinet.specialty && <p className="font-medium">{cabinet.specialty}</p>}
-						<p className="text-zinc-600">{cabinet.legalName ?? cabinet.name}</p>
-					</div>
-					<div className="grid gap-0.5 text-end text-xs text-zinc-600">
-						{address && <p>{address}</p>}
-						{phone && <p>Tél. {formatPhone(phone)}</p>}
-						<p>{cabinet.email}</p>
-					</div>
-				</header>
+				<LetterheadWatermark letterhead={lh} />
+				{lh ? (
+					<LetterheadHeader letterhead={lh} />
+				) : (
+					<header className="border-primary flex items-start justify-between gap-6 border-b-2 pb-3">
+						<div className="grid gap-0.5">
+							<p className="text-primary text-base leading-tight font-bold">{r.practitioner}</p>
+							{cabinet.specialty && <p className="font-medium">{cabinet.specialty}</p>}
+							<p className="text-zinc-600">{cabinet.legalName ?? cabinet.name}</p>
+						</div>
+						<div className="grid gap-0.5 text-end text-xs text-zinc-600">
+							{address && <p>{address}</p>}
+							{phone && <p>Tél. {formatPhone(phone)}</p>}
+							<p>{cabinet.email}</p>
+						</div>
+					</header>
+				)}
 
-				<p className="mt-5 text-end">
-					{city ? `${city}, le ` : "Le "}
-					{formatDate(r.createdAt)}
-				</p>
+				{lh && !companion ? (
+				<div className="mt-6 flex items-baseline justify-between gap-6">
+					<p className="font-semibold">
+						{title}
+						{patient.firstName} {patient.lastName}
+					</p>
+					<p>
+						{city ? `${city}, le ` : "Le "}
+						{formatDate(r.createdAt)}
+					</p>
+				</div>
+				) : (
+					<p className="mt-5 text-end">
+						{city ? `${city}, le ` : "Le "}
+						{formatDate(r.createdAt)}
+					</p>
+				)}
 
-				{companion ? (
+				{lh && !companion ? null : companion ? (
 					<div className="mt-4 grid gap-0.5">
 						<p>
 							<span className="text-zinc-500">Nom : </span>
@@ -118,7 +140,7 @@ export default async function LabRequestPage({ params, searchParams }: PageProps
 
 				{/* Sanitized by the API: the editor's formatting only, no scripts or links. */}
 				<div
-					className="leading-relaxed [&_li]:mb-1 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mb-3 [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:ps-6"
+					className={`leading-relaxed ${RICH_HEADINGS} [&_li]:mb-1 [&_ol]:mb-3 [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:mb-3 [&_ul]:mb-3 [&_ul]:list-disc [&_ul]:ps-6`}
 					dangerouslySetInnerHTML={{ __html: r.body }}
 				/>
 
@@ -127,6 +149,7 @@ export default async function LabRequestPage({ params, searchParams }: PageProps
 						Cachet et signature
 					</div>
 				</footer>
+				{lh && <LetterheadFooter letterhead={lh} pad="12mm" className="mt-6" />}
 			</article>
 		</div>
 	);

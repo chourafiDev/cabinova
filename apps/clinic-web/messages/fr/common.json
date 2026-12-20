@@ -234,7 +234,14 @@
     "bulletList": "Liste à puces",
     "orderedList": "Liste numérotée",
     "undo": "Annuler",
-    "redo": "Rétablir"
+    "redo": "Rétablir",
+    "block": "Style du texte",
+    "paragraph": "Paragraphe",
+    "heading": "Titre {level}",
+    "font": "Police",
+    "fontDefault": "Par défaut",
+    "color": "Couleur du texte",
+    "colorDefault": "Couleur par défaut"
   },
   "datePicker": {
     "placeholder": "Choisir une date",

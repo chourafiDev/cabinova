@@ -30,6 +30,8 @@ export function configureApp(app: NestExpressApplication) {
     }),
   );
   app.use(helmet());
+  // Up from 100 KB: a letterhead carries its logo (data URL, ≤ 400 KB).
+  app.useBodyParser('json', { limit: '1mb' });
   app.use(cookieParser());
   app.useGlobalPipes(
     new ValidationPipe({

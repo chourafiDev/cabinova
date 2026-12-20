@@ -1,5 +1,6 @@
 "use client";
 
+import { focusWithinRing } from "@/lib/focus-ring";
 import { cn } from "@/lib/utils";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQueryClient } from "@tanstack/react-query";
@@ -124,7 +125,7 @@ export function PatientNoteCard({ patient, field }: { patient: PatientFile; fiel
 				</span>
 			</header>
 			{/* One white card: the editor fills it (no box of its own), the sheet shows the focus. */}
-			<div className={cn(SHEET, "focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-3")}>
+			<div className={cn(SHEET, focusWithinRing)}>
 				<RichTextEditor
 					id={`patient-${field}`}
 					value={value}

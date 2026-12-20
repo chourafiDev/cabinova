@@ -1,3 +1,4 @@
+import type { Letterhead } from "@/lib/letterhead";
 // Bilan biologique (clinic-api /lab-requests): the analyses the doctor asks for.
 import type { Sex } from "./patients";
 import type { PrintedPrescription } from "./prescriptions";
@@ -21,6 +22,8 @@ export type Companion = { name: string };
 
 /** GET /lab-requests/:id/print. */
 export type PrintedLabRequest = LabRequest & {
+	/** The doctor's letterhead (Paramètres › Papier à en-tête), or null: the plain header. */
+	letterhead: Letterhead | null;
 	patient: { firstName: string; lastName: string; sex: Sex; birthDate: string | null; cin: string | null; fileNumber: number };
 	space: PrintedPrescription["space"];
 	cabinet: PrintedPrescription["cabinet"];

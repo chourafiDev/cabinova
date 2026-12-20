@@ -1,4 +1,5 @@
 import type { Pool } from '@neondatabase/serverless';
+import { letterheadOf } from '../letterheads/letterheads.service.js';
 import {
   BadRequestException,
   Injectable,
@@ -118,6 +119,7 @@ export class PrescriptionsService {
                 'sex', p.sex, 'birthDate', to_char(p.birth_date, 'YYYY-MM-DD'),
                 'fileNumber', p.file_number) as patient,
               coalesce(u.name, du.name) as practitioner,
+              coalesce(u.id, du.id) as "practitionerId",
               (select c.weight_kg::float8 from consultations c
                 where c.appointment_id = a.id) as "weightKg",
               json_build_object('name', s.name, 'city', s.city, 'address', s.address,
@@ -142,6 +144,10 @@ export class PrescriptionsService {
       `select name, legal_name as "legalName", specialty, address, city, phone, email
          from clinic_settings where id = 1`,
     );
-    return { ...rows[0], cabinet: cabinet.rows[0] };
+    return {
+      ...rows[0],
+      cabinet: cabinet.rows[0],
+      letterhead: await letterheadOf(db, rows[0].practitionerId),
+    };
   }
 }

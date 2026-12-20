@@ -1,3 +1,4 @@
+import type { Letterhead } from "@/lib/letterhead";
 // Lettres and comptes rendus (clinic-api /letters): what the doctor writes about the patient.
 import type { Sex } from "./patients";
 import type { PrintedPrescription } from "./prescriptions";
@@ -20,6 +21,8 @@ export type Letter = {
 
 /** GET /letters/:id/print. */
 export type PrintedLetter = Letter & {
+	/** The doctor's letterhead (Paramètres › Papier à en-tête), or null: the plain header. */
+	letterhead: Letterhead | null;
 	patient: { firstName: string; lastName: string; sex: Sex; birthDate: string | null; cin: string | null; fileNumber: number };
 	space: PrintedPrescription["space"];
 	cabinet: PrintedPrescription["cabinet"];

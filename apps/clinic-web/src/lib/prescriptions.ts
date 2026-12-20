@@ -1,3 +1,4 @@
+import type { Letterhead } from "@/lib/letterhead";
 import type { Sex } from "./patients";
 
 // Types of the Prescriptions API (clinic-api/src/prescriptions), doctors only.
@@ -31,6 +32,8 @@ export type KnownMedication = PrescriptionItem;
 
 /** GET /prescriptions/visit/:id/print */
 export type PrintedPrescription = {
+	/** The doctor's letterhead (Paramètres › Papier à en-tête), or null: the plain header. */
+	letterhead: Letterhead | null;
 	items: PrescriptionItem[];
 	notes: string | null;
 	body: string | null;

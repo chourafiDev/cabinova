@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
-import { type AppIcon, IconBuilding, IconCalendar, IconDocument, IconShieldCheck, IconUser } from "@/components/icons";
+import { type AppIcon, IconBuilding, IconCalendar, IconDocument, IconPrinter, IconShieldCheck, IconUser } from "@/components/icons";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SETTINGS_GROUPS, type SettingsGroup, type SettingsSection } from "@/lib/settings";
 import { cn } from "@/lib/utils";
@@ -15,6 +15,7 @@ const GROUP_ICON: Record<SettingsGroup, AppIcon> = {
 	agenda: IconCalendar,
 	security: IconShieldCheck,
 	models: IconDocument,
+	letterhead: IconPrinter,
 };
 
 /** No focus ring on these tabs (the current one is already marked). */
