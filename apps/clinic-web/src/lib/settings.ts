@@ -61,7 +61,7 @@ export type SettingsGroup = (typeof SETTINGS_GROUPS)[number];
 export type SettingsSection = {
 	href: string;
 	group: SettingsGroup;
-	key: "profile" | "medications" | "models" | "letterhead" | "cabinet" | "spaces" | "hours" | "tarifs" | "motifs" | "sources" | "sessions" | "activity" | "integrations";
+	key: "profile" | "medications" | "models" | "letterhead" | "cabinet" | "spaces" | "hours" | "tarifs" | "motifs" | "sources" | "coverages" | "sessions" | "activity" | "integrations";
 	ownerOnly?: boolean;
 	/** Doctors only (owner included): their own medical settings. */
 	medicalOnly?: boolean;
@@ -80,6 +80,7 @@ export const SETTINGS_SECTIONS: SettingsSection[] = [
 	{ href: "/settings/tarifs", key: "tarifs", group: "agenda", permission: "tarifs" },
 	{ href: "/settings/motifs", key: "motifs", group: "agenda", permission: "settings" },
 	{ href: "/settings/sources", key: "sources", group: "agenda", permission: "settings" },
+	{ href: "/settings/coverages", key: "coverages", group: "agenda", permission: "settings" },
 	{ href: "/settings/integrations", key: "integrations", group: "cabinet", ownerOnly: true },
 	{ href: "/settings/sessions", key: "sessions", group: "security", permission: "team" },
 	{ href: "/settings/activity", key: "activity", group: "security", permission: "activity" },

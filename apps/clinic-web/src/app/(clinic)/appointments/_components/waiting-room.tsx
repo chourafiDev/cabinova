@@ -18,6 +18,7 @@ import {
 } from "@/components/icons";
 import { NoShowBadge } from "@/components/no-show-badge";
 import { TableColumns } from "@/components/table-columns";
+import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -40,13 +41,13 @@ import {
 	formatFileNumber,
 	fullName,
 	sourceLabel,
+	coverageLabel,
 } from "@/lib/patients";
 import { can } from "@/lib/permissions";
 import { useFormat } from "@/lib/use-format";
 import { useNow } from "@/lib/use-now";
 import { usePatientHref } from "@/lib/use-patient-href";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
-import { cn } from "@/lib/utils";
 import { AppointmentActs } from "./appointment-acts";
 import { useWaiting } from "./use-today";
 import { VitalsSheet } from "./vitals-sheet";
@@ -289,7 +290,7 @@ function WaitingTable({
 									>
 										{fullName(a.patient)}
 									</Link>
-									<p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs">
+									<p className="text-muted-foreground flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
 										{formatFileNumber(a.patient.fileNumber)}
 										<NoShowBadge count={a.patient.noShows} />
 									</p>
@@ -299,9 +300,9 @@ function WaitingTable({
 								</TableCell>
 								<TableCell data-col="appointment" className="tabular-nums">
 									{a.walkIn ? (
-										<span className="rounded-md bg-sky-50 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-sky-700">
+										<StatusPill tone="info">
 											{t("noAppointment")}
-										</span>
+										</StatusPill>
 									) : (
 										fmt.clock(a.startsAt)
 									)}
@@ -316,30 +317,22 @@ function WaitingTable({
 										<EmptyValue kind="notRecorded" />
 									)}
 									{lateBy(a) !== null && (
-										<span
-											className="mt-1 block w-fit rounded-md bg-amber-50 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+										<StatusPill
+											tone="warning"
+											className="mt-1 flex"
 											title={t("lateBy", { minutes: lateBy(a)! })}
 										>
 											{t("late")}
-										</span>
+										</StatusPill>
 									)}
 								</TableCell>
 								<TableCell data-col="wait">
 									{minutes === null ? (
 										<EmptyValue kind="notRecorded" />
 									) : (
-										<span
-											className={cn(
-												"rounded-md px-1.5 py-0.5 text-xs font-medium tabular-nums",
-												minutes >= VERY_LONG_WAIT
-													? "bg-red-50 text-red-700"
-													: minutes >= LONG_WAIT
-														? "bg-amber-50 text-amber-800"
-														: "bg-muted text-muted-foreground",
-											)}
-										>
+										<StatusPill tone={minutes >= VERY_LONG_WAIT ? "danger" : minutes >= LONG_WAIT ? "warning" : "neutral"}>
 											{minutes < 1 ? t("justNow") : fmt.duration(minutes)}
-										</span>
+										</StatusPill>
 									)}
 								</TableCell>
 								<TableCell
@@ -354,9 +347,9 @@ function WaitingTable({
 								</TableCell>
 								<TableCell data-col="coverage" className="hidden lg:table-cell">
 									{a.patient.coverage && a.patient.coverage !== "none" ? (
-										<span className="bg-muted rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap">
-											{common(`coverage.${a.patient.coverage}`)}
-										</span>
+										<StatusPill tone="neutral" dot={false} className="text-foreground">
+											{coverageLabel(a.patient.coverage, common)}
+										</StatusPill>
 									) : (
 										<span className="text-muted-foreground/60 italic">
 											{t("noCoverage")}

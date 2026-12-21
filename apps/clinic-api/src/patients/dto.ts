@@ -17,14 +17,16 @@ import {
 } from 'class-validator';
 
 export const SEXES = ['male', 'female'] as const;
-export const COVERAGES = [
-  'none',
-  'cnss',
-  'cnops',
-  'amo_tadamon',
-  'far',
-  'private',
-] as const;
+/** The coverages every cabinet starts with, stored by key; it manages its own list (coverages). */
+export const BUILT_IN_COVERAGES = {
+  cnss: 'CNSS (AMO)',
+  cnops: 'CNOPS',
+  amo_tadamon: 'AMO Tadamon',
+  far: 'FAR',
+  private: 'Assurance privée',
+} as const;
+/** Longest coverage name. */
+export const COVERAGE_NAME_MAX = 60;
 /** Longest patient source, built-in or the cabinet's own. */
 export const SOURCE_NAME_MAX = 60;
 /** Built-in answers of "Source" in the patient form; a cabinet can add its own (patient_sources). */
@@ -123,9 +125,12 @@ export class PatientDto {
   @MaxLength(80)
   city?: string | null;
 
+  /** "none", or one of the cabinet's coverages (checked against its list). */
+  @clean()
   @IsOptional()
-  @IsIn(COVERAGES)
-  coverage?: (typeof COVERAGES)[number];
+  @IsString()
+  @MaxLength(COVERAGE_NAME_MAX)
+  coverage?: string | null;
 
   @clean()
   @IsOptional()

@@ -6,6 +6,7 @@ import { getEmptyImage } from "react-dnd-html5-backend";
 
 import { cn } from "@/lib/utils";
 import { useCalendar } from "@/calendar/contexts/calendar-context";
+import { EventHoverCard } from "@/calendar/components/event-hover-card";
 
 import type { IEvent } from "@/calendar/interfaces";
 
@@ -44,8 +45,10 @@ export function DraggableEvent({ event, children }: DraggableEventProps) {
   drag(ref);
 
   return (
-    <div ref={ref} className={cn(isDragging && "opacity-40")}>
-      {children}
-    </div>
+    <EventHoverCard event={event} disabled={isDragging}>
+      <div ref={ref} className={cn(isDragging && "opacity-40")}>
+        {children}
+      </div>
+    </EventHoverCard>
   );
 }

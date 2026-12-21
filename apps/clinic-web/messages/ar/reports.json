@@ -25,7 +25,14 @@
     "leadTime": "مهلة الحجز",
     "sameDay": "في نفس اليوم",
     "days": "{count, plural, one {يوم واحد} two {يومان} few {# أيام} other {# يومًا}}",
-    "outstanding": "المتبقي"
+    "outstanding": "المتبقي",
+    "byMotif": "حسب سبب الزيارة",
+    "byMotifHint": "الأسباب المختارة في المواعيد.",
+    "noMotifs": "لا أسباب مسجلة في هذه الفترة.",
+    "medicines": "الأدوية الأكثر وصفًا",
+    "medicinesHint": "أسطر الوصفات خلال الفترة.",
+    "noMedicines": "لا وصفات في هذه الفترة.",
+    "patients": "{count, plural, one {مريض} two {مريضان} few {# مرضى} other {# مريضًا}}"
   },
   "revenue": {
     "received": "المحصّل",
@@ -75,7 +82,11 @@
     "busiest": "أكثر الأوقات ازدحامًا:",
     "slot": "{day} {hour}:00",
     "less": "أقل",
-    "more": "أكثر"
+    "more": "أكثر",
+    "origin": "مصدر المواعيد",
+    "originHint": "محجوزة في الأجندة، أو مرضى حضروا مباشرة إلى قاعة الانتظار.",
+    "booked": "بموعد (الأجندة)",
+    "walkIn": "بدون موعد (قاعة الانتظار)"
   },
   "team": {
     "consultationsByDoctor": "الاستشارات حسب الطبيب",

@@ -1,10 +1,17 @@
 {
   "title": "Comptabilité",
-  "subtitle": "Ce que chaque patient a été facturé, a payé et doit encore, sur la période.",
+  "subtitle": "Chaque visite de la période : ses actes, ce qui a été payé, la facture et la mutuelle.",
   "search": "Rechercher un patient (nom, CIN, téléphone, N°)",
+  "year": "Année",
   "coverage": "Mutuelle",
   "allCoverages": "Toutes les mutuelles",
   "someCoverages": "{count} mutuelles",
+  "sent": {
+    "label": "À la mutuelle",
+    "all": "Tous",
+    "oui": "Oui",
+    "non": "Non"
+  },
   "balance": {
     "label": "Solde",
     "all": "Tous",
@@ -26,31 +33,29 @@
     "visits": "{count, plural, one {# visite} other {# visites}}"
   },
   "table": {
-    "title": "Patients",
-    "count": "{count, plural, =0 {Aucun patient} one {# patient} other {# patients}}",
+    "title": "Visites",
+    "count": "{count, plural, =0 {Aucune visite} one {# visite} other {# visites}}",
+    "date": "Date visite",
     "patient": "Patient",
-    "coverage": "Mutuelle",
-    "visits": "Visites",
-    "mutuelleVisits": "{count} à la mutuelle",
-    "acts": "Actes",
-    "discount": "Remise",
-    "billed": "Facturé",
-    "paid": "Encaissé",
-    "due": "Reste dû",
-    "last": "Dernière visite",
-    "settled": "Soldé",
-    "empty": "Aucun patient pour ces filtres sur la période.",
+    "act": "Acte",
+    "paid": "Montant payé",
+    "remaining": "reste {amount}",
+    "coverage": "Couverture",
+    "invoice": "Facture",
+    "mutuelleStatus": "État de la mutuelle",
+    "method": "Mode de paiement",
+    "practitioner": "Médecin",
+    "empty": "Aucune visite pour ces filtres sur la période.",
     "total": "Total",
-    "sortBy": "Trier par {column}"
+    "sortBy": "Trier par {column}",
+    "unpaid": "Non payé",
+    "nothingDue": "Rien à payer"
   },
   "export": {
     "pdf": "Exporter en PDF",
     "excel": "Exporter en Excel",
-    "failed": "L’export a échoué. Réessayez.",
-    "fileNumber": "N° dossier",
-    "lastName": "Nom",
-    "firstName": "Prénom",
-    "phone": "Téléphone",
-    "mutuelleVisits": "Visites mutuelle"
-  }
+    "failed": "L’export a échoué. Réessayez."
+  },
+  "yes": "Oui",
+  "no": "Non"
 }

@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableColumns } from "@/components/table-columns";
 import { getFormat } from "@/lib/get-format";
-import { formatFileNumber } from "@/lib/patients";
+import { formatFileNumber, fullName } from "@/lib/patients";
 import { type CashClose, HISTORY_PRESETS, type History, type HistoryPreset } from "@/lib/payments";
 import { apiGet } from "@/lib/server-api";
 import { getClinicState } from "@/lib/session";
@@ -224,7 +224,7 @@ async function HistoryView({
 										</TableCell>
 										<TableCell>
 											<div className="font-medium">
-												{p.patient.firstName} {p.patient.lastName}
+												{fullName(p.patient)}
 											</div>
 											<div className="text-muted-foreground text-xs tabular-nums">{formatFileNumber(p.patient.fileNumber)}</div>
 										</TableCell>

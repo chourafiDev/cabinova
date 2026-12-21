@@ -32,6 +32,7 @@ import { ConsultationsService } from './consultations/consultations.service.js';
 import { ClosuresController } from './closures/closures.controller.js';
 import { ClosuresService } from './closures/closures.service.js';
 import { PatientSourcesController } from './patient-sources/patient-sources.controller.js';
+import { CoveragesController } from './coverages/coverages.controller.js';
 import { AppointmentMotifsController } from './appointment-motifs/appointment-motifs.controller.js';
 import { PhrasesController } from './phrases/phrases.controller.js';
 import {
@@ -122,6 +123,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     ClosuresController,
     ConsultationsController,
     PatientSourcesController,
+    CoveragesController,
     AppointmentMotifsController,
     PhrasesController,
     PrescriptionsController,

@@ -42,6 +42,9 @@ const SCOPE = `
          and o.starts_at < a.starts_at) as first
       from a where a.status = 'completed')`;
 
+/** How many rows a ranked list shows. */
+const TOP = 8;
+
 const PENDING = `('scheduled', 'confirmed', 'arrived', 'in_consultation')`;
 
 type Totals = {
@@ -132,6 +135,9 @@ export class ReportsService {
       lead,
       practitioners,
       revenue,
+      motifs,
+      medicines,
+      origins,
     ] = await Promise.all([
       this.totals(db, params),
       this.totals(db, [previous.from, previous.to, spaceIds, practitioner]),
@@ -143,6 +149,9 @@ export class ReportsService {
       this.leadTimes(db, params),
       owner ? this.practitioners(db, spaceIds) : null,
       owner ? this.revenue(db, params, previous, bucket) : null,
+      this.byMotif(db, params),
+      this.medicines(db, params),
+      this.origins(db, params),
     ]);
 
     const change = (key: keyof Totals) =>
@@ -182,7 +191,11 @@ export class ReportsService {
       patients: people,
       byPractitioner,
       bySpace,
-      affluence: { heatmap: heat, leadTimes: lead },
+      affluence: { heatmap: heat, leadTimes: lead, origins },
+      /** The period's appointments by motif (Paramètres › Motifs), most frequent first. */
+      motifs,
+      /** The medicines prescribed on the period's ordonnances, most prescribed first. */
+      medicines,
       /** Encaissements, the owner only. */
       revenue,
     };
@@ -298,6 +311,57 @@ export class ReportsService {
         visits: n(outstanding.rows[0].visits),
       },
     };
+  }
+
+  /**
+   * Appointments (not cancelled) by motif, the ones picked from the
+   * cabinet's list (Paramètres › Motifs). An appointment with several
+   * counts once under each; spellings that differ by case or accents count
+   * together, under the most used one.
+   */
+  private async byMotif(db: Pool, params: unknown[]) {
+    const { rows } = await db.query<{ label: string; count: string }>(
+      `with ${SCOPE}
+       select mode() within group (order by btrim(m.label)) as label, count(distinct a.id) as count
+         from a
+         cross join lateral unnest(a.motifs) as m(label)
+        where a.status <> 'cancelled' and btrim(m.label) <> ''
+        group by lower(unaccent(btrim(m.label)))
+        order by count desc, label
+        limit ${TOP}`,
+      params,
+    );
+    return rows.map((r) => ({ label: r.label, count: n(r.count) }));
+  }
+
+  /**
+   * The medicines on the period's ordonnances: how many lines, and for how
+   * many patients. Spelling variants (case, accents) count together.
+   */
+  private async medicines(db: Pool, params: unknown[]) {
+    const { rows } = await db.query<{
+      label: string;
+      count: string;
+      patients: string;
+    }>(
+      `with ${SCOPE}
+       select mode() within group (order by btrim(i.item ->> 'medication')) as label,
+              count(*) as count,
+              count(distinct p.patient_id) as patients
+         from a
+         join prescriptions p on p.appointment_id = a.id
+         cross join lateral jsonb_array_elements(p.items) as i(item)
+        where a.status <> 'cancelled' and btrim(coalesce(i.item ->> 'medication', '')) <> ''
+        group by lower(unaccent(btrim(i.item ->> 'medication')))
+        order by count desc, label
+        limit ${TOP}`,
+      params,
+    );
+    return rows.map((r) => ({
+      label: r.label,
+      count: n(r.count),
+      patients: n(r.patients),
+    }));
   }
 
   private async totals(db: Pool, params: unknown[]): Promise<Totals> {
@@ -484,6 +548,18 @@ export class ReportsService {
       hour: n(r.hour),
       count: n(r.count),
     }));
+  }
+
+  /** Booked in the agenda, or walked in (added straight to the waiting room). */
+  private async origins(db: Pool, params: unknown[]) {
+    const { rows } = await db.query<{ booked: string; walkIn: string }>(
+      `with ${SCOPE}
+       select count(*) filter (where not walk_in) as booked,
+              count(*) filter (where walk_in) as "walkIn"
+         from a where status <> 'cancelled'`,
+      params,
+    );
+    return { booked: n(rows[0].booked), walkIn: n(rows[0].walkIn) };
   }
 
   /** How long before the day the appointments were booked. */

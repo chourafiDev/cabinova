@@ -25,7 +25,14 @@
     "leadTime": "Délai de réservation",
     "sameDay": "Le jour même",
     "days": "{count, plural, one {# jour} other {# jours}}",
-    "outstanding": "Reste dû"
+    "outstanding": "Reste dû",
+    "byMotif": "Par motif",
+    "byMotifHint": "Les motifs choisis sur les rendez-vous.",
+    "noMotifs": "Aucun motif renseigné sur la période.",
+    "medicines": "Médicaments les plus prescrits",
+    "medicinesHint": "Lignes d’ordonnance de la période.",
+    "noMedicines": "Aucune ordonnance sur la période.",
+    "patients": "{count, plural, one {# patient} other {# patients}}"
   },
   "revenue": {
     "received": "Encaissé",
@@ -75,7 +82,11 @@
     "busiest": "Créneaux les plus chargés :",
     "slot": "{day}. {hour} h",
     "less": "Moins",
-    "more": "Plus"
+    "more": "Plus",
+    "origin": "Origine des rendez-vous",
+    "originHint": "Pris dans l’agenda, ou patients venus directement en salle d’attente.",
+    "booked": "Sur rendez-vous (agenda)",
+    "walkIn": "Sans rendez-vous (salle d’attente)"
   },
   "team": {
     "consultationsByDoctor": "Consultations par médecin",

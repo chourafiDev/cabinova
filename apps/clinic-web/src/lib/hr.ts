@@ -1,5 +1,6 @@
 // Gestion des employés and Gestion de salaire (clinic-api src/hr). Amounts in centimes.
 
+import type { PillTone } from "@/components/status-pill";
 import type { MemberStatus, StaffRole } from "./team";
 
 export type EmployeeProfile = {
@@ -62,10 +63,10 @@ export const EMPTY_PROFILE: EmployeeProfile = {
 export const RUN_STATUSES = ["draft", "validated", "paid"] as const;
 export type RunStatus = (typeof RUN_STATUSES)[number];
 
-export const RUN_STATUS_TONE: Record<RunStatus, string> = {
-	draft: "bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300",
-	validated: "bg-sky-50 text-sky-800 dark:bg-sky-500/10 dark:text-sky-300",
-	paid: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
+export const RUN_STATUS_TONE: Record<RunStatus, PillTone> = {
+	draft: "warning",
+	validated: "info",
+	paid: "success",
 };
 
 export const ITEM_TYPES = ["bonus", "overtime", "absence", "advance"] as const;

@@ -24,7 +24,6 @@
   "INVALID_PERIOD": "يجب أن يسبق تاريخ البداية تاريخ النهاية.",
   "INVALID_RANGE": "اختر فترة من يوم واحد إلى {max} يومًا.",
   "DAY_CLOSED": "صندوق هذا اليوم مغلق: لا يمكن تسجيل أي حركة.",
-  "CHARGE_NOT_FOUND": "الزيارة غير موجودة.",
   "RECEIPT_NOT_FOUND": "الوصل غير موجود.",
   "PAYMENT_NOT_FOUND": "الدفعة غير موجودة.",
   "SPACE_NOT_FOUND": "الفضاء غير موجود.",
@@ -150,5 +149,9 @@
   "GLYCEMIA_NOT_FOUND": "اليوم غير موجود.",
   "MUTUELLE_NO_COVERAGE": "ليست لهذا المريض تغطية صحية: أضفها إلى ملفه أولاً.",
   "COMPANION_CERTIFICATE_EXISTS": "للمرافق شهادة بالفعل في هذه الزيارة.",
-  "COMPANION_LAB_REQUEST_EXISTS": "للمرافق تحليل بيولوجي بالفعل في هذه الزيارة."
+  "COMPANION_LAB_REQUEST_EXISTS": "للمرافق تحليل بيولوجي بالفعل في هذه الزيارة.",
+  "COVERAGE_UNKNOWN": "لم تعد هذه التغطية ضمن لائحة العيادة.",
+  "COVERAGE_INVALID": "لا يمكن استعمال هذا الاسم («بدون» والفواصل محجوزة).",
+  "COVERAGE_TAKEN": "توجد تغطية أخرى بهذا الاسم.",
+  "COVERAGE_NOT_FOUND": "التغطية غير موجودة."
 }

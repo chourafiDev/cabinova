@@ -38,6 +38,7 @@ import { formatFileNumber } from "@/lib/patients";
 import {
 	type Account,
 	type Act,
+	actChip,
 	actMatches,
 	METHODS,
 	type PaymentMethod,
@@ -547,8 +548,22 @@ function CheckoutForm({
 				)}
 				<div className="flex flex-wrap gap-1.5">
 					{suggestions.map((a) => (
-						<Button key={a.id} type="button" variant="outline" size="sm" className="h-7 font-normal" onClick={() => addAct(a)}>
-							<IconPlus /> {a.name} <span className="text-muted-foreground tabular-nums">{mad(a.price)}</span>
+						<Button
+							key={a.id}
+							type="button"
+							variant="ghost"
+							size="sm"
+							className="h-7 font-medium hover:brightness-95"
+							style={actChip(a.color)}
+							onClick={() => addAct(a)}
+						>
+							<IconPlus />
+							{a.abbreviation && (
+								<span dir="ltr" className="font-mono text-[10px] font-semibold opacity-75">
+									{a.abbreviation}
+								</span>
+							)}
+							{a.name} <span className="font-normal tabular-nums opacity-70">{mad(a.price)}</span>
 						</Button>
 					))}
 					{hidden > 0 && (

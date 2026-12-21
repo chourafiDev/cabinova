@@ -162,7 +162,6 @@
     }
   },
   "form": {
-    "optional": "اختياري",
     "saved": "تم حفظ الملف",
     "created": "تم إنشاء الملف رقم {number}",
     "saveError": "تعذر الحفظ",
@@ -180,12 +179,9 @@
     "addSourceSubmit": "إضافة",
     "addSourceCancel": "إلغاء",
     "addSourceError": "تعذّرت إضافة المصدر.",
-    "more": "معلومات إضافية",
-    "addressTitle": "العنوان والبريد الإلكتروني",
     "address": "العنوان",
     "city": "المدينة",
     "email": "البريد الإلكتروني",
-    "emailPlaceholder": "nom@exemple.ma",
     "coverageTitle": "التغطية الصحية",
     "scheme": "النظام",
     "insurer": "شركة التأمين",
@@ -193,7 +189,6 @@
     "registration": "رقم التسجيل",
     "emergency": "جهة اتصال للطوارئ",
     "nameAndLink": "الاسم وصلة القرابة",
-    "nameAndLinkPlaceholder": "أحمد (الزوج)",
     "required": "إجباري",
     "toSave": "للحفظ",
     "cancel": "إلغاء",
@@ -211,7 +206,11 @@
       "required": "افتح ملفه، أو حدّد «إنه شخص آخر» لإنشاء الملف.",
       "requiredPick": "اختر أحد هؤلاء المرضى، أو حدّد «إنه شخص آخر» لإنشاء الملف.",
       "requiredEdit": "حدّد «إنه شخص آخر» لحفظ هذا الاسم."
-    }
+    },
+    "identityTitle": "الهوية والاتصال",
+    "addCoverage": "إضافة تغطية…",
+    "newCoveragePlaceholder": "مثال: MGPAP",
+    "addCoverageError": "تعذّرت إضافة التغطية."
   },
   "errors": {
     "phone": "رقم الهاتف غير صالح",

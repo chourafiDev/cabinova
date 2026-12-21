@@ -39,7 +39,7 @@ import { SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Appointment } from "@/lib/appointments";
 import { initials } from "@/lib/format";
-import { ageOf, dossierHref, formatFileNumber, formatPhone, fullName, type PatientFile, sourceLabel } from "@/lib/patients";
+import { ageOf, dossierHref, formatFileNumber, formatPhone, fullName, type PatientFile, sourceLabel, coverageLabel } from "@/lib/patients";
 import { htmlToText } from "@/lib/rich-text";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
@@ -107,7 +107,7 @@ export function PatientHeader({
 						{patient.coverage !== "none" && (
 							<>
 								<span aria-hidden>·</span>
-								<span>{common(`coverage.${patient.coverage}`)}</span>
+								<span>{coverageLabel(patient.coverage, common)}</span>
 							</>
 						)}
 					</SheetDescription>
@@ -450,7 +450,7 @@ export function PatientDetails({
 								title={t("coverage")}
 								onComplete={complete}
 								rows={[
-									[t("scheme"), patient.coverage !== "none" && common(`coverage.${patient.coverage}`)],
+									[t("scheme"), patient.coverage !== "none" && coverageLabel(patient.coverage, common)],
 									[t("insurer"), patient.insurer],
 									[t("registration"), patient.coverageNumber],
 								]}

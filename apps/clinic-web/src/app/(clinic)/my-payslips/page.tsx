@@ -2,13 +2,13 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { IconCheckCircle, IconReceipt, IconReceiptText, IconWallet } from "@/components/icons";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
+import { StatusPill } from "@/components/status-pill";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { pageTitle } from "@/i18n/titles";
 import { getFormat } from "@/lib/get-format";
 import { monthLabel, type MyPayslips, RUN_STATUS_TONE } from "@/lib/hr";
 import { apiGet } from "@/lib/server-api";
 import { getClinicState } from "@/lib/session";
-import { cn } from "@/lib/utils";
 import { KpiCard } from "../_components/kpi-card";
 import { PayslipButton } from "./payslip-button";
 
@@ -77,11 +77,11 @@ export default async function MyPayslipsPage() {
 											</TableCell>
 											<TableCell className="text-end font-semibold whitespace-nowrap tabular-nums">{format.mad(p.net)}</TableCell>
 											<TableCell className="hidden sm:table-cell">
-												<span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", RUN_STATUS_TONE[p.status])}>
+												<StatusPill tone={RUN_STATUS_TONE[p.status]}>
 													{p.status === "paid" && p.paidOn
 														? t("payroll.list.paidOn", { date: format.date(`${p.paidOn}T12:00:00`) })
 														: t(`payroll.status.${p.status}`)}
-												</span>
+												</StatusPill>
 											</TableCell>
 											<TableCell className="pe-3 text-end">
 												<PayslipButton id={p.id} label={`${t("mine.view")} · ${month}`} />

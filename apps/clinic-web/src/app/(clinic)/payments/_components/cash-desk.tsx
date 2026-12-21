@@ -20,6 +20,7 @@ import {
 	IconSpinner,
 	IconWarning,
 } from "@/components/icons";
+import { type PillTone, StatusPill } from "@/components/status-pill";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,7 +40,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { TableColumns } from "@/components/table-columns";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api-client";
-import { formatFileNumber } from "@/lib/patients";
+import { formatFileNumber, fullName } from "@/lib/patients";
 import { type Desk, type PaymentMethod, parseMad } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
@@ -50,19 +51,15 @@ import { can } from "@/lib/permissions";
 function Settlement({ total, paid, balance }: { total: number | null; paid: number; balance: number | null }) {
 	const t = useTranslations("payments.settlement");
 	const { mad } = useFormat();
-	const tone = (className: string, label: string) => (
-		<Badge variant="outline" className={cn("border-transparent font-normal", className)}>
-			{label}
-		</Badge>
-	);
-	if (total === null || balance === null) return tone("bg-muted text-muted-foreground", t("toBill"));
-	if (total === 0) return tone("bg-muted text-muted-foreground", t("free"));
-	if (balance < 0) return tone("bg-sky-50 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300", t("overpaid", { amount: mad(-balance) }));
+	const pill = (tone: PillTone, label: string) => <StatusPill tone={tone}>{label}</StatusPill>;
+	if (total === null || balance === null) return pill("neutral", t("toBill"));
+	if (total === 0) return pill("neutral", t("free"));
+	if (balance < 0) return pill("info", t("overpaid", { amount: mad(-balance) }));
 	// What was paid (Reste, beside, says what is left).
 	if (balance === 0)
-		return tone("bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300", t("paidAll", { amount: mad(paid) }));
-	if (paid > 0) return tone("bg-amber-50 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300", t("paidPart", { amount: mad(paid) }));
-	return tone("bg-destructive/10 text-destructive", t("unpaid"));
+		return pill("success", t("paidAll", { amount: mad(paid) }));
+	if (paid > 0) return pill("warning", t("paidPart", { amount: mad(paid) }));
+	return pill("danger", t("unpaid"));
 }
 
 /** What is still owed: amber, grey at 0; nothing before the acts are saved. */
@@ -198,7 +195,7 @@ export function CashDesk({ spaceName }: { spaceName: string | null }) {
 										<TableCell data-col="time" className="tabular-nums">{time(v.startsAt)}</TableCell>
 										<TableCell>
 											<div className="font-medium">
-												{v.patient.firstName} {v.patient.lastName}
+												{fullName(v.patient)}
 											</div>
 											<div className="text-muted-foreground text-xs tabular-nums">{formatFileNumber(v.patient.fileNumber)}</div>
 										</TableCell>

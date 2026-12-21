@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AddResult } from "@/app/(dossier)/dossier/[patientId]/_components/bilan-tab";
+import { AddResult, BilanTab } from "@/app/(dossier)/dossier/[patientId]/_components/bilan-tab";
 import { VitalsForm } from "@/app/(clinic)/patients/_components/vitals-tab";
 import { GlycemiaGrid } from "@/components/glycemia-grid";
 import { IconLab, IconTrash } from "@/components/icons";
@@ -16,6 +16,8 @@ import { api } from "@/lib/api-client";
 import type { Appointment } from "@/lib/appointments";
 import type { LabResult } from "@/lib/lab-results";
 import { formatFileNumber, fullName } from "@/lib/patients";
+import { useCurrentUser } from "@/components/current-user";
+import { can } from "@/lib/permissions";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 
@@ -29,6 +31,7 @@ const DESCRIPTION = { vitals: "sheetDescription", bilan: "bilanDescription", gly
  * their Cycle glycémique sheet. All show in the doctor's dossier.
  */
 export function VitalsSheet({ appointment, onOpenChange }: { appointment: Appointment | null; onOpenChange: (open: boolean) => void }) {
+	const medical = can(useCurrentUser(), "medical");
 	const t = useTranslations("patients.vitals");
 	const [tab, setTab] = useState<Tab>("vitals");
 	// A click outside, Escape or ✕ asks first; saving the constantes closes at once.
@@ -68,7 +71,12 @@ export function VitalsSheet({ appointment, onOpenChange }: { appointment: Appoin
 								/>
 							</TabsContent>
 							<TabsContent value="bilan">
-								<BilanPanel key={appointment.id} patientId={appointment.patient.id} appointmentId={appointment.id} />
+								{/* As in the patient's sheet: a doctor reads the whole bilan (table and charts); the desk only adds. */}
+								{medical ? (
+									<BilanTab key={appointment.id} patientId={appointment.patient.id} appointmentId={appointment.id} />
+								) : (
+									<BilanPanel key={appointment.id} patientId={appointment.patient.id} appointmentId={appointment.id} />
+								)}
 							</TabsContent>
 							<TabsContent value="glycemia">
 								<GlycemiaGrid key={appointment.id} patientId={appointment.patient.id} appointmentId={appointment.id} />

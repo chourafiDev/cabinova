@@ -63,6 +63,10 @@
     "letterhead": {
       "label": "Papier à en-tête",
       "hint": "Logo, en-tête et pied de page de vos documents"
+    },
+    "coverages": {
+      "label": "Couvertures",
+      "hint": "CNSS, CNOPS, mutuelles et assurances"
     }
   },
   "common": {
@@ -237,7 +241,9 @@
       "payroll_delete": "a supprimé une paie",
       "patient_glycemia": "a saisi le cycle glycémique de",
       "patient_glycemia_delete": "a supprimé un jour du cycle glycémique de",
-      "employee_status": "a désactivé ou réactivé l’employé"
+      "employee_status": "a désactivé ou réactivé l’employé",
+      "payment_mutuelle": "a changé la mutuelle de la visite de",
+      "payment_printed": "a imprimé le reçu de"
     }
   },
   "cabinet": {
@@ -667,5 +673,27 @@
       "date": "Le",
       "signature": "Cachet et signature"
     }
+  },
+  "coverages": {
+    "title": "Couvertures médicales",
+    "description": "Proposées dans la fiche patient et dans les filtres de la comptabilité. L’équipe peut en ajouter depuis la fiche ; vous les renommez ou les retirez ici.",
+    "new": "Nouvelle couverture",
+    "empty": "Aucune couverture : ajoutez-en une pour la proposer dans la fiche patient.",
+    "patients": "{count, plural, =0 {Aucun patient} one {# patient} other {# patients}}",
+    "actionsFor": "Actions pour {name}",
+    "rename": "Renommer",
+    "delete": "Retirer",
+    "newTitle": "Nouvelle couverture",
+    "renameTitle": "Renommer « {name} »",
+    "renameHint": "Les fiches patients qui utilisent cette couverture prennent le nouveau nom.",
+    "name": "Nom",
+    "namePlaceholder": "Ex. : MGPAP",
+    "nameError": "2 caractères minimum.",
+    "added": "Couverture « {name} » ajoutée",
+    "renamed": "Couverture renommée en « {name} »",
+    "deleteTitle": "Retirer « {name} » ?",
+    "deleteHint": "Elle ne sera plus proposée dans la fiche patient.",
+    "deleteKeep": "{count, plural, one {# fiche patient la garde telle quelle.} other {# fiches patients la gardent telle quelle.}}",
+    "deleted": "Couverture « {name} » retirée"
   }
 }

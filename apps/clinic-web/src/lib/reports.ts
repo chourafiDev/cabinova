@@ -72,8 +72,14 @@ export type Report = {
 	affluence: {
 		/** weekday: 1 = Monday … 7 = Sunday. */
 		heatmap: { weekday: number; hour: number; count: number }[];
+		/** Booked in the agenda, or walked in (straight to the waiting room); cancelled ones left out. */
+		origins: { booked: number; walkIn: number };
 		leadTimes: { median: number | null; buckets: { key: string; label: string; count: number }[] };
 	};
+	/** Appointments by motif (Paramètres › Motifs), most frequent first. */
+	motifs: { label: string; count: number }[];
+	/** The medicines on the period's ordonnances, most prescribed first. */
+	medicines: { label: string; count: number; patients: number }[];
 	/** Encaissements (centimes), the owner only. */
 	revenue: {
 		totals: { net: number; received: number; refunded: number };

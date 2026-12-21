@@ -16,7 +16,7 @@ import {
   MinLength,
   ValidateNested,
 } from 'class-validator';
-import { COVERAGES } from '../patients/dto.js';
+import { COVERAGE_NAME_MAX } from '../patients/dto.js';
 
 export const PAYMENT_METHODS = ['cash', 'card', 'cheque', 'transfer'] as const;
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
@@ -221,9 +221,9 @@ export class PaymentsQuery {
 }
 
 export const ACCOUNTING_BALANCES = ['due', 'settled'] as const;
-export const ACCOUNTING_SORTS = ['due', 'billed', 'paid', 'visits', 'last', 'name'] as const;
+export const ACCOUNTING_SORTS = ['date', 'name', 'paid'] as const;
 
-/** Comptabilité: each patient's visits in a period, billed, paid and still owed. */
+/** Comptabilité: the visits of a period, one line each, billed, paid and still owed. */
 export class AccountingQuery extends PaymentsQuery {
   @IsOptional()
   @IsString()
@@ -236,14 +236,20 @@ export class AccountingQuery extends PaymentsQuery {
   )
   @IsOptional()
   @IsArray()
-  @ArrayMaxSize(COVERAGES.length)
-  @IsIn(COVERAGES, { each: true })
-  coverage?: (typeof COVERAGES)[number][];
+  @ArrayMaxSize(50)
+  @IsString({ each: true })
+  @MaxLength(COVERAGE_NAME_MAX, { each: true })
+  coverage?: string[];
 
-  /** Only patients who still owe something, or only those settled. */
+  /** Only visits with something still owed, or only those settled. */
   @IsOptional()
   @IsIn(ACCOUNTING_BALANCES)
   balance?: (typeof ACCOUNTING_BALANCES)[number];
+
+  /** Only the visits sent to the mutuelle (yes), or only those that were not (no). */
+  @IsOptional()
+  @IsIn(['yes', 'no'])
+  sentToMutuelle?: 'yes' | 'no';
 
   @IsOptional()
   @IsIn(ACCOUNTING_SORTS)

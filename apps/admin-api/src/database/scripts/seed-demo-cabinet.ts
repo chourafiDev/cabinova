@@ -440,7 +440,7 @@ async function seedDemo(
   ];
   const { rows: inserted } = await db.query<{ id: string }>(
     `insert into patients (space_id, ${cols.join(', ')}, notes, created_by, created_at, updated_at)
-     select s, f, l, x::sex, b::date, c, ph, e, a, ci, co::coverage, cn, i, ecn, ecp, $16, $17,
+     select s, f, l, x::sex, b::date, c, ph, e, a, ci, co, cn, i, ecn, ecp, $16, $17,
             (d::timestamp + interval '8 hours') at time zone '${TZ}',
             (d::timestamp + interval '8 hours') at time zone '${TZ}'
        from unnest($1::uuid[], $2::text[], $3::text[], $4::text[], $5::text[], $6::text[], $7::text[],

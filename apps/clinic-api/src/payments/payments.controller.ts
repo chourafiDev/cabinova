@@ -141,6 +141,18 @@ export class PaymentsController {
     return this.payments.receipt(db, spaces, id);
   }
 
+  /** The receipt was printed or saved: the visit has its facture (Comptabilité). */
+  @Activity('payment.printed', 'payment')
+  @Post('payments/:id/printed')
+  @HttpCode(204)
+  async printed(
+    @Clinic() { db }: ClinicContext,
+    @AccessibleSpaces() spaces: Space[],
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    await this.payments.printed(db, spaces, id);
+  }
+
   @Get('cashier/today')
   desk(
     @Clinic() { db }: ClinicContext,
@@ -174,7 +186,7 @@ export class PaymentsController {
     return this.payments.history(db, user, spaces, query);
   }
 
-  @Get('accounting/patients')
+  @Get('accounting/visits')
   accounting(
     @Clinic() { db }: ClinicContext,
     @CurrentUser() user: ClinicUser,

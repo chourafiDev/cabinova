@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { IconContact, IconEdit, IconMoney, IconSearch, IconUserAdd, IconUsers, IconWarning } from "@/components/icons";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
+import { type PillTone, StatusPill } from "@/components/status-pill";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,15 +14,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { fold, initials } from "@/lib/format";
 import type { Employee, EmployeesData } from "@/lib/hr";
 import { useFormat } from "@/lib/use-format";
-import { cn } from "@/lib/utils";
 import { KpiCard } from "../../_components/kpi-card";
 import { EmployeeSheet } from "./employee-sheet";
 
-const STATUS_TONE: Record<Employee["status"], string> = {
-	active: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300",
-	invited: "bg-sky-50 text-sky-800 dark:bg-sky-500/10 dark:text-sky-300",
-	expired: "bg-amber-50 text-amber-800 dark:bg-amber-500/10 dark:text-amber-300",
-	disabled: "bg-muted text-muted-foreground",
+const STATUS_TONE: Record<Employee["status"], PillTone> = {
+	active: "success",
+	invited: "info",
+	expired: "warning",
+	disabled: "neutral",
 };
 const ALL = "all";
 
@@ -232,9 +232,9 @@ export function EmployeesManager({ data, canManageTeam }: { data: EmployeesData;
 											)}
 										</TableCell>
 										<TableCell className="hidden sm:table-cell">
-											<span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", STATUS_TONE[e.status])}>
+											<StatusPill tone={STATUS_TONE[e.status]}>
 												{t(`status.${e.status}`)}
-											</span>
+											</StatusPill>
 										</TableCell>
 										<TableCell className="pe-3 text-end">
 											<Button

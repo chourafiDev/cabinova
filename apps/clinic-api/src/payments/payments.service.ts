@@ -420,6 +420,13 @@ export class PaymentsService {
           where id = $1`,
         [id, user.id, reason],
       );
+      // No valid payment left: the facture given for it no longer counts.
+      await client.query(
+        `update charges set invoiced = false
+          where id = $1 and not exists (
+            select 1 from payments where charge_id = $1 and kind = 'payment' and cancelled_at is null)`,
+        [payment.charge_id],
+      );
       return payment.appointment_id;
     });
     return this.account(db, spaceId, appointmentId);
@@ -508,6 +515,21 @@ export class PaymentsService {
       ),
     ]);
     return { ...receipt, items: items.rows, cabinet: cabinet.rows[0] };
+  }
+
+  /**
+   * The receipt was printed or saved, by anyone in the space: « Facture :
+   * Oui » on its visit. A cancelled payment's receipt doesn't count.
+   */
+  async printed(db: Pool, accessible: Space[], id: string) {
+    const { rowCount } = await db.query(
+      `update charges c set invoiced = c.invoiced or p.cancelled_at is null
+         from payments p
+        where p.charge_id = c.id and p.id = $1 and p.kind = 'payment'
+          and p.space_id = any($2::uuid[])`,
+      [id, accessible.map((s) => s.id)],
+    );
+    if (!rowCount) throw this.notFound('RECEIPT_NOT_FOUND', 'Reçu introuvable.');
   }
 
   /** A patient's visits with charges in this space, and what they still owe. */
@@ -805,9 +827,9 @@ export class PaymentsService {
   }
 
   /**
-   * Comptabilité: one line per patient seen in the period (by visit date),
-   * with the acts, the reductions, what was billed, paid and is still owed,
-   * and the totals of every line that matches. The responsible doctor only.
+   * Comptabilité: one line per visit of the period (by visit date), with its
+   * acts, what was paid and how, its facture and its mutuelle, and the
+   * totals of every line that matches. The responsible doctor only.
    */
   async accounting(
     db: Pool,
@@ -821,7 +843,7 @@ export class PaymentsService {
     const where: string[] = [];
     if (query.coverage?.length) {
       params.push(query.coverage);
-      where.push(`pa.coverage::text = any($${params.length})`);
+      where.push(`pa.coverage = any($${params.length})`);
     }
     const search =
       query.search && patientSearch(query.search, params.length + 1, 'pa.');
@@ -829,58 +851,66 @@ export class PaymentsService {
       where.push(search.sql);
       params.push(...search.values);
     }
-    if (query.balance === 'due') where.push('l.due > 0');
-    if (query.balance === 'settled') where.push('l.due = 0');
+    if (query.sentToMutuelle)
+      where.push(query.sentToMutuelle === 'yes' ? 'v.mutuelle' : 'not v.mutuelle');
+    if (query.balance === 'due') where.push('v.due > 0');
+    if (query.balance === 'settled') where.push('v.due = 0');
     const lines = `
       with v as (
-        select c.patient_id, c.total, c.discount, c.mutuelle, a.starts_at,
-               (select ${PAID} from payments where charge_id = c.id) as paid
+        select c.id, c.patient_id, c.practitioner_id, c.total, c.discount,
+               c.mutuelle, c.invoiced, a.starts_at, p.paid,
+               -- Still owed: an overpaid visit doesn't offset another's debt.
+               greatest(c.total - p.paid, 0) as due
           from charges c
           join appointments a on a.id = c.appointment_id
+          cross join lateral (select ${PAID} as paid from payments where charge_id = c.id) p
          where c.space_id = any($3::uuid[])
            and a.starts_at >= ($1::date::timestamp at time zone ${TZ})
            and a.starts_at < (($2::date + 1)::timestamp at time zone ${TZ})
-      ), l as (
-        select patient_id,
-               count(*)::int as visits,
-               count(*) filter (where mutuelle)::int as "mutuelleVisits",
-               sum(total + discount)::int as acts,
-               sum(discount)::int as discount,
-               sum(total)::int as billed,
-               sum(paid)::int as paid,
-               -- Still owed: an overpaid visit doesn't offset another's debt.
-               sum(greatest(total - paid, 0))::int as due,
-               max(starts_at) as "lastVisit"
-          from v group by patient_id
       )
-      select l.*, pa.id, pa.first_name as "firstName", pa.last_name as "lastName",
-             pa.file_number as "fileNumber", pa.coverage, pa.insurer, pa.phone
-        from l join patients pa on pa.id = l.patient_id
+      select v.id, v.patient_id as "patientId", v.practitioner_id,
+             v.starts_at as "startsAt", v.total as billed, v.discount, v.paid, v.due,
+             v.invoiced, v.mutuelle,
+             pa.first_name as "firstName", pa.last_name as "lastName",
+             pa.file_number as "fileNumber", pa.coverage, pa.insurer
+        from v join patients pa on pa.id = v.patient_id
        ${where.length ? `where ${where.join(' and ')}` : ''}`;
     const order = {
-      due: 'due desc, "lastVisit" desc',
-      billed: 'billed desc, "lastVisit" desc',
-      paid: 'paid desc, "lastVisit" desc',
-      visits: 'visits desc, "lastVisit" desc',
-      last: '"lastVisit" desc',
-      name: '"lastName", "firstName"',
-    }[query.sort ?? 'due'];
+      date: '"startsAt" desc',
+      name: '"lastName", "firstName", "startsAt" desc',
+      paid: 'paid desc, "startsAt" desc',
+    }[query.sort ?? 'date'];
     const page = query.page ?? 1;
     const [rows, totals] = await Promise.all([
+      // The acts, methods and doctor of the page's lines only.
       db.query(
-        `${lines} order by ${order}, id
-         ${query.all ? `limit ${EXPORT_LIMIT}` : `limit ${PER_PAGE} offset ${(page - 1) * PER_PAGE}`}`,
+        `with l as (
+           ${lines} order by ${order}, id
+           ${query.all ? `limit ${EXPORT_LIMIT}` : `limit ${PER_PAGE} offset ${(page - 1) * PER_PAGE}`}
+         )
+         select l.id, l."patientId", l."startsAt", l.billed, l.paid, l.due, l.invoiced,
+                l.mutuelle, l."firstName", l."lastName",
+                l."fileNumber", l.coverage, l.insurer, u.name as practitioner,
+                coalesce((select json_agg(json_build_object('label', i.label, 'actId', i.act_id,
+                                                            'quantity', i.quantity) order by i.position)
+                            from charge_items i where i.charge_id = l.id), '[]') as acts,
+                coalesce((select json_agg(m.method order by m.first)
+                            from (select method, min(received_at) as first from payments
+                                   where charge_id = l.id and kind = 'payment' and cancelled_at is null
+                                   group by method) m), '[]') as methods
+           from l join users u on u.id = l.practitioner_id
+          order by ${order}, l.id`,
         params,
       ),
       db.query<Record<string, string>>(
-        `select count(*) as patients,
-                coalesce(sum(visits), 0) as visits,
-                coalesce(sum(acts), 0) as acts,
+        `select count(*) as visits,
+                count(distinct "patientId") as patients,
+                count(distinct "patientId") filter (where due > 0) as "patientsDue",
+                coalesce(sum(billed + discount), 0) as acts,
                 coalesce(sum(discount), 0) as discount,
                 coalesce(sum(billed), 0) as billed,
                 coalesce(sum(paid), 0) as paid,
-                coalesce(sum(due), 0) as due,
-                count(*) filter (where due > 0) as "patientsDue"
+                coalesce(sum(due), 0) as due
            from (${lines}) t`,
         params,
       ),
@@ -899,9 +929,9 @@ export class PaymentsService {
         paid: n('paid'),
         due: n('due'),
       },
-      patients: rows.rows,
+      visits: rows.rows,
       page,
-      pageCount: query.all ? 1 : Math.max(1, Math.ceil(n('patients') / PER_PAGE)),
+      pageCount: query.all ? 1 : Math.max(1, Math.ceil(n('visits') / PER_PAGE)),
     };
   }
 

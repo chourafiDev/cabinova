@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { api } from "@/lib/api-client";
-import { formatFileNumber } from "@/lib/patients";
+import { formatFileNumber, fullName } from "@/lib/patients";
 import type { Desk } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
 import { CheckoutDialog } from "./checkout-dialog";
@@ -215,7 +215,7 @@ export function LatePayments() {
 									</TableCell>
 									<TableCell>
 										<div className="font-medium">
-											{v.patient.firstName} {v.patient.lastName}
+											{fullName(v.patient)}
 										</div>
 										<div className="text-muted-foreground text-xs tabular-nums">{formatFileNumber(v.patient.fileNumber)}</div>
 									</TableCell>

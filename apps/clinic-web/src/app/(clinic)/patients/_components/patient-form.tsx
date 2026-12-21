@@ -4,18 +4,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Controller, type FieldErrors, useForm, useWatch } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { BirthDateInput } from "@/components/birth-date-input";
 import {
 	IconCall,
-	IconChevronDown,
 	IconChevronRight,
 	IconContact,
-	IconLocation,
-	IconPlus,
 	IconShieldCheck,
 	IconSpinner,
+	IconUser,
 	IconUsers,
 	IconWarning,
 } from "@/components/icons";
@@ -30,8 +28,6 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { ApiError, api } from "@/lib/api-client";
 import {
 	ageOf,
-	COVERAGE_LABELS,
-	type Coverage,
 	formatFileNumber,
 	formatPhone,
 	type Homonym,
@@ -42,21 +38,8 @@ import {
 	type Sex,
 } from "@/lib/patients";
 import { cn } from "@/lib/utils";
+import { CoverageSelect } from "./coverage-select";
 import { SourceSelect } from "./source-select";
-
-
-/** The optional groups, folded until needed. */
-const OPTIONAL = {
-	address: ["address", "city", "email"],
-	coverage: ["coverage", "coverageNumber", "insurer"],
-	emergency: ["emergencyContactName", "emergencyContactPhone"],
-	notes: ["notes"],
-} as const satisfies Record<string, readonly (keyof PatientInput)[]>;
-type Group = keyof typeof OPTIONAL;
-
-const hasValue = (values: PatientInput, group: Group) =>
-	OPTIONAL[group].some((k) => (k === "coverage" ? values.coverage !== "none" : Boolean(values[k])));
-const hasError = (errors: FieldErrors<PatientInput>, group: Group) => OPTIONAL[group].some((k) => errors[k]);
 
 function Label({ htmlFor, required, children }: { htmlFor?: string; required?: boolean; children: React.ReactNode }) {
 	return (
@@ -67,57 +50,32 @@ function Label({ htmlFor, required, children }: { htmlFor?: string; required?: b
 	);
 }
 
-/** A folded group of optional fields: a one-line summary until opened. */
-function OptionalSection({
+/** A titled group of fields: the title in the grey frame, the fields on the white sheet. */
+function Section({
 	icon: Icon,
 	title,
-	summary,
-	open,
-	onToggle,
 	children,
 }: {
 	icon: React.ComponentType<{ className?: string }>;
 	title: string;
-	summary?: string;
-	open: boolean;
-	onToggle: () => void;
 	children: React.ReactNode;
 }) {
-	const t = useTranslations("patients.form");
 	return (
-		// Two-layer card: title and summary in the grey frame (the toggle), the fields on the white sheet when open.
 		<section className={FRAME}>
-			<button
-				type="button"
-				onClick={onToggle}
-				aria-expanded={open}
-				className="hover:bg-background/50 flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-start transition-colors"
-			>
+			<h3 className="flex items-center gap-3 px-2.5 py-2 text-sm font-medium">
 				<span className="bg-background text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg border">
 					<Icon className="size-4" />
 				</span>
-				<span className="grid min-w-0 flex-1">
-					<span className="text-sm font-medium">{title}</span>
-					{!open && <span className="text-muted-foreground truncate text-xs">{summary ?? t("optional")}</span>}
-				</span>
-				{open ? (
-					<IconChevronDown className="text-muted-foreground size-4 rotate-180 transition-transform" />
-				) : summary ? (
-					<IconChevronDown className="text-muted-foreground size-4 transition-transform" />
-				) : (
-					<IconPlus className="text-muted-foreground size-4" />
-				)}
-			</button>
-			{open && <div className={cn(SHEET, "grid gap-4 p-4")}>{children}</div>}
+				{title}
+			</h3>
+			<div className={cn(SHEET, "grid gap-4 p-4")}>{children}</div>
 		</section>
 	);
 }
 
 /**
  * The patient form in the sheet. What the front desk needs at check-in
- * comes first; address, coverage, emergency contact and note stay folded
- * until needed (opened when they hold data or an error). New patient:
- * "Créer et prendre RDV" goes straight to booking.
+ * comes first, then coverage and emergency contact, every field in view. New patient: "Créer et prendre RDV" goes straight to booking.
  */
 export function PatientForm({
 	patientId,
@@ -148,14 +106,6 @@ export function PatientForm({
 	const modifier = useModifierLabel();
 	const values = useWatch({ control: form.control }) as PatientInput;
 	const age = /^\d{4}-\d{2}-\d{2}$/.test(values.birthDate ?? "") && !errors.birthDate ? ageOf(values.birthDate) : null;
-	const [opened, setOpened] = useState<Record<Group, boolean>>(() => ({
-		address: hasValue(defaultValues, "address"),
-		coverage: hasValue(defaultValues, "coverage"),
-		emergency: hasValue(defaultValues, "emergency"),
-		notes: hasValue(defaultValues, "notes"),
-	}));
-	const isOpen = (g: Group) => opened[g] || hasError(errors, g);
-	const toggle = (g: Group) => setOpened((o) => ({ ...o, [g]: !isOpen(g) }));
 
 	// Same name as another file: shown while typing, saved only once confirmed.
 	const names = useDebouncedValue({ firstName: values.firstName?.trim() ?? "", lastName: values.lastName?.trim() ?? "" }, 350);
@@ -243,11 +193,6 @@ export function PatientForm({
 		);
 	};
 
-	const coverageSummary =
-		values.coverage && values.coverage !== "none"
-			? [common(`coverage.${values.coverage}`), values.insurer, values.coverageNumber].filter(Boolean).join(" · ")
-			: undefined;
-
 	return (
 		<form
 			onSubmit={submit("file")}
@@ -261,8 +206,8 @@ export function PatientForm({
 			noValidate
 			className="flex min-h-0 flex-1 flex-col"
 		>
-			<div className="grid min-h-0 flex-1 content-start gap-6 overflow-y-auto p-3">
-				<section className="grid gap-4">
+			<div className="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-3">
+				<Section icon={IconUser} title={t("identityTitle")}>
 					<div className="grid gap-4 sm:grid-cols-2">
 						{input("lastName", t("lastName"), { required: true, autoComplete: "off", autoFocus, className: "uppercase placeholder:normal-case" })}
 						{input("firstName", t("firstName"), { required: true, autoComplete: "off" })}
@@ -344,7 +289,6 @@ export function PatientForm({
 									id="phone"
 									type="tel"
 									inputMode="tel"
-									placeholder="06 12 34 56 78"
 									className="ps-9 rtl:text-left"
 									aria-invalid={!!errors.phone}
 									{...form.register("phone")}
@@ -352,7 +296,11 @@ export function PatientForm({
 							</div>
 							<FieldError errors={[errors.phone]} />
 						</Field>
-						{input("cin", t("cin"), { placeholder: "BK123456", className: "uppercase" })}
+						{input("cin", t("cin"), { className: "uppercase" })}
+					</div>
+					<div className="grid gap-4 sm:grid-cols-2">
+						{input("address", t("address"))}
+						{input("city", t("city"))}
 					</div>
 					<div className="grid gap-4 sm:grid-cols-2">
 						<Controller
@@ -365,82 +313,35 @@ export function PatientForm({
 								</Field>
 							)}
 						/>
+						{input("email", t("email"), { type: "email" })}
 					</div>
-				</section>
+				</Section>
 
-				<div className="grid gap-2">
-					<p className="text-muted-foreground text-xs font-medium">{t("more")}</p>
-
-					<OptionalSection
-						icon={IconLocation}
-						title={t("addressTitle")}
-						summary={[values.address, values.city, values.email].filter(Boolean).join(" · ") || undefined}
-						open={isOpen("address")}
-						onToggle={() => toggle("address")}
-					>
-						<div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
-							{input("address", t("address"))}
-							{input("city", t("city"))}
-						</div>
-						{input("email", t("email"), { type: "email", placeholder: t("emailPlaceholder") })}
-					</OptionalSection>
-
-					<OptionalSection
-						icon={IconShieldCheck}
-						title={t("coverageTitle")}
-						summary={coverageSummary}
-						open={isOpen("coverage")}
-						onToggle={() => toggle("coverage")}
-					>
-						<Controller
-							control={form.control}
-							name="coverage"
-							render={({ field }) => (
-								<Field>
-									<Label>{t("scheme")}</Label>
-									<div role="radiogroup" aria-label={t("scheme")} className="flex flex-wrap gap-1.5">
-										{(Object.keys(COVERAGE_LABELS) as Coverage[]).map((value) => (
-											<button
-												key={value}
-												type="button"
-												role="radio"
-												aria-checked={field.value === value}
-												onClick={() => field.onChange(value)}
-												className={cn(
-													"h-8 rounded-lg border px-3 text-sm transition-colors",
-													field.value === value
-														? "border-primary bg-primary text-primary-foreground font-medium"
-														: "bg-background text-muted-foreground hover:text-foreground",
-												)}
-											>
-												{common(`coverage.${value}`)}
-											</button>
-										))}
-									</div>
-								</Field>
-							)}
-						/>
-						{values.coverage !== "none" && (
-							<div className="grid gap-4 sm:grid-cols-2">
-								{values.coverage === "private" &&
-									input("insurer", t("insurer"), { placeholder: t("insurerPlaceholder") })}
-								{input("coverageNumber", t("registration"))}
-							</div>
-						)}
-					</OptionalSection>
-
-					<OptionalSection
-						icon={IconContact}
-						title={t("emergency")}
-						summary={[values.emergencyContactName, values.emergencyContactPhone].filter(Boolean).join(" · ") || undefined}
-						open={isOpen("emergency")}
-						onToggle={() => toggle("emergency")}
-					>
+				<div className="grid gap-3">
+					<Section icon={IconShieldCheck} title={t("coverageTitle")}>
 						<div className="grid gap-4 sm:grid-cols-2">
-							{input("emergencyContactName", t("nameAndLink"), { placeholder: t("nameAndLinkPlaceholder") })}
+							<Controller
+								control={form.control}
+								name="coverage"
+								render={({ field }) => (
+									<Field>
+										<Label htmlFor="coverage">{t("scheme")}</Label>
+										<CoverageSelect id="coverage" value={field.value} onChange={field.onChange} onBlur={field.onBlur} />
+									</Field>
+								)}
+							/>
+							{input("coverageNumber", t("registration"))}
+						</div>
+						{/* The insurer's name only goes with « Assurance privée ». */}
+						{values.coverage === "private" && input("insurer", t("insurer"), { placeholder: t("insurerPlaceholder") })}
+					</Section>
+
+					<Section icon={IconContact} title={t("emergency")}>
+						<div className="grid gap-4 sm:grid-cols-2">
+							{input("emergencyContactName", t("nameAndLink"))}
 							{input("emergencyContactPhone", t("phone"), { type: "tel", inputMode: "tel" })}
 						</div>
-					</OptionalSection>
+					</Section>
 				</div>
 			</div>
 

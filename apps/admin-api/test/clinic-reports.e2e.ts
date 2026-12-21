@@ -12,6 +12,8 @@ import {
 
 const SUB = 'stats-atlas';
 const EMAIL = 'stats@e2e.test';
+/** Lower case, without accents. */
+const plain = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
 const SEPTEMBER = { from: '2026-09-01', to: '2026-09-30' };
 
 /**
@@ -82,6 +84,7 @@ describe('clinic: reports', () => {
       practitionerId: string,
       start: string,
       status: string,
+      motifs: string[] = [],
     ) => {
       const { body } = await cab()
         .post('/appointments')
@@ -89,6 +92,7 @@ describe('clinic: reports', () => {
           patientId,
           practitionerId,
           reason: 'Consultation',
+          motifs,
           startsAt: `${start}:00+01:00`,
           endsAt: `${start.slice(0, 13)}:30:00+01:00`,
         })
@@ -104,15 +108,30 @@ describe('clinic: reports', () => {
         .post(`/appointments/${body.id}/status`)
         .send({ status })
         .expect(200);
+      return body.id as string;
     };
     // August: Amina's first visit (so she is "returning" in September).
     await visit(amina, ownerId, '2026-08-18T09:00', 'completed');
     // September.
-    await visit(amina, ownerId, '2026-09-07T09:00', 'completed');
-    await visit(omar, doctorId, '2026-09-08T10:00', 'completed');
+    const aminaVisit = await visit(amina, ownerId, '2026-09-07T09:00', 'completed', ['Diabète']);
+    const omarVisit = await visit(omar, doctorId, '2026-09-08T10:00', 'completed', ['DIABETE', 'Angine']);
     await visit(leila, ownerId, '2026-09-08T11:00', 'no_show');
     await visit(leila, ownerId, '2026-09-09T09:00', 'cancelled');
     await visit(omar, doctorId, '2026-09-15T09:00', 'completed');
+    // Two ordonnances in September, by two doctors: the same medicine in two spellings.
+    await cab(owner)
+      .put(`/prescriptions/visit/${aminaVisit}`)
+      .send({
+        items: [
+          { medication: 'Paracétamol 1 g', posology: '1 cp x 3 / j', duration: '5 jours' },
+          { medication: 'Amoxicilline 1 g', posology: '1 cp x 2 / j', duration: '7 jours' },
+        ],
+      })
+      .expect(200);
+    await cab(doctor)
+      .put(`/prescriptions/visit/${omarVisit}`)
+      .send({ items: [{ medication: 'paracétamol 1 g', posology: '1 cp', duration: '3 jours' }] })
+      .expect(200);
   });
   afterAll(async () => {
     await clinic?.close();
@@ -176,6 +195,28 @@ describe('clinic: reports', () => {
     );
   });
 
+  it('ranks the motifs and the medicines prescribed in the period', async () => {
+    const { body } = await report(SEPTEMBER).expect(200);
+    // The motifs picked (« Diabète » and « DIABETE » together), not the act booked.
+    expect(
+      body.motifs.map((m: { label: string; count: number }) => [plain(m.label), m.count]),
+    ).toEqual([['diabete', 2], ['angine', 1]]);
+    expect(
+      body.medicines.map((m: { label: string }) => m.label.toLowerCase()),
+    ).toEqual(['paracétamol 1 g', 'amoxicilline 1 g']);
+    expect(body.medicines[0]).toMatchObject({ count: 2, patients: 2 });
+    expect(body.medicines[1]).toMatchObject({ count: 1, patients: 1 });
+    // One doctor's own figures only count their ordonnances.
+    const { body: mine } = await report({ ...SEPTEMBER, practitioner: doctorId }, doctor).expect(200);
+    expect(mine.medicines).toEqual([
+      expect.objectContaining({ count: 1, patients: 1 }),
+    ]);
+    expect(mine.motifs).toHaveLength(2);
+    // August had no ordonnance.
+    const { body: august } = await report({ from: '2026-08-01', to: '2026-08-31' }).expect(200);
+    expect(august.medicines).toEqual([]);
+  });
+
   it('splits by doctor, and shows when appointments happen', async () => {
     const { body } = await report(SEPTEMBER).expect(200);
     expect(body.byPractitioner).toEqual([
@@ -222,5 +263,60 @@ describe('clinic: reports', () => {
     expect(mine.activity.totals).toMatchObject({ completed: 2, patients: 1 });
     await report({ ...SEPTEMBER, practitioner: ownerId }, doctor).expect(403);
     await report(SEPTEMBER, secretary).expect(403);
+  });
+
+  it('tells booked appointments from patients who came without one', async () => {
+    // September: five booked, one of them cancelled.
+    const { body: september } = await report(SEPTEMBER).expect(200);
+    expect(september.affluence.origins).toEqual({ booked: 4, walkIn: 0 });
+
+    const { body: patient } = await cab()
+      .post('/patients')
+      .send({ firstName: 'Nadia', lastName: 'Idrissi', sex: 'female' })
+      .expect(201);
+    const { body: walkIn } = await cab()
+      .post('/appointments/walk-in')
+      .send({ patientId: patient.id, practitionerId: ownerId, reason: 'Consultation' })
+      .expect(201);
+    const day = String(walkIn.startsAt).slice(0, 10);
+    const { body: today } = await report({ from: day, to: day }).expect(200);
+    expect(today.affluence.origins).toEqual({ booked: 0, walkIn: 1 });
+  });
+
+  it('a visit has its facture until its payments are all cancelled', async () => {
+    const { body: patient } = await cab()
+      .post('/patients')
+      .send({ firstName: 'Rachid', lastName: 'Zniber', sex: 'male' })
+      .expect(201);
+    const { body: visit } = await cab()
+      .post('/appointments/walk-in')
+      .send({ patientId: patient.id, practitionerId: ownerId, reason: 'Consultation' })
+      .expect(201);
+    const pay = async (amount: number) =>
+      (
+        await cab()
+          .post(`/appointments/${visit.id}/checkout`)
+          .send({
+            items: [{ label: 'Consultation', unitPrice: 30000, quantity: 1 }],
+            payment: { method: 'cash', amount },
+          })
+          .expect(200)
+      ).body.paymentId as string;
+    const invoiced = async () =>
+      (await cab().get('/accounting/visits').query({ search: 'zniber' }).expect(200)).body.visits[0]
+        .invoiced;
+
+    const first = await pay(10000);
+    const second = await pay(5000);
+    expect(await invoiced()).toBe(false);
+    // The secretary prints it.
+    await cab(secretary).post(`/payments/${first}/printed`).expect(204);
+    expect(await invoiced()).toBe(true);
+    const cancel = (id: string) =>
+      cab().post(`/payments/${id}/cancel`).send({ reason: 'Erreur de saisie' }).expect(200);
+    await cancel(first);
+    expect(await invoiced()).toBe(true);
+    await cancel(second);
+    expect(await invoiced()).toBe(false);
   });
 });

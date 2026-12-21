@@ -9,16 +9,21 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ACCOUNTING_BALANCES, type Coverage, COVERAGES } from "@/lib/accounting";
+import { moroccoDay } from "@cabinova/morocco-time";
+import { useCoverages } from "@/hooks/use-coverages";
+import { coverageLabel } from "@/lib/patients";
+import { ACCOUNTING_BALANCES, ACCOUNTING_SENT, pickedCoverages } from "@/lib/accounting";
 import { HISTORY_PRESETS, type HistoryPreset } from "@/lib/payments";
 import { spaceLabel } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 import { RangePicker } from "../../payments/_components/history-filters";
 
 const ALL = "all";
+/** How many years back the year picker goes (this one included). */
+const YEARS = 5;
 
 /**
- * Above the table: the period (presets or Du … au …), then the patient, the
+ * Above the table: the period (presets, a year or Du … au …), then the patient, the
  * mutuelle, the balance and the space. Everything lives in the URL.
  */
 export function AccountingFilters({
@@ -58,7 +63,12 @@ export function AccountingFilters({
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [search]);
 
+	// The year picker: this year and the ones before; set when the period is exactly one whole year.
+	const thisYear = Number(moroccoDay().slice(0, 4));
+	const years = Array.from({ length: YEARS }, (_, i) => thisYear - i);
+	const year = years.find((y) => range?.from === `${y}-01-01` && range.to === `${y}-12-31`);
 	const balance = params.get("solde") ?? ALL;
+	const sent = params.get("mut") ?? ALL;
 
 	return (
 		<div className="grid gap-2">
@@ -85,6 +95,21 @@ export function AccountingFilters({
 					range={range}
 					onChange={(r) => (r ? go({ du: r.from, au: r.to, periode: null }) : go({ du: null, au: null }))}
 				/>
+				<Select
+					value={year ? String(year) : ""}
+					onValueChange={(y) => go({ du: `${y}-01-01`, au: `${y}-12-31`, periode: null })}
+				>
+					<SelectTrigger size="sm" className={cn("w-auto min-w-28", year && "border-primary")} aria-label={t("year")}>
+						<SelectValue placeholder={t("year")} />
+					</SelectTrigger>
+					<SelectContent>
+						{years.map((y) => (
+							<SelectItem key={y} value={String(y)}>
+								{y}
+							</SelectItem>
+						))}
+					</SelectContent>
+				</Select>
 				{spaces.length > 1 && (
 					<Select value={params.get("espace") ?? ALL} onValueChange={(v) => go({ espace: v === ALL ? null : v })}>
 						<SelectTrigger size="sm" className="w-auto min-w-40" aria-label={payments("filters.space")}>
@@ -115,9 +140,28 @@ export function AccountingFilters({
 					/>
 				</div>
 				<CoverageFilter
-					value={COVERAGES.filter((c) => (params.get("mutuelle") ?? "").split(",").includes(c))}
+					value={pickedCoverages(params.get("mutuelle"))}
 					onChange={(list) => go({ mutuelle: list.length ? list.join(",") : null })}
 				/>
+				<div className="flex items-center gap-2">
+					<span className="text-muted-foreground text-sm">{t("sent.label")}</span>
+					<div className="bg-muted flex rounded-lg p-0.5 text-sm" role="group" aria-label={t("sent.label")}>
+						{[ALL, ...ACCOUNTING_SENT].map((s) => (
+							<button
+								key={s}
+								type="button"
+								aria-pressed={sent === s}
+								onClick={() => go({ mut: s === ALL ? null : s })}
+								className={cn(
+									"rounded-md px-3 py-1 whitespace-nowrap transition-colors",
+									sent === s ? "bg-background font-medium shadow-sm" : "text-muted-foreground hover:text-foreground",
+								)}
+							>
+								{t(`sent.${s}`)}
+							</button>
+						))}
+					</div>
+				</div>
 				<div className="bg-muted flex rounded-lg p-0.5 text-sm" role="group" aria-label={t("balance.label")}>
 					{[ALL, ...ACCOUNTING_BALANCES].map((b) => (
 						<button
@@ -140,17 +184,21 @@ export function AccountingFilters({
 }
 
 /** Mutuelles to show, several at once (none ticked: every one). */
-function CoverageFilter({ value, onChange }: { value: Coverage[]; onChange: (list: Coverage[]) => void }) {
+function CoverageFilter({ value, onChange }: { value: string[]; onChange: (list: string[]) => void }) {
 	const t = useTranslations("accounting");
 	const common = useTranslations("common");
+	const { data } = useCoverages();
+	// The cabinet's list, "none", then one picked that was since removed.
+	const listed = [...data.map((c) => c.name), "none"];
+	const options = [...listed, ...value.filter((v) => !listed.includes(v))];
 	const label =
 		value.length === 0
 			? t("allCoverages")
 			: value.length === 1
-				? common(`coverage.${value[0]}`)
+				? coverageLabel(value[0], common)
 				: t("someCoverages", { count: value.length });
 	// Kept in the list's order, whatever the order of the clicks.
-	const toggle = (c: Coverage, on: boolean) => onChange(COVERAGES.filter((x) => (x === c ? on : value.includes(x))));
+	const toggle = (c: string, on: boolean) => onChange(options.filter((x) => (x === c ? on : value.includes(x))));
 
 	return (
 		<Popover>
@@ -167,11 +215,11 @@ function CoverageFilter({ value, onChange }: { value: Coverage[]; onChange: (lis
 			</PopoverTrigger>
 			<PopoverContent align="start" className="w-60 p-1">
 				<ul role="group" aria-label={t("coverage")}>
-					{COVERAGES.map((c) => (
+					{options.map((c) => (
 						<li key={c}>
 							<label className="hover:bg-muted flex cursor-pointer items-center gap-2.5 rounded-md px-2 py-1.5 text-sm">
 								<Checkbox checked={value.includes(c)} onCheckedChange={(on) => toggle(c, on === true)} />
-								<span className="min-w-0 flex-1 truncate">{common(`coverage.${c}`)}</span>
+								<span className="min-w-0 flex-1 truncate">{coverageLabel(c, common)}</span>
 							</label>
 						</li>
 					))}

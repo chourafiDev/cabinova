@@ -1,5 +1,6 @@
 import type { Pool, PoolClient } from '@neondatabase/serverless';
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   NotFoundException,
@@ -175,6 +176,7 @@ export class PatientsService {
   }
 
   async create(db: Pool, spaceId: string, dto: PatientDto, userId: string) {
+    await this.checkCoverage(db, dto.coverage);
     await this.refuseHomonym(db, spaceId, dto);
     const columns = [...FIELDS.map(([c]) => c), 'created_by', 'space_id'];
     const placeholders = columns.map((_, i) => `$${i + 1}`);
@@ -192,6 +194,8 @@ export class PatientsService {
 
   async update(db: Pool, spaceId: string, id: string, dto: PatientDto) {
     const current = await this.find(db, spaceId, id);
+    // A coverage since removed from the list stays on the files that have it.
+    if (dto.coverage !== current.coverage) await this.checkCoverage(db, dto.coverage);
     // Only a new name is checked: an existing pair of homonyms stays editable.
     if (
       current.firstName !== dto.firstName ||
@@ -209,6 +213,18 @@ export class PatientsService {
       throw await this.cinConflict(db, spaceId, err, dto.cin, id);
     }
     return this.find(db, spaceId, id);
+  }
+
+  /** One of the cabinet's coverages (Paramètres › Couvertures), or none. */
+  private async checkCoverage(db: Pool, coverage?: string | null) {
+    if (!coverage || coverage === 'none') return;
+    const { rowCount } = await db.query('select 1 from coverages where name = $1', [coverage]);
+    if (!rowCount) {
+      throw new BadRequestException({
+        code: 'COVERAGE_UNKNOWN',
+        message: 'Cette couverture n’est plus dans la liste du cabinet.',
+      });
+    }
   }
 
   /** Archived with its reason, or restored (the reason goes with it). */

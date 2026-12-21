@@ -2,12 +2,13 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { IconPlus, IconSpinner } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useInlineEscape } from "@/hooks/use-inline-escape";
 import { api } from "@/lib/api-client";
 import {
 	type CustomSource,
@@ -47,6 +48,8 @@ export function SourceSelect({
 		staleTime: 5 * 60_000,
 	});
 	const [adding, setAdding] = useState(false);
+	const field = useRef<HTMLInputElement>(null);
+	useInlineEscape(field, () => setAdding(false));
 	const [name, setName] = useState("");
 	const [saving, setSaving] = useState(false);
 
@@ -82,22 +85,22 @@ export function SourceSelect({
 		return (
 			<div className="flex gap-2">
 				<Input
+					ref={field}
 					id={id}
 					autoFocus
 					maxLength={SOURCE_NAME_MAX}
 					placeholder={t("newSourcePlaceholder")}
 					value={name}
 					onChange={(e) => setName(e.target.value)}
+					// Picking « Ajouter… » with Enter lands here before the key is done: it would save the patient.
+					onKeyPress={(e) => {
+						if (e.key === "Enter") e.preventDefault();
+					}}
 					onKeyDown={(e) => {
 						// Inside the patient form: Enter adds the source, not saves the patient.
 						if (e.key === "Enter") {
 							e.preventDefault();
 							void add();
-						}
-						if (e.key === "Escape") {
-							e.preventDefault();
-							e.stopPropagation();
-							setAdding(false);
 						}
 					}}
 				/>

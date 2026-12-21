@@ -68,7 +68,8 @@ import {
   formatFileNumber,
   formatPhone,
   type PatientFile,
-  } from "@/lib/patients";
+	coverageLabel,
+} from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { useWaitingActions } from "@/lib/use-waiting-actions";
 import { can } from "@/lib/permissions";
@@ -282,7 +283,7 @@ function PanelContent({ event, onClose }: { event: IEvent; onClose: () => void }
               </a>
             </Row>
           )}
-          {patient && <Row icon={IconShieldCheck}>{t(`common.coverage.${patient.coverage}`)}</Row>}
+          {patient && <Row icon={IconShieldCheck}>{coverageLabel(patient.coverage, (key) => t(`common.${key}`))}</Row>}
           {history && (
             <Row icon={IconHistory}>
               {lastVisit ? panel("lastVisit", { date: format.date(lastVisit.startsAt) }) : panel("firstVisit")}

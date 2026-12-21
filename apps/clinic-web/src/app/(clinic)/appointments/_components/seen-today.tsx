@@ -10,12 +10,13 @@ import { useState } from "react";
 import { useCurrentUser } from "@/components/current-user";
 import { DatePicker } from "@/components/date-picker";
 import { IconFolderOpen, IconReceiptText, IconUserCheck } from "@/components/icons";
+import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TableColumns } from "@/components/table-columns";
 import type { Appointment } from "@/lib/appointments";
-import { dossierHref, formatFileNumber, fullName, sourceLabel } from "@/lib/patients";
+import { dossierHref, formatFileNumber, fullName, sourceLabel, coverageLabel } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { AppointmentActs } from "./appointment-acts";
@@ -165,7 +166,7 @@ function SeenTable({
 									<Link href={patientHref(a.patient.id)} className="font-medium hover:underline">
 										{fullName(a.patient)}
 									</Link>
-									<p className="text-muted-foreground font-mono text-xs">{formatFileNumber(a.patient.fileNumber)}</p>
+									<p className="text-muted-foreground text-xs">{formatFileNumber(a.patient.fileNumber)}</p>
 								</TableCell>
 								<TableCell data-col="source" className="text-muted-foreground hidden max-w-48 truncate lg:table-cell">
 									{a.patient.source ? sourceLabel(a.patient.source, common) : <EmptyValue kind="notProvidedFem" />}
@@ -181,22 +182,13 @@ function SeenTable({
 									{a.charge === null ? (
 										<EmptyValue kind="notBilled" />
 									) : (
-										<span
-											className={cn(
-												"rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap tabular-nums",
-												paid
-													? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300"
-													: a.charge.paid > 0
-														? "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300"
-														: "bg-destructive/10 text-destructive",
-											)}
-										>
+										<StatusPill tone={paid ? "success" : a.charge.paid > 0 ? "warning" : "danger"}>
 											{paid
 												? t("paidAmount", { amount: fmt.mad(a.charge.total) })
 												: a.charge.paid > 0
 													? t("partialAmount", { amount: fmt.mad(a.charge.paid) })
 													: t("unpaid")}
-										</span>
+										</StatusPill>
 									)}
 								</TableCell>
 								<TableCell data-col="rest" className="text-end whitespace-nowrap tabular-nums">
@@ -212,19 +204,14 @@ function SeenTable({
 									{/* Answered at checkout (switched in the visit's Détail): said as text here. */}
 									{a.charge ? (
 										<span className="flex flex-wrap items-center gap-1.5">
-											<span
-												className={cn(
-													"rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap",
-													a.charge.mutuelle ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive",
-												)}
-											>
+											<StatusPill tone={a.charge.mutuelle ? "success" : "danger"}>
 												{a.charge.mutuelle ? t("mutuelleYes") : t("mutuelleNo")}
-											</span>
+											</StatusPill>
 											{/* With Oui, which cover it goes through (from the patient's file). */}
 											{a.charge.mutuelle && a.patient.coverage !== "none" && (
-												<span className="bg-muted text-foreground rounded-md px-1.5 py-0.5 text-xs font-medium whitespace-nowrap">
-													{common(`coverage.${a.patient.coverage}`)}
-												</span>
+												<StatusPill tone="neutral" dot={false} className="text-foreground">
+													{coverageLabel(a.patient.coverage, common)}
+												</StatusPill>
 											)}
 										</span>
 									) : (
@@ -250,14 +237,14 @@ function SeenTable({
 					})}
 				</TableBody>
 			</Table>
-			<div className="bg-muted/40 flex flex-wrap items-center justify-end gap-x-8 gap-y-2 border-t px-4 py-3 text-sm">
+			<div className="bg-muted/40 flex flex-wrap items-center justify-end gap-x-8 gap-y-2 border-t px-5 py-3 text-sm">
 				<div className="flex items-baseline gap-2">
 					<span className="text-muted-foreground">{t("totals.billed")}</span>
 					<span className="font-medium tabular-nums">{fmt.mad(billed)}</span>
 				</div>
 				<div className="flex items-baseline gap-2">
 					<span className="text-muted-foreground">{t("totals.collected")}</span>
-					<span className="font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">{fmt.mad(collected)}</span>
+					<span className="font-semibold text-emerald-800 tabular-nums">{fmt.mad(collected)}</span>
 				</div>
 				<div className="flex items-baseline gap-2">
 					<span className="text-muted-foreground">{t("totals.rest")}</span>

@@ -11,13 +11,15 @@ import {
 	IconUsers,
 	IconWallet,
 } from "@/components/icons";
+import { ActBadges } from "@/components/act-badge";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
+import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { pageTitle } from "@/i18n/titles";
-import { type Accounting, type AccountingSort, accountingFilters } from "@/lib/accounting";
+import { type Accounting, type AccountingSort, accountingFilters, actName } from "@/lib/accounting";
 import { getFormat } from "@/lib/get-format";
-import { formatFileNumber } from "@/lib/patients";
+import { coverageLabel } from "@/lib/patients";
 import { can } from "@/lib/permissions";
 import { apiGet } from "@/lib/server-api";
 import { getClinicState } from "@/lib/session";
@@ -30,8 +32,8 @@ import { ExportMenu } from "./_components/export-menu";
 export const generateMetadata = () => pageTitle("accounting");
 
 /**
- * Comptabilité: every patient seen in the period with what they were billed,
- * paid and still owe, and the totals of the lines that match the filters.
+ * Comptabilité: every visit of the period with its acts, what was paid and
+ * how, its facture and its mutuelle, and the totals of the lines that match.
  * The responsible doctor's page (cashReports), like the Caisse's history.
  */
 export default async function AccountingPage({ searchParams }: PageProps<"/accounting">) {
@@ -41,7 +43,7 @@ export default async function AccountingPage({ searchParams }: PageProps<"/accou
 	const params = await searchParams;
 	const { preset, range, space, sort, page, apiQuery } = accountingFilters(params);
 	const query = apiQuery({ page: String(page) });
-	const data = await apiGet<Accounting>(`/accounting/patients?${query}`);
+	const data = await apiGet<Accounting>(`/accounting/visits?${query}`);
 
 	const t = await getTranslations("accounting");
 	const payments = await getTranslations("payments");
@@ -67,7 +69,7 @@ export default async function AccountingPage({ searchParams }: PageProps<"/accou
 
 	/** The props of a column heading that sorts the table by `by`. */
 	const sortProps = (by: AccountingSort, label: string) => ({
-		href: href({ tri: by === "due" ? null : by, page: null }),
+		href: href({ tri: by === "date" ? null : by, page: null }),
 		active: sort === by,
 		title: t("table.sortBy", { column: label.toLowerCase() }),
 		label,
@@ -131,97 +133,90 @@ export default async function AccountingPage({ searchParams }: PageProps<"/accou
 				<div className={FRAME_HEADER}>
 					<h2 className="text-sm font-medium">{t("table.title")}</h2>
 					<span className="text-muted-foreground text-xs">
-						{t("table.count", { count: totals.patients })} · {label}
+						{t("table.count", { count: totals.visits })} · {label}
 					</span>
 				</div>
 				<div className={SHEET}>
-					{data.patients.length === 0 ? (
+					{data.visits.length === 0 ? (
 						<p className="text-muted-foreground px-4 py-12 text-center text-sm">{t("table.empty")}</p>
 					) : (
 						<Table>
 							<TableHeader>
 								<TableRow>
-									<SortHead {...sortProps("name", t("table.patient"))} />
-									<TableHead className="hidden lg:table-cell">{t("table.coverage")}</TableHead>
-									<SortHead {...sortProps("visits", t("table.visits"))} className="text-end" />
-									<TableHead className="hidden text-end xl:table-cell">{t("table.acts")}</TableHead>
-									<TableHead className="hidden text-end xl:table-cell">{t("table.discount")}</TableHead>
-									<SortHead {...sortProps("billed", t("table.billed"))} className="text-end" />
+									<SortHead {...sortProps("date", t("table.date"))} />
+									<SortHead {...sortProps("name", t("table.patient"))} ascending />
+									<TableHead>{t("table.act")}</TableHead>
 									<SortHead {...sortProps("paid", t("table.paid"))} className="text-end" />
-									<SortHead {...sortProps("due", t("table.due"))} className="text-end" />
-									<SortHead {...sortProps("last", t("table.last"))} className="hidden text-end md:table-cell" />
+									<TableHead>{t("table.coverage")}</TableHead>
+									<TableHead>{t("table.invoice")}</TableHead>
+									<TableHead>{t("table.mutuelleStatus")}</TableHead>
+									<TableHead>{t("table.method")}</TableHead>
+									<TableHead>{t("table.practitioner")}</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
-								{data.patients.map((p) => (
-									<TableRow key={p.id}>
-										<TableCell>
-											{/* Opens the patient's file (with its account) over the page. */}
-											<Link href={href({ patient: p.id })} scroll={false} className="group grid">
-												<span className="font-medium group-hover:underline">
-													{p.lastName} {p.firstName}
-												</span>
-												<span className="text-muted-foreground text-xs tabular-nums">
-													{formatFileNumber(p.fileNumber)}
-												</span>
-											</Link>
-										</TableCell>
-										<TableCell className="hidden lg:table-cell">
-											{p.coverage === "none" ? (
-												<span className="text-muted-foreground">{common("coverage.none")}</span>
-											) : (
-												<span>{p.coverage === "private" && p.insurer ? p.insurer : common(`coverage.${p.coverage}`)}</span>
-											)}
-										</TableCell>
-										<TableCell className="text-end tabular-nums">
-											{p.visits}
-											{p.mutuelleVisits > 0 && (
-												<div className="text-muted-foreground text-xs whitespace-nowrap">
-													{t("table.mutuelleVisits", { count: p.mutuelleVisits })}
-												</div>
-											)}
-										</TableCell>
-										<TableCell className="hidden text-end whitespace-nowrap tabular-nums xl:table-cell">
-											{mad(p.acts)}
-										</TableCell>
-										<TableCell className="text-muted-foreground hidden text-end whitespace-nowrap tabular-nums xl:table-cell">
-											{p.discount > 0 ? `−${mad(p.discount)}` : "—"}
-										</TableCell>
-										<TableCell className="text-end font-medium whitespace-nowrap tabular-nums">{mad(p.billed)}</TableCell>
-										<TableCell className="text-end whitespace-nowrap tabular-nums">{mad(p.paid)}</TableCell>
-										<TableCell className="text-end whitespace-nowrap tabular-nums">
-											{p.due > 0 ? (
-												<span className="text-destructive font-semibold">{mad(p.due)}</span>
-											) : (
-												<span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-medium text-emerald-700">
-													{t("table.settled")}
-												</span>
-											)}
-										</TableCell>
-										<TableCell className="text-muted-foreground hidden text-end whitespace-nowrap tabular-nums md:table-cell">
-											{format.date(p.lastVisit, { day: "numeric", month: "short", year: "numeric" })}
-										</TableCell>
-									</TableRow>
-								))}
+								{data.visits.map((v) => {
+									const patient = `${v.lastName} ${v.firstName}`;
+									return (
+										<TableRow key={v.id}>
+											<TableCell className="whitespace-nowrap tabular-nums">
+												{format.date(v.startsAt, { day: "numeric", month: "short", year: "numeric" })}
+											</TableCell>
+											<TableCell>
+												{/* Opens the patient's file (with its account) over the page. */}
+												<Link href={href({ patient: v.patientId })} scroll={false} className="font-medium whitespace-nowrap hover:underline">
+													{patient}
+												</Link>
+											</TableCell>
+											<TableCell>
+												<ActBadges acts={v.acts.map((a) => ({ name: actName(a), actId: a.actId }))} />
+											</TableCell>
+											<TableCell className="text-end whitespace-nowrap tabular-nums">
+												<span className="font-medium">{mad(v.paid)}</span>
+												{v.due > 0 && (
+													<div className="text-destructive text-xs">{t("table.remaining", { amount: mad(v.due) })}</div>
+												)}
+											</TableCell>
+											<TableCell>
+												{v.coverage === "none" ? (
+													<span className="text-muted-foreground">{common("coverage.none")}</span>
+												) : v.coverage === "private" && v.insurer ? (
+													v.insurer
+												) : (
+													coverageLabel(v.coverage, common)
+												)}
+											</TableCell>
+											<TableCell>
+												<YesNo value={v.invoiced} label={t(v.invoiced ? "yes" : "no")} />
+											</TableCell>
+											<TableCell>
+												<YesNo value={v.mutuelle} label={t(v.mutuelle ? "yes" : "no")} />
+											</TableCell>
+											<TableCell className="whitespace-nowrap">
+												{v.methods.length > 0 ? (
+													v.methods.map((m) => payments(`methods.${m}`)).join(" + ")
+												) : (
+													<span className="text-muted-foreground rounded-full border border-dashed px-2 py-0.5 text-xs italic">
+														{t(v.due > 0 ? "table.unpaid" : "table.nothingDue")}
+													</span>
+												)}
+											</TableCell>
+											<TableCell className="whitespace-nowrap">{v.practitioner}</TableCell>
+										</TableRow>
+									);
+								})}
 							</TableBody>
-							{/* The totals of every patient that matches, not only this page. */}
+							{/* The totals of every visit that matches, not only this page. */}
 							<TableFooter>
 								<TableRow className="font-medium">
-									<TableCell>{t("table.total")}</TableCell>
-									<TableCell className="hidden lg:table-cell" />
-									<TableCell className="text-end tabular-nums">{totals.visits}</TableCell>
-									<TableCell className="hidden text-end whitespace-nowrap tabular-nums xl:table-cell">
-										{mad(totals.acts)}
+									<TableCell colSpan={3}>{t("table.total")}</TableCell>
+									<TableCell className="text-end whitespace-nowrap tabular-nums">
+										{mad(totals.paid)}
+										{totals.due > 0 && (
+											<div className="text-destructive text-xs">{t("table.remaining", { amount: mad(totals.due) })}</div>
+										)}
 									</TableCell>
-									<TableCell className="hidden text-end whitespace-nowrap tabular-nums xl:table-cell">
-										{totals.discount > 0 ? `−${mad(totals.discount)}` : "—"}
-									</TableCell>
-									<TableCell className="text-end whitespace-nowrap tabular-nums">{mad(totals.billed)}</TableCell>
-									<TableCell className="text-end whitespace-nowrap tabular-nums">{mad(totals.paid)}</TableCell>
-									<TableCell className={cn("text-end whitespace-nowrap tabular-nums", totals.due > 0 && "text-destructive")}>
-										{mad(totals.due)}
-									</TableCell>
-									<TableCell className="hidden md:table-cell" />
+									<TableCell colSpan={5} />
 								</TableRow>
 							</TableFooter>
 						</Table>
@@ -262,22 +257,31 @@ export default async function AccountingPage({ searchParams }: PageProps<"/accou
 	);
 }
 
-/** A column heading that sorts the table (the figures from the largest). */
+/** Oui (green) or Non (red). */
+function YesNo({ value, label }: { value: boolean; label: string }) {
+	return (
+		<StatusPill tone={value ? "success" : "danger"}>{label}</StatusPill>
+	);
+}
+
+/** A column heading that sorts the table (dates and figures from the latest or largest, names from A). */
 function SortHead({
 	href,
 	active,
 	title,
 	label,
+	ascending,
 	className,
 }: {
 	href: string;
 	active: boolean;
 	title: string;
 	label: string;
+	ascending?: boolean;
 	className?: string;
 }) {
 	return (
-		<TableHead className={className} aria-sort={active ? "descending" : undefined}>
+		<TableHead className={className} aria-sort={active ? (ascending ? "ascending" : "descending") : undefined}>
 			<Link
 				href={href}
 				scroll={false}
@@ -285,7 +289,7 @@ function SortHead({
 				className={cn("hover:text-foreground inline-flex items-center gap-0.5", active && "text-foreground font-semibold")}
 			>
 				{label}
-				{active && <IconChevronDown className="size-3.5" />}
+				{active && <IconChevronDown className={cn("size-3.5", ascending && "rotate-180")} />}
 			</Link>
 		</TableHead>
 	);

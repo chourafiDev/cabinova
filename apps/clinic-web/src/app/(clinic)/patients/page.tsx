@@ -15,6 +15,7 @@ import {
 	formatPhone,
 	fullName,
 	type PatientsPage,
+	coverageLabel,
 } from "@/lib/patients";
 import { apiGet } from "@/lib/server-api";
 import { getClinicState } from "@/lib/session";
@@ -155,7 +156,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 								const age = ageOf(p.birthDate);
 								return (
 									<TableRow key={p.id} className="relative">
-										<TableCell data-col="file" className="text-muted-foreground font-mono text-xs">
+										<TableCell data-col="file" className="text-muted-foreground">
 											{formatFileNumber(p.fileNumber)}
 										</TableCell>
 										<TableCell>
@@ -174,8 +175,8 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 											</p>
 										</TableCell>
 										<TableCell data-col="phone" className="hidden tabular-nums md:table-cell">{formatPhone(p.phone) || <EmptyValue />}</TableCell>
-										<TableCell data-col="cin" className="hidden font-mono text-xs lg:table-cell">{p.cin ?? <EmptyValue className="font-sans" />}</TableCell>
-										<TableCell data-col="coverage" className="hidden lg:table-cell">{common(`coverage.${p.coverage}`)}</TableCell>
+										<TableCell data-col="cin" className="hidden lg:table-cell">{p.cin ?? <EmptyValue />}</TableCell>
+										<TableCell data-col="coverage" className="hidden lg:table-cell">{coverageLabel(p.coverage, common)}</TableCell>
 										<TableCell data-col="created" className="text-muted-foreground hidden xl:table-cell">
 											{format.date(p.createdAt, { month: "short" })}
 										</TableCell>

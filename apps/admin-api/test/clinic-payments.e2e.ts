@@ -519,9 +519,9 @@ describe('clinic: payments', () => {
     expect(shrunk).toMatchObject({ subtotal: 5000, discount: 5000, total: 0 });
   });
 
-  it('sums each patient’s visits for the Comptabilité, to the owner', async () => {
-    await cab().get('/accounting/patients').expect(403);
-    const { body } = await cab(owner).get('/accounting/patients').expect(200);
+  it('lists every visit for the Comptabilité, to the owner', async () => {
+    await cab().get('/accounting/visits').expect(403);
+    const { body } = await cab(owner).get('/accounting/visits').expect(200);
     // Omar: 550 MAD billed, 300 paid then 100 refunded; Salma: a 50 MAD act
     // fully reduced, nothing to pay.
     expect(body.totals).toEqual({
@@ -534,50 +534,96 @@ describe('clinic: payments', () => {
       paid: 20000,
       due: 35000,
     });
-    // Who owes most first.
-    expect(body.patients[0]).toMatchObject({
-      id: patientId,
-      lastName: 'ALAOUI',
-      visits: 1,
-      mutuelleVisits: 1,
+    // One line per visit, the latest first.
+    expect(body.visits).toHaveLength(2);
+    const line = body.visits.find((v: { lastName: string }) => v.lastName === 'ALAOUI');
+    expect(line).toMatchObject({
+      patientId,
       billed: 55000,
       paid: 20000,
       due: 35000,
+      invoiced: false,
+      mutuelle: true,
+      practitioner: expect.any(String),
     });
+    expect(line.acts.length).toBeGreaterThan(0);
+    expect(line.acts[0]).toMatchObject({ label: expect.any(String), quantity: expect.any(Number) });
+    // Each method once; refunds and cancelled payments don't count as one.
+    expect(line.methods.length).toBeGreaterThan(0);
+    expect(new Set(line.methods).size).toBe(line.methods.length);
+    const direct0 = body.visits.find((v: { lastName: string }) => v.lastName === 'TAZI');
+    expect(direct0).toMatchObject({ mutuelle: false, methods: [] });
+
+    // « Facture » : Oui once anyone prints a payment's receipt.
+    const invoicedNow = async () => {
+      const { body: now } = await cab(owner).get('/accounting/visits').expect(200);
+      return now.visits.find((v: { id: string }) => v.id === line.id).invoiced;
+    };
+    const { body: paidBy } = await cab().get(`/patients/${patientId}/account`).expect(200);
+    const receipt = paidBy.visits
+      .flatMap((v: { payments: object[] }) => v.payments)
+      .find(
+        (p: { kind: string; cancelledAt: string | null }) => p.kind === 'payment' && !p.cancelledAt,
+      );
+    // A cancelled payment's receipt isn't a facture.
+    await cab().post(`/payments/${cardPaymentId}/printed`).expect(204);
+    expect(await invoicedNow()).toBe(false);
+    await cab().post(`/payments/${receipt.id}/printed`).expect(204);
+    expect(await invoicedNow()).toBe(true);
+    await cab().post(`/payments/${patientId}/printed`).expect(404);
 
     const { body: due } = await cab(owner)
-      .get('/accounting/patients')
+      .get('/accounting/visits')
       .query({ balance: 'due' })
       .expect(200);
-    expect(due.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI']);
+    expect(due.visits.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI']);
     expect(due.totals.due).toBe(35000);
 
     const { body: found } = await cab(owner)
-      .get('/accounting/patients')
+      .get('/accounting/visits')
       .query({ search: 'tazi', balance: 'settled' })
       .expect(200);
-    expect(found.patients).toHaveLength(1);
-    expect(found.patients[0]).toMatchObject({ lastName: 'TAZI', discount: 5000, billed: 0, due: 0 });
+    expect(found.visits).toHaveLength(1);
+    expect(found.visits[0]).toMatchObject({ lastName: 'TAZI', billed: 0, due: 0 });
 
     const { body: none } = await cab(owner)
-      .get('/accounting/patients')
+      .get('/accounting/visits')
       .query({ coverage: 'cnops' })
       .expect(200);
     expect(none.totals.patients).toBe(0);
     // Several mutuelles at once (Alaoui is at the CNSS).
     const { body: several } = await cab(owner)
-      .get('/accounting/patients')
+      .get('/accounting/visits')
       .query({ coverage: 'cnops,cnss', all: '1' })
       .expect(200);
-    expect(several.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI']);
-    await cab(owner).get('/accounting/patients').query({ coverage: 'cnss,nope' }).expect(400);
-    await cab(owner).get('/accounting/patients').query({ sort: 'nope' }).expect(400);
+    expect(several.visits.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI']);
+    // Only the visits sent to the mutuelle, or only those that were not.
+    const { body: sent } = await cab(owner)
+      .get('/accounting/visits')
+      .query({ sentToMutuelle: 'yes' })
+      .expect(200);
+    expect(sent.visits.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI']);
+    expect(sent.totals).toMatchObject({ visits: 1, billed: 55000 });
+    const { body: direct } = await cab(owner)
+      .get('/accounting/visits')
+      .query({ sentToMutuelle: 'no' })
+      .expect(200);
+    expect(direct.visits.map((p: { lastName: string }) => p.lastName)).toEqual(['TAZI']);
+    expect(direct.totals).toMatchObject({ visits: 1, billed: 0 });
+    await cab(owner).get('/accounting/visits').query({ sentToMutuelle: 'maybe' }).expect(400);
+    // The list is the cabinet's: a name nobody has simply matches no one.
+    const { body: unknown } = await cab(owner)
+      .get('/accounting/visits')
+      .query({ coverage: 'nope' })
+      .expect(200);
+    expect(unknown.totals.patients).toBe(0);
+    await cab(owner).get('/accounting/visits').query({ sort: 'nope' }).expect(400);
     // The exports take every line at once.
     const { body: all } = await cab(owner)
-      .get('/accounting/patients')
+      .get('/accounting/visits')
       .query({ all: '1', sort: 'name' })
       .expect(200);
-    expect(all.patients.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI', 'TAZI']);
+    expect(all.visits.map((p: { lastName: string }) => p.lastName)).toEqual(['ALAOUI', 'TAZI']);
     expect(all.pageCount).toBe(1);
   });
 });

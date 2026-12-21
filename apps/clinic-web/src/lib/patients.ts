@@ -6,16 +6,25 @@ import { z } from "zod";
 export const SEX_LABELS = { male: "Homme", female: "Femme" } as const;
 export type Sex = keyof typeof SEX_LABELS;
 
-/** Moroccan health coverage schemes. */
-export const COVERAGE_LABELS = {
-	none: "Aucune",
-	cnss: "CNSS (AMO)",
-	cnops: "CNOPS",
-	amo_tadamon: "AMO Tadamon",
-	far: "FAR",
-	private: "Assurance privée",
-} as const;
-export type Coverage = keyof typeof COVERAGE_LABELS;
+/**
+ * The coverages every cabinet starts with, stored by key and translated
+ * (common.coverage), and "none". The list itself is the cabinet's
+ * (Paramètres › Couvertures): its own ones are stored by name.
+ */
+export const BUILT_IN_COVERAGES = ["none", "cnss", "cnops", "amo_tadamon", "far", "private"] as const;
+type BuiltInCoverage = (typeof BUILT_IN_COVERAGES)[number];
+/** Longest coverage name (clinic-api COVERAGE_NAME_MAX). */
+export const COVERAGE_NAME_MAX = 60;
+
+/** One of the cabinet's coverages (GET /coverages); `name` is what a patient's file holds. */
+export type CoverageOption = { id: string; name: string };
+/** A coverage in Settings, with the number of patient files that use it. */
+export type ManagedCoverage = CoverageOption & { patients: number };
+export const COVERAGES_KEY = ["coverages"] as const;
+
+/** A coverage as shown: a built-in key translated, the cabinet's own name as typed. */
+export const coverageLabel = (coverage: string, common: (key: `coverage.${BuiltInCoverage}`) => string) =>
+	(BUILT_IN_COVERAGES as readonly string[]).includes(coverage) ? common(`coverage.${coverage as BuiltInCoverage}`) : coverage;
 
 /** Built-in answers of "Source" (clinic-api PATIENT_SOURCES); labels in common.source. */
 export const PATIENT_SOURCES = ["word_of_mouth", "doctor", "internet", "social", "walk_in", "other"] as const;
@@ -46,7 +55,8 @@ export type PatientRow = {
 	cin: string | null;
 	phone: string | null;
 	city: string | null;
-	coverage: Coverage;
+	/** "none", a built-in key or the cabinet's own name: shown with coverageLabel. */
+	coverage: string;
 	archivedAt: string | null;
 	/** Why it was archived (asked when archiving). */
 	archiveReason?: string | null;
@@ -114,7 +124,7 @@ export function patientSchemaOf(t: (key: "phone" | "lastName" | "firstName" | "s
 		email: z.union([z.literal(""), z.email(t("email"))]),
 		address: optional(300),
 		city: optional(80),
-		coverage: z.enum(Object.keys(COVERAGE_LABELS) as [Coverage, ...Coverage[]]),
+		coverage: z.string().max(COVERAGE_NAME_MAX),
 		coverageNumber: optional(50),
 		insurer: optional(120),
 		// "" = not provided.

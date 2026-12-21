@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SHEET_AT_END, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
-import { formatFileNumber } from "@/lib/patients";
+import { formatFileNumber, fullName } from "@/lib/patients";
 import { type CashClose, type History } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
@@ -146,7 +146,7 @@ function CloseDetail({ close: c }: { close: CashClose }) {
 									<span className="text-muted-foreground w-12 shrink-0 text-xs tabular-nums">{time(p.receivedAt)}</span>
 									<div className="min-w-0 flex-1">
 										<p className="truncate text-sm font-medium">
-											{p.patient.firstName} {p.patient.lastName}
+											{fullName(p.patient)}
 										</p>
 										<p className="text-muted-foreground truncate text-xs">
 											{formatFileNumber(p.patient.fileNumber)} · {p.kind === "refund" ? h("refund") : payments(`methods.${p.method}`)}

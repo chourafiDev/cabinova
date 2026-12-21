@@ -20,7 +20,7 @@ import {
 	IconShieldCheck
 } from "@/components/icons";
 import { initials } from "@/lib/format";
-import { formatFileNumber, formatPhone, fullName, type PatientFile } from "@/lib/patients";
+import { formatFileNumber, formatPhone, fullName, type PatientFile, coverageLabel } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +50,7 @@ export function PatientAside({ patient }: { patient: PatientFile }) {
 	const format = useFormat();
 	const age = exactAge(patient.birthDate);
 
-	const insurance = [patient.coverage !== "none" && common(`coverage.${patient.coverage}`), patient.insurer]
+	const insurance = [patient.coverage !== "none" && coverageLabel(patient.coverage, common), patient.insurer]
 		.filter(Boolean)
 		.join(" · ");
 

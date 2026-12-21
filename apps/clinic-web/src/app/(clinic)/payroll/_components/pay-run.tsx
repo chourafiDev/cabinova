@@ -23,6 +23,7 @@ import {
 } from "@/components/icons";
 import { FRAME, FRAME_HEADER, Panel, SHEET } from "@/components/panel";
 import { usePrintDialog } from "@/components/print-dialog";
+import { StatusPill } from "@/components/status-pill";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -111,9 +112,9 @@ export function PayRunView({ run }: { run: PayRun }) {
 						<div className="grid gap-0.5">
 							<h1 className="flex flex-wrap items-center gap-2 text-lg leading-tight font-semibold">
 								{t("run.title", { month })}
-								<span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", RUN_STATUS_TONE[run.status])}>
+								<StatusPill tone={RUN_STATUS_TONE[run.status]}>
 									{t(`status.${run.status}`)}
-								</span>
+								</StatusPill>
 							</h1>
 							<p className="text-muted-foreground text-sm">{subtitle}</p>
 						</div>

@@ -211,16 +211,6 @@ export const spaceMembers = pgTable(
 
 export const sex = pgEnum('sex', ['male', 'female']);
 
-/** Moroccan health coverage schemes. */
-export const coverage = pgEnum('coverage', [
-  'none',
-  'cnss',
-  'cnops',
-  'amo_tadamon',
-  'far',
-  'private',
-]);
-
 export const bloodGroup = pgEnum('blood_group', [
   'A+',
   'A-',
@@ -257,7 +247,11 @@ export const patients = pgTable(
     email: text('email'),
     address: text('address'),
     city: text('city'),
-    coverage: coverage('coverage').notNull().default('none'),
+    /**
+     * "none", or one of the cabinet's coverages: a built-in key (cnss,
+     * private…, see clinic-api BUILT_IN_COVERAGES) or the name it typed.
+     */
+    coverage: text('coverage').notNull().default('none'),
     /** N° d'immatriculation / d'affiliation */
     coverageNumber: text('coverage_number'),
     /** Insurer name when coverage = private */
@@ -1014,6 +1008,13 @@ export const acts = pgTable(
   ],
 );
 
+export const mutuelleStatus = pgEnum('mutuelle_status', [
+  'to_send', // à envoyer
+  'sent', // envoyé
+  'reimbursed', // remboursé
+  'rejected', // rejeté
+]);
+
 /**
  * What a visit costs (honoraires): one per appointment, its acts in
  * charge_items. The balance is the total minus what was paid.
@@ -1045,6 +1046,10 @@ export const charges = pgTable(
     discount: integer('discount').notNull().default(0),
     /** The visit goes to the patient's mutuelle (the desk prepares the feuille de soins). */
     mutuelle: boolean('mutuelle').notNull().default(false),
+    /** Not used by the app: Comptabilité shows `mutuelle` (Oui / Non) instead. */
+    mutuelleStatus: mutuelleStatus('mutuelle_status').notNull().default('to_send'),
+    /** « Facture » : a payment receipt of the visit was printed or saved as a PDF. */
+    invoiced: boolean('invoiced').notNull().default(false),
     createdBy: uuid('created_by').references(() => users.id, {
       onDelete: 'set null',
     }),
@@ -1433,6 +1438,23 @@ export const patientSources = pgTable(
   },
   // The same source twice (case aside) is a mistake.
   (t) => [uniqueIndex('patient_sources_name_idx').on(sql`lower(${t.name})`)],
+);
+
+/**
+ * The patient form's Couverture list (Paramètres › Couvertures), started with
+ * the Moroccan schemes (kept under their built-in key, so they stay
+ * translated). A removed one stays on the files that use it.
+ */
+export const coverages = pgTable(
+  'coverages',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    /** What patients.coverage holds: a built-in key, or the name as typed. */
+    name: text('name').notNull(),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('coverages_name_idx').on(sql`lower(${t.name})`)],
 );
 
 /**

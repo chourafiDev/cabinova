@@ -162,7 +162,6 @@
     }
   },
   "form": {
-    "optional": "Facultatif",
     "saved": "Dossier enregistré",
     "created": "Dossier n° {number} créé",
     "saveError": "Enregistrement impossible",
@@ -180,12 +179,9 @@
     "addSourceSubmit": "Ajouter",
     "addSourceCancel": "Annuler",
     "addSourceError": "La source n'a pas pu être ajoutée.",
-    "more": "Informations complémentaires",
-    "addressTitle": "Adresse et e-mail",
     "address": "Adresse",
     "city": "Ville",
     "email": "E-mail",
-    "emailPlaceholder": "nom@exemple.ma",
     "coverageTitle": "Couverture médicale",
     "scheme": "Régime",
     "insurer": "Assureur",
@@ -193,7 +189,6 @@
     "registration": "N° d’immatriculation",
     "emergency": "Contact d’urgence",
     "nameAndLink": "Nom et lien",
-    "nameAndLinkPlaceholder": "Ahmed (époux)",
     "required": "obligatoire",
     "toSave": "pour enregistrer",
     "cancel": "Annuler",
@@ -211,7 +206,11 @@
       "required": "Ouvrez sa fiche, ou cochez « C’est une autre personne » pour créer le dossier.",
       "requiredPick": "Choisissez l’un de ces patients, ou cochez « C’est une autre personne » pour créer le dossier.",
       "requiredEdit": "Cochez « C’est une autre personne » pour enregistrer ce nom."
-    }
+    },
+    "identityTitle": "Identité et contact",
+    "addCoverage": "Ajouter une couverture…",
+    "newCoveragePlaceholder": "Ex. : MGPAP",
+    "addCoverageError": "La couverture n’a pas pu être ajoutée."
   },
   "errors": {
     "phone": "Téléphone invalide",

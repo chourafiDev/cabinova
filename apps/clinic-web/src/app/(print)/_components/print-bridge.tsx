@@ -17,6 +17,9 @@ export type PrintBridge = {
 	pdf: (fileName: string) => Promise<void>;
 };
 
+/** Sent to the document's window once it is saved as a PDF. */
+export const DOCUMENT_SAVED = "cabinova:saved";
+
 declare global {
 	interface Window {
 		cabinovaPrint?: PrintBridge;
@@ -72,6 +75,7 @@ export function PrintBridgeScript() {
 						pdf.addImage(image, "JPEG", 0, -top, pageWidth, height, "sheet", "FAST");
 					}
 					pdf.save(fileName);
+					window.dispatchEvent(new Event(DOCUMENT_SAVED));
 				} finally {
 					delete document.documentElement.dataset.capturing;
 				}

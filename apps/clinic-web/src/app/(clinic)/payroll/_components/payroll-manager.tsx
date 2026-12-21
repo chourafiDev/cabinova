@@ -8,6 +8,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { IconMoney, IconPlus, IconReceipt, IconSpinner, IconWallet } from "@/components/icons";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
+import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
@@ -16,7 +17,6 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { api } from "@/lib/api-client";
 import { monthDate, monthLabel, type PayRunRow, RUN_STATUS_TONE } from "@/lib/hr";
 import { useFormat } from "@/lib/use-format";
-import { cn } from "@/lib/utils";
 import { KpiCard } from "../../_components/kpi-card";
 
 /** The pay months: the latest one's totals as KPIs, then every month. */
@@ -108,9 +108,9 @@ export function PayrollManager({ runs }: { runs: PayRunRow[] }) {
 										<TableCell className="text-end font-semibold whitespace-nowrap tabular-nums">{fmt.mad(r.net)}</TableCell>
 										<TableCell className="pe-4">
 											<span className="flex flex-wrap items-center gap-2">
-												<span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", RUN_STATUS_TONE[r.status])}>
+												<StatusPill tone={RUN_STATUS_TONE[r.status]}>
 													{t(`status.${r.status}`)}
-												</span>
+												</StatusPill>
 												{r.paidOn && (
 													<span className="text-muted-foreground hidden text-xs xl:inline">
 														{t("list.paidOn", { date: fmt.date(`${r.paidOn}T12:00:00`) })}

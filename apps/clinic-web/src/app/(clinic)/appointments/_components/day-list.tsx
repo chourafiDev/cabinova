@@ -19,7 +19,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { api } from "@/lib/api-client";
 import { APPOINTMENT_STATUSES, type Appointment, type AppointmentStatus, type Practitioner } from "@/lib/appointments";
 import { fold } from "@/lib/format";
-import { type Act } from "@/lib/payments";
+import { type Act, actSwatch } from "@/lib/payments";
+import { cn } from "@/lib/utils";
 import { formatFileNumber, formatPhone, fullName } from "@/lib/patients";
 import { useFormat } from "@/lib/use-format";
 import { AppointmentActs } from "./appointment-acts";
@@ -100,6 +101,7 @@ export function DayList({ practitioners }: { practitioners: Practitioner[] }) {
 						<SelectItem value={ALL}>{t("allActs")}</SelectItem>
 						{(acts.data ?? []).map((a) => (
 							<SelectItem key={a.id} value={a.name}>
+								<span aria-hidden className={cn("size-2 shrink-0 rounded-full", actSwatch(a.color).className)} style={actSwatch(a.color).style} />
 								{a.name}
 							</SelectItem>
 						))}
@@ -171,7 +173,7 @@ export function DayList({ practitioners }: { practitioners: Practitioner[] }) {
 										<Link href={patientHref(a.patient.id)} className="font-medium hover:underline">
 											{fullName(a.patient)}
 										</Link>
-										<p className="text-muted-foreground font-mono text-xs">{formatFileNumber(a.patient.fileNumber)}</p>
+										<p className="text-muted-foreground text-xs">{formatFileNumber(a.patient.fileNumber)}</p>
 									</TableCell>
 									<TableCell data-col="phone" className="hidden tabular-nums md:table-cell">
 										{formatPhone(a.patient.phone) || <EmptyValue />}

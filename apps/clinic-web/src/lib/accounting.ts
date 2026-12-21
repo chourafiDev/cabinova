@@ -1,39 +1,46 @@
-/** Comptabilité (GET /accounting/patients): each patient's visits in a period. */
+/** Comptabilité (GET /accounting/visits): the visits of a period, one line each. */
 
 import { moroccoDay } from "@cabinova/morocco-time";
-import { HISTORY_PRESETS, type HistoryPreset } from "@/lib/payments";
+import { HISTORY_PRESETS, type HistoryPreset, type PaymentMethod } from "@/lib/payments";
 
-export const ACCOUNTING_SORTS = ["due", "billed", "paid", "visits", "last", "name"] as const;
+export const ACCOUNTING_SORTS = ["date", "name", "paid"] as const;
 export type AccountingSort = (typeof ACCOUNTING_SORTS)[number];
 
 export const ACCOUNTING_BALANCES = ["due", "settled"] as const;
 export type AccountingBalance = (typeof ACCOUNTING_BALANCES)[number];
 
-export const COVERAGES = ["cnss", "cnops", "amo_tadamon", "far", "private", "none"] as const;
-export type Coverage = (typeof COVERAGES)[number];
+/** « À la mutuelle » : only the visits sent to the mutuelle (oui), or only those that were not (non). */
+export const ACCOUNTING_SENT = ["oui", "non"] as const;
+export type AccountingSent = (typeof ACCOUNTING_SENT)[number];
 
+/** A visit whose acts are recorded. Amounts in centimes. */
 export type AccountingLine = {
+	/** The visit's charge. */
 	id: string;
+	patientId: string;
 	firstName: string;
 	lastName: string;
 	fileNumber: number;
-	coverage: Coverage;
+	coverage: string;
 	insurer: string | null;
-	phone: string | null;
-	visits: number;
-	/** Visits sent to the mutuelle. */
-	mutuelleVisits: number;
-	/** The acts' price, before the reductions (centimes). */
-	acts: number;
-	discount: number;
-	/** What the patient owes for the visits: acts less reductions. */
+	startsAt: string;
+	acts: { label: string; actId: string | null; quantity: number }[];
+	/** What the patient owes for the visit: acts less reductions. */
 	billed: number;
-	/** Net paid for these visits (refunds taken off). */
+	/** Net paid for the visit (refunds taken off). */
 	paid: number;
-	/** Still owed; an overpaid visit doesn't offset another's debt. */
 	due: number;
-	lastVisit: string;
+	/** The ways it was paid, each once. */
+	methods: PaymentMethod[];
+	/** « Facture » : a payment receipt of the visit was printed or saved. */
+	invoiced: boolean;
+	/** The visit goes to the mutuelle, as answered on the visit. */
+	mutuelle: boolean;
+	practitioner: string;
 };
+
+/** "Consultation", "ECG ×2" */
+export const actName = (a: { label: string; quantity: number }) => (a.quantity > 1 ? `${a.label} ×${a.quantity}` : a.label);
 
 export type Accounting = {
 	period: { from: string; to: string };
@@ -47,7 +54,7 @@ export type Accounting = {
 		paid: number;
 		due: number;
 	};
-	patients: AccountingLine[];
+	visits: AccountingLine[];
 	page: number;
 	pageCount: number;
 };
@@ -64,9 +71,12 @@ export const presetPeriod = (preset: HistoryPreset) => {
 	return { from, to };
 };
 
+/** One or several: ?mutuelle=cnss,far (a coverage's name has no comma). */
+export const pickedCoverages = (param: string | null | undefined) => (param ?? "").split(",").filter(Boolean);
+
 /**
  * The page's filters, read from its URL (periode, du/au, espace, q,
- * mutuelle, solde, tri, page), and the API query they make. Shared by the
+ * mutuelle, mut, solde, tri, page), and the API query they make. Shared by the
  * page, its PDF and its Excel export, so all three show the same lines.
  */
 export function accountingFilters(params: Record<string, string | string[] | undefined>) {
@@ -77,11 +87,10 @@ export function accountingFilters(params: Record<string, string | string[] | und
 	const range = du && au && DAY.test(du) && DAY.test(au) && du <= au ? { from: du, to: au } : null;
 	const space = one(params.espace) ?? null;
 	const search = one(params.q)?.trim() ?? "";
-	// One or several: ?mutuelle=cnss,far (kept in the list's order).
-	const picked = (one(params.mutuelle) ?? "").split(",");
-	const coverages = COVERAGES.filter((c) => picked.includes(c));
+	const coverages = pickedCoverages(one(params.mutuelle));
+	const sent = ACCOUNTING_SENT.find((s) => s === one(params.mut)) ?? null;
 	const balance = ACCOUNTING_BALANCES.find((b) => b === one(params.solde)) ?? null;
-	const sort: AccountingSort = ACCOUNTING_SORTS.find((s) => s === one(params.tri)) ?? "due";
+	const sort: AccountingSort = ACCOUNTING_SORTS.find((s) => s === one(params.tri)) ?? "date";
 	const page = Math.max(1, Number(one(params.page)) || 1);
 
 	const apiQuery = (extra: Record<string, string> = {}) => {
@@ -90,7 +99,8 @@ export function accountingFilters(params: Record<string, string | string[] | und
 		if (search) query.set("search", search);
 		if (coverages.length) query.set("coverage", coverages.join(","));
 		if (balance) query.set("balance", balance);
+		if (sent) query.set("sentToMutuelle", sent === "oui" ? "yes" : "no");
 		return query;
 	};
-	return { preset, range, space, search, coverages, balance, sort, page, apiQuery };
+	return { preset, range, space, search, coverages, sent, balance, sort, page, apiQuery };
 }

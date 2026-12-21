@@ -2,9 +2,10 @@ import { moroccoDay } from "@cabinova/morocco-time";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { IconCalendarRemove, IconChart, IconReceipt, IconStethoscope, IconUserAdd, IconUsers, IconWallet } from "@/components/icons";
+import { ActBadge } from "@/components/act-badge";
 import { EmptyValue } from "@/components/empty-value";
 import { pageTitle } from "@/i18n/titles";
-import { COVERAGE_LABELS, type Coverage, sourceLabel } from "@/lib/patients";
+import { coverageLabel, sourceLabel } from "@/lib/patients";
 import { getFormat } from "@/lib/get-format";
 import {
 	DEFAULT_PRESET,
@@ -145,6 +146,26 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 							))}
 						</dl>
 					</Panel>
+					<div className="grid items-stretch gap-4 lg:col-span-3 lg:grid-cols-2">
+						<Panel title={m("overview.byMotif")} description={m("overview.byMotifHint")}>
+							<Bars
+								rows={report.motifs.map((x) => ({ key: x.label, label: x.label, value: x.count }))}
+								total={report.motifs.reduce((sum, x) => sum + x.count, 0)}
+								empty={m("overview.noMotifs")}
+							/>
+						</Panel>
+						<Panel title={m("overview.medicines")} description={m("overview.medicinesHint")}>
+							<Bars
+								rows={report.medicines.map((x) => ({
+									key: x.label,
+									label: x.label,
+									detail: m("overview.patients", { count: x.patients }),
+									value: x.count,
+								}))}
+								empty={m("overview.noMedicines")}
+							/>
+						</Panel>
+					</div>
 				</div>
 			),
 		},
@@ -180,7 +201,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 									{revenue.byAct.length > 0 && (
 										<Panel title={m("revenue.byAct")}>
 											<Bars
-												rows={revenue.byAct.map((a) => ({ key: a.label, label: a.label, detail: `× ${a.count}`, value: a.amount }))}
+												rows={revenue.byAct.map((a) => ({ key: a.label, label: <ActBadge name={a.label} />, detail: `× ${a.count}`, value: a.amount }))}
 												format={mad}
 											/>
 										</Panel>
@@ -238,7 +259,7 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 							<Bars
 								rows={patients.coverage.map((c) => ({
 									key: c.key,
-									label: c.key in COVERAGE_LABELS ? common(`coverage.${c.key as Coverage}`) : c.key,
+									label: coverageLabel(c.key, common),
 									value: c.count,
 								}))}
 								total={seenTotal}
@@ -286,6 +307,15 @@ export default async function ReportsPage({ searchParams }: PageProps<"/reports"
 						<Bars
 							rows={affluence.leadTimes.buckets.map((b) => ({ key: b.key, label: m.has(`leadTimes.${b.key}`) ? m(`leadTimes.${b.key}`) : b.label, value: b.count }))}
 							total={leadTotal}
+						/>
+					</Panel>
+					<Panel title={m("affluence.origin")} description={m("affluence.originHint")} className="xl:col-span-3">
+						<Bars
+							rows={[
+								{ key: "booked", label: m("affluence.booked"), value: affluence.origins.booked },
+								{ key: "walkIn", label: m("affluence.walkIn"), value: affluence.origins.walkIn },
+							]}
+							total={affluence.origins.booked + affluence.origins.walkIn}
 						/>
 					</Panel>
 				</div>
