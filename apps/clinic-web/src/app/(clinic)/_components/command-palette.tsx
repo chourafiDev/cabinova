@@ -1,5 +1,6 @@
 "use client";
 
+import { ArchivedBadge } from "@/components/archived-badge";
 import { HEADER_CONTROL } from "./header-style";
 import { openQuickBooking } from "@/components/quick-booking";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
@@ -226,6 +227,7 @@ export function CommandPalette({
 												{fullName(p)}
 											</span>
 											<NoShowBadge count={p.noShows} />
+											<ArchivedBadge archivedAt={p.archivedAt} />
 										</span>
 										<span className="text-muted-foreground flex shrink-0 items-center gap-2 text-xs tabular-nums">
 											{p.phone && <span dir="ltr">{formatPhone(p.phone)}</span>}

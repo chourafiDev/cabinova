@@ -7,7 +7,8 @@ export type FeatureKey =
   | 'sms_reminders'
   | 'multi_doctor'
   | 'multi_site'
-  | 'priority_support';
+  | 'priority_support'
+  | 'assistant';
 
 export type FeatureDefinition = {
   /** Stable identifier the code checks; never changes once used. */

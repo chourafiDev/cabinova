@@ -1,5 +1,6 @@
 "use client";
 
+import { ArchivedBadge } from "@/components/archived-badge";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -15,7 +16,11 @@ import { cn } from "@/lib/utils";
 
 export type PickedPatient = { id: string; firstName: string; lastName: string; fileNumber: number; noShows?: number };
 
-/** Searchable patient select (name, phone, CIN or file number), active files only. */
+/**
+ * Searchable patient select (name, phone, CIN or file number). A search
+ * also lists archived files, marked and not selectable: the agenda books
+ * active files only.
+ */
 export function PatientPicker({
 	value,
 	onChange,
@@ -77,6 +82,8 @@ export function PatientPicker({
 								<CommandItem
 									key={p.id}
 									value={p.id}
+									disabled={!!p.archivedAt}
+									title={p.archivedAt ? t("archivedHint") : undefined}
 									onSelect={() => {
 										onChange({
 											id: p.id,
@@ -92,10 +99,12 @@ export function PatientPicker({
 										<span className="flex items-center gap-2">
 											<span className="truncate font-medium">{fullName(p)}</span>
 											<NoShowBadge count={p.noShows} />
+											<ArchivedBadge archivedAt={p.archivedAt} />
 										</span>
 										<span className="text-muted-foreground truncate text-xs tabular-nums">
-											{formatFileNumber(p.fileNumber)}
-											{p.phone && ` · ${formatPhone(p.phone)}`}
+											{p.archivedAt
+												? t("archivedHint")
+												: `${formatFileNumber(p.fileNumber)}${p.phone ? ` · ${formatPhone(p.phone)}` : ""}`}
 										</span>
 									</div>
 									<IconCheck className={cn("size-4", value?.id === p.id ? "opacity-100" : "opacity-0")} />

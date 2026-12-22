@@ -16,6 +16,7 @@ import { BADGE_POLL_MS, UNREAD_KEY } from "@/lib/chat";
 import type { ClinicSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { QuickMessages } from "../messages/_components/quick-messages";
+import { AssistantDockButton, AssistantSheet } from "./assistant-panel";
 import { ChatLauncher } from "./chat-launcher";
 import { CommandPalette } from "./command-palette";
 import { DOCK_SOLID } from "./dock-style";
@@ -31,13 +32,17 @@ import { can } from "@/lib/permissions";
 export function Dock({
 	spaces,
 	withSearch = false,
+	assistant = false,
 }: {
 	spaces: ClinicSession["spaces"];
 	/** The search as a round button too (pages without the app header). */
 	withSearch?: boolean;
+	/** The cabinet's offer includes the assistant (and Cabinova's key is set). */
+	assistant?: boolean;
 }) {
 	const t = useTranslations("chat.dock");
 	const [open, setOpen] = useState(false);
+	const [assistantOpen, setAssistantOpen] = useState(false);
 	const root = useRef<HTMLDivElement>(null);
 	const unread = useQuery({
 		queryKey: UNREAD_KEY,
@@ -47,7 +52,7 @@ export function Dock({
 	const count = unread.data?.count ?? 0;
 	const medical = can(useCurrentUser(), "medical");
 	// On the Messages page the chat button steps aside: nothing left for a secretary.
-	const empty = usePathname().startsWith("/messages") && !medical && !withSearch;
+	const empty = usePathname().startsWith("/messages") && !medical && !withSearch && !assistant;
 
 	// Folds on Escape or a click elsewhere; not from inside the chat or
 	// Accueil panels (portalled, outside this element).
@@ -80,6 +85,14 @@ export function Dock({
 			{open && (
 				<div className="animate-in fade-in slide-in-from-bottom-2 flex flex-col items-end gap-2 duration-200">
 					{withSearch && <CommandPalette spaces={spaces} variant="icon" />}
+					{assistant && (
+						<AssistantDockButton
+							onOpen={() => {
+								setOpen(false);
+								setAssistantOpen(true);
+							}}
+						/>
+					)}
 					{medical && <QuickActions />}
 					<ChatLauncher />
 				</div>
@@ -102,6 +115,7 @@ export function Dock({
 					</span>
 				)}
 			</Button>
+			{assistant && <AssistantSheet open={assistantOpen} onOpenChange={setAssistantOpen} />}
 		</div>
 	);
 }

@@ -153,5 +153,9 @@
   "COVERAGE_UNKNOWN": "لم تعد هذه التغطية ضمن لائحة العيادة.",
   "COVERAGE_INVALID": "لا يمكن استعمال هذا الاسم («بدون» والفواصل محجوزة).",
   "COVERAGE_TAKEN": "توجد تغطية أخرى بهذا الاسم.",
-  "COVERAGE_NOT_FOUND": "التغطية غير موجودة."
+  "COVERAGE_NOT_FOUND": "التغطية غير موجودة.",
+  "FEATURE_DISABLED": "هذه الميزة غير مشمولة في عرض العيادة.",
+  "ASSISTANT_UNAVAILABLE": "المساعد لا يستجيب حالياً. أعد المحاولة بعد لحظة.",
+  "ASSISTANT_CREDIT": "لم يعد لحساب المساعد رصيد: أخبر دعم Cabinova.",
+  "LAB_TEST_NOT_FOUND": "التحليل غير موجود."
 }

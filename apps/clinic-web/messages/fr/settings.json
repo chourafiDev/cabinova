@@ -243,7 +243,10 @@
       "patient_glycemia_delete": "a supprimé un jour du cycle glycémique de",
       "employee_status": "a désactivé ou réactivé l’employé",
       "payment_mutuelle": "a changé la mutuelle de la visite de",
-      "payment_printed": "a imprimé le reçu de"
+      "payment_printed": "a imprimé le reçu de",
+      "assistant_question": "a posé une question à l’assistant",
+      "lab_test_create": "a ajouté un bilan à la liste",
+      "lab_test_delete": "a retiré un bilan de la liste"
     }
   },
   "cabinet": {

@@ -1,0 +1,29 @@
+{
+  "button": "Assistant",
+  "title": "Assistant Cabinova",
+  "hint": "Posez une question sur le cabinet : il cherche dans l’agenda, la caisse et les chiffres, et vous indique où aller.",
+  "placeholder": "Votre question…",
+  "send": "Envoyer",
+  "thinking": "Je cherche…",
+  "new": "Nouvelle conversation",
+  "history": "Conversations",
+  "historyHint": "Gardées 30 jours.",
+  "noHistory": "Aucune conversation pour l’instant.",
+  "delete": "Supprimer la conversation",
+  "deleted": "Conversation supprimée.",
+  "back": "Retour à la conversation",
+  "readOnly": "L’assistant consulte les données administratives du cabinet (jamais médicales) et ne modifie rien. Vérifiez les chiffres importants.",
+  "error": "L’assistant n’a pas pu répondre.",
+  "suggestions": {
+    "title": "Par exemple",
+    "waiting": "Qui est en salle d’attente ?",
+    "today": "Combien de rendez-vous aujourd’hui ?",
+    "collected": "Combien a-t-on encaissé aujourd’hui ?",
+    "unpaid": "Quelles visites ne sont pas encore réglées ?",
+    "patient": "Quand est le prochain rendez-vous de ce patient ?",
+    "howTo": "Comment ajouter un patient sans rendez-vous ?"
+  },
+  "online": "En ligne",
+  "readOnlyShort": "Lecture seule",
+  "close": "Fermer"
+}

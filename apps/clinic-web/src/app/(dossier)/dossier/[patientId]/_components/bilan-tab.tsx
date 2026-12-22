@@ -27,6 +27,8 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api-client";
+import { useCurrentUser } from "@/components/current-user";
+import { can } from "@/lib/permissions";
 import {
 	byCatalogOrder,
 	foldLab,
@@ -255,9 +257,15 @@ export function AddResult({
 	);
 }
 
+/** The cabinet's own analyses (GET /lab-tests), beside the built-in list. */
+type CustomTest = LabTest & { id: string };
+const LAB_TESTS_KEY = ["lab-tests"];
+
 /**
  * The catalog, searched by name or other words ("nfs", "tgo"), grouped as on
- * a lab report. Several tests are ticked in one go: the list stays open.
+ * a lab report, then the cabinet's own (« Mes bilans »). Several tests are
+ * ticked in one go: the list stays open. A doctor adds a missing one from
+ * the search (« Ajouter « … » »): its name and usual unit.
  */
 function TestPicker({
 	selected,
@@ -269,13 +277,111 @@ function TestPicker({
 	onClose?: () => void;
 }) {
 	const t = useTranslations("dossier.bilan");
+	const medical = can(useCurrentUser(), "medical");
+	const queryClient = useQueryClient();
 	const [open, setOpen] = useState(false);
+	const [search, setSearch] = useState("");
+	// The new test's form, in place of the list: its name and unit.
+	const [draft, setDraft] = useState<{ name: string; unit: string } | null>(null);
+	const [saving, setSaving] = useState(false);
+	const custom = useQuery({ queryKey: LAB_TESTS_KEY, queryFn: () => api<CustomTest[]>("/lab-tests") });
+	const mine = custom.data ?? [];
+
+	const typed = search.trim().replace(/\s+/g, " ");
+	// A name already in either list (accents and case aside) is picked, not added again.
+	const known = [...LAB_CATALOG.flatMap((g) => g.tests), ...mine];
+	const exact = typed ? known.find((test) => foldLab(test.name) === foldLab(typed)) : undefined;
+
+	const close = () => {
+		setOpen(false);
+		setDraft(null);
+		onClose?.();
+	};
+	const save = async () => {
+		if (!draft || draft.name.trim().length < 2) return;
+		const same = known.find((test) => foldLab(test.name) === foldLab(draft.name.trim()));
+		if (same) {
+			if (!selected.has(same.name)) onToggle(same);
+			setDraft(null);
+			setSearch("");
+			return;
+		}
+		setSaving(true);
+		try {
+			const added = await api<CustomTest>("/lab-tests", {
+				method: "POST",
+				body: JSON.stringify({ name: draft.name, unit: draft.unit.trim() || null }),
+			});
+			queryClient.setQueryData<CustomTest[]>(LAB_TESTS_KEY, (list = []) =>
+				[...list.filter((x) => x.id !== added.id), added].sort((a, b) => a.name.localeCompare(b.name)),
+			);
+			onToggle(added);
+			setDraft(null);
+			setSearch("");
+			toast.success(t("testAdded"));
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : t("testAddFailed"));
+		} finally {
+			setSaving(false);
+		}
+	};
+	const remove = async (test: CustomTest) => {
+		try {
+			await api(`/lab-tests/${test.id}`, { method: "DELETE" });
+			queryClient.setQueryData<CustomTest[]>(LAB_TESTS_KEY, (list = []) => list.filter((x) => x.id !== test.id));
+			toast.success(t("testRemoved"));
+		} catch (err) {
+			toast.error(err instanceof Error ? err.message : t("testAddFailed"));
+		}
+	};
+
+	const item = (test: LabTest, group: string, removable?: CustomTest) => {
+		const on = selected.has(test.name);
+		return (
+			<CommandItem
+				key={test.name}
+				value={test.name}
+				keywords={[group, test.keywords ?? ""]}
+				onSelect={() => onToggle(test)}
+				aria-selected={on}
+				className="group/test"
+			>
+				<span
+					className={cn(
+						"flex size-4 shrink-0 items-center justify-center rounded-[4px] border",
+						on ? "bg-primary border-primary text-primary-foreground" : "border-input",
+					)}
+					aria-hidden
+				>
+					{on && <IconCheck className="size-3" />}
+				</span>
+				<span className="min-w-0 flex-1 truncate">{test.name}</span>
+				{test.unit && <span className="text-muted-foreground text-xs">{test.unit}</span>}
+				{removable && medical && (
+					<button
+						type="button"
+						aria-label={t("removeCustom", { name: test.name })}
+						title={t("removeCustom", { name: test.name })}
+						className="text-muted-foreground hover:text-destructive -me-1 rounded p-0.5 opacity-0 group-hover/test:opacity-100 group-data-[selected=true]/test:opacity-100 focus-visible:opacity-100"
+						onPointerDown={(e) => e.preventDefault()}
+						onClick={(e) => {
+							e.stopPropagation();
+							void remove(removable);
+						}}
+					>
+						<IconTrash className="size-3.5" />
+					</button>
+				)}
+			</CommandItem>
+		);
+	};
+
 	return (
 		<Popover
 			open={open}
 			onOpenChange={(next) => {
-				setOpen(next);
-				if (!next) onClose?.();
+				if (next) setOpen(true);
+				else close();
 			}}
 		>
 			<PopoverTrigger asChild>
@@ -297,47 +403,101 @@ function TestPicker({
 				// The value fields get the focus, not the button.
 				onCloseAutoFocus={(e) => selected.size && e.preventDefault()}
 			>
-				<Command>
-					<CommandInput placeholder={t("search")} />
-					<CommandList className="max-h-72">
-						<CommandEmpty>{t("noTest")}</CommandEmpty>
-						{LAB_CATALOG.map(({ group, tests }) => (
-							<CommandGroup key={group} heading={group}>
-								{tests.map((test) => {
-									const on = selected.has(test.name);
-									return (
+				{draft ? (
+					<form
+						className="grid gap-3 p-3"
+						onSubmit={(e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							void save();
+						}}
+						onKeyDown={(e) => {
+							// Escape goes back to the list, not out of the popover.
+							if (e.key === "Escape") {
+								e.preventDefault();
+								e.stopPropagation();
+								setDraft(null);
+							}
+						}}
+					>
+						<p className="text-sm font-medium">{t("newTest")}</p>
+						<div className="grid grid-cols-[1fr_8rem] gap-2">
+							<label className="grid gap-1.5 text-xs font-medium">
+								{t("newTestName")}
+								<Input
+									autoFocus
+									value={draft.name}
+									maxLength={120}
+									onChange={(e) => setDraft({ ...draft, name: e.target.value })}
+								/>
+							</label>
+							<label className="grid gap-1.5 text-xs font-medium">
+								{t("newTestUnit")}
+								<Input
+									value={draft.unit}
+									maxLength={20}
+									onChange={(e) => setDraft({ ...draft, unit: e.target.value })}
+								/>
+							</label>
+						</div>
+						<p className="text-muted-foreground text-xs">{t("newTestHint")}</p>
+						<div className="flex justify-end gap-2">
+							<Button type="button" variant="ghost" size="sm" onClick={() => setDraft(null)}>
+								{t("cancel")}
+							</Button>
+							<Button type="submit" size="sm" disabled={saving || draft.name.trim().length < 2}>
+								{saving ? <IconSpinner className="animate-spin" /> : <IconPlus />} {t("newTestSave")}
+							</Button>
+						</div>
+					</form>
+				) : (
+					<>
+						{/* Contains, accents aside: "lipase" shouldn't match "Glycémie postprandiale" letter by letter. */}
+						<Command
+							filter={(value, query, keywords) =>
+								value.startsWith("__add__") ||
+								foldLab(`${value} ${keywords?.join(" ") ?? ""}`).includes(foldLab(query.trim()))
+									? 1
+									: 0
+							}
+						>
+							<CommandInput placeholder={t("search")} value={search} onValueChange={setSearch} />
+							<CommandList className="max-h-72">
+								{!(medical && typed.length >= 2 && !exact) && <CommandEmpty>{t("noTest")}</CommandEmpty>}
+								{LAB_CATALOG.map(({ group, tests }) => (
+									<CommandGroup key={group} heading={group}>
+										{tests.map((test) => item(test, group))}
+									</CommandGroup>
+								))}
+								{mine.length > 0 && (
+									<CommandGroup heading={t("myTests")}>
+										{mine.map((test) => item(test, t("myTests"), test))}
+									</CommandGroup>
+								)}
+								{medical && typed.length >= 2 && !exact && (
+									<CommandGroup forceMount>
 										<CommandItem
-											key={test.name}
-											value={test.name}
-											keywords={[group, test.keywords ?? ""]}
-											onSelect={() => onToggle(test)}
-											aria-selected={on}
+											forceMount
+											value={`__add__${typed}`}
+											onSelect={() => setDraft({ name: typed, unit: "" })}
+											className="text-primary"
 										>
-											<span
-												className={cn(
-													"flex size-4 shrink-0 items-center justify-center rounded-[4px] border",
-													on ? "bg-primary border-primary text-primary-foreground" : "border-input",
-												)}
-												aria-hidden
-											>
-												{on && <IconCheck className="size-3" />}
-											</span>
-											<span className="min-w-0 flex-1 truncate">{test.name}</span>
-											{test.unit && <span className="text-muted-foreground text-xs">{test.unit}</span>}
+											<IconPlus className="text-primary" />
+											<span className="truncate">{t("addTest", { name: typed })}</span>
 										</CommandItem>
-									);
-								})}
-							</CommandGroup>
-						))}
-					</CommandList>
-				</Command>
-				{selected.size > 0 && (
-					<div className="flex items-center justify-between gap-2 border-t p-2">
-						<span className="text-muted-foreground ps-1 text-xs">{t("testsChosen", { count: selected.size })}</span>
-						<Button type="button" size="sm" onClick={() => { setOpen(false); onClose?.(); }}>
-							{t("done")}
-						</Button>
-					</div>
+									</CommandGroup>
+								)}
+							</CommandList>
+						</Command>
+						{selected.size > 0 && (
+							<div className="flex items-center justify-between gap-2 border-t p-2">
+								<span className="text-muted-foreground ps-1 text-xs">{t("testsChosen", { count: selected.size })}</span>
+								<Button type="button" size="sm" onClick={close}>
+									{t("done")}
+								</Button>
+							</div>
+						)}
+					</>
 				)}
 			</PopoverContent>
 		</Popover>

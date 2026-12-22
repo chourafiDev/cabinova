@@ -243,7 +243,10 @@
       "patient_glycemia_delete": "حذف يومًا من دورة السكر لـ",
       "employee_status": "عطّل أو أعاد تفعيل الموظف",
       "payment_mutuelle": "غيّر التعاضدية لزيارة",
-      "payment_printed": "طبع وصل"
+      "payment_printed": "طبع وصل",
+      "assistant_question": "طرح سؤالاً على المساعد",
+      "lab_test_create": "أضاف تحليلاً إلى القائمة",
+      "lab_test_delete": "أزال تحليلاً من القائمة"
     }
   },
   "cabinet": {

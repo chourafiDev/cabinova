@@ -4,7 +4,7 @@ import { IconMigration, IconServer, IconWarning } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/format";
 import { can } from "@/lib/permissions";
-import { apiGet } from "@/lib/server-api";
+import { apiGet, serverApi } from "@/lib/server-api";
 import { getSession } from "@/lib/session";
 import type { TenantDatabasesOverview } from "@/lib/tenant-databases";
 import { cn } from "@/lib/utils";
@@ -13,6 +13,7 @@ import { KpiCard } from "../_components/shared/kpi-card";
 import { ListHeader } from "../_components/shared/list-header";
 import { ListTransitionProvider } from "../_components/shared/list-transition";
 import { TenantStatusBadge } from "../tenants/_components/tenant-status-badge";
+import { type DeepseekBalance, DeepseekCard } from "./_components/deepseek-card";
 import { MigrateBehindButton } from "./_components/migrate-behind-button";
 
 export const metadata = { title: "Technique" };
@@ -24,7 +25,13 @@ export const metadata = { title: "Technique" };
 export default async function TechnicalPage() {
 	const session = await getSession();
 	if (!session || !can(session.user.permissions, "technical:read")) notFound();
-	const overview = await apiGet<TenantDatabasesOverview>("/tenant-databases");
+	const [overview, deepseek] = await Promise.all([
+		apiGet<TenantDatabasesOverview>("/tenant-databases"),
+		// The assistant's DeepSeek account: never breaks the page.
+		serverApi("/integrations/deepseek")
+			.then((r) => (r.ok ? (r.json() as Promise<DeepseekBalance>) : null))
+			.catch(() => null),
+	]);
 
 	const th = "px-3 py-2 text-start text-xs font-normal text-muted-foreground";
 	const td = "px-3 py-2 align-top";
@@ -75,6 +82,8 @@ export default async function TechnicalPage() {
 					hint="Bases isolées après une migration en échec : elles sont ignorées jusqu'à correction."
 				/>
 			</div>
+
+			<DeepseekCard balance={deepseek} />
 
 			<FormCard contentClassName="p-0 overflow-x-auto">
 				{overview.data.length === 0 ? (

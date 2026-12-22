@@ -1,3 +1,5 @@
+import { DeepseekClient } from '../assistant/deepseek.client.js';
+import { FeaturesService } from '../features/features.service.js';
 import { Activity } from '../activity/activity.decorator.js';
 import {
   Body,
@@ -49,6 +51,8 @@ export class AuthController {
     private readonly twoFactor: TwoFactorService,
     private readonly team: TeamService,
     private readonly activity: ActivityService,
+    private readonly features: FeaturesService,
+    private readonly deepseek: DeepseekClient,
     config: ConfigService<Env, true>,
   ) {
     this.secure = config.get('NODE_ENV') === 'production';
@@ -249,11 +253,15 @@ export class AuthController {
     @Clinic() { tenant, db }: ClinicContext,
     @CurrentUser() user: ClinicUser,
   ) {
-    const [locale, subscription, tourCompleted, spaces] = await Promise.all([
+    const [locale, subscription, tourCompleted, spaces, assistant] = await Promise.all([
       this.auth.localeOf(db, user.id),
       this.clinic.subscription(tenant.id, db),
       this.onboarding.tourCompleted(db, user.id),
       this.spaces.current(db, user).catch(() => null),
+      // The assistant: in the cabinet's offer, and Cabinova's DeepSeek key set.
+      this.deepseek.enabled
+        ? this.features.enabled(tenant.id, 'assistant')
+        : Promise.resolve(false),
     ]);
     return {
       user: {
@@ -275,6 +283,7 @@ export class AuthController {
       subscription,
       onboarding: { tourCompleted },
       spaces,
+      features: { assistant },
     };
   }
 

@@ -401,7 +401,19 @@
     "addedMany": "{count} résultats ajoutés au bilan",
     "testsChosen": "{count, plural, one {# bilan choisi} other {# bilans choisis}}",
     "removeTest": "Retirer {name}",
-    "done": "Valider"
+    "done": "Valider",
+    "myTests": "Mes bilans",
+    "addTest": "Ajouter « {name} »",
+    "newTest": "Nouveau bilan",
+    "newTestName": "Nom",
+    "newTestUnit": "Unité (facultatif)",
+    "newTestHint": "Ajouté à la liste du cabinet : toute l’équipe pourra le choisir.",
+    "newTestSave": "Ajouter le bilan",
+    "cancel": "Annuler",
+    "testAdded": "Bilan ajouté à la liste.",
+    "testAddFailed": "Le bilan n’a pas pu être enregistré.",
+    "testRemoved": "Bilan retiré de la liste. Les résultats déjà saisis restent.",
+    "removeCustom": "Retirer « {name} » de la liste"
   },
   "labRequest": {
     "title": "Bilan biologique",

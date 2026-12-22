@@ -96,7 +96,8 @@
   "picker": {
     "placeholder": "Rechercher un patient…",
     "search": "Nom, téléphone, CIN, n° de dossier…",
-    "empty": "Aucun patient trouvé."
+    "empty": "Aucun patient trouvé.",
+    "archivedHint": "Dossier archivé : désarchivez-le pour lui donner un rendez-vous."
   },
   "smallScreenHint": "Passez en vue jour ou mois.",
   "multiDay": "Jour {day}/{total}",

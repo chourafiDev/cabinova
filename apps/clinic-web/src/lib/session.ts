@@ -34,6 +34,8 @@ export type ClinicSession = {
 	onboarding: { tourCompleted: boolean };
 	/** The spaces (branches) this person may enter; null before migration 0004. */
 	spaces: { current: Space; spaces: Space[] } | null;
+	/** Features of the cabinet's offer this app shows (Super Admin › Fonctionnalités). */
+	features?: { assistant: boolean };
 };
 
 /** A branch of the cabinet (Fès, Marrakech…), isolated from the others. */

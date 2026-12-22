@@ -130,6 +130,18 @@ describe('clinic: patients', () => {
       await atlas().get('/patients').query({ status: 'archived' }).expect(200)
     ).body;
     expect(archived.data[0].id).toBe(fatimaId);
+    // A search still finds the archived file, after the active ones and
+    // marked; the plain list doesn't.
+    const searched = (
+      await atlas().get('/patients').query({ search: 'i' }).expect(200)
+    ).body;
+    expect(searched.data.map((p: { id: string; archivedAt: string | null }) => [p.id, !!p.archivedAt])).toEqual([
+      [expect.any(String), false],
+      [fatimaId, true],
+    ]);
+    expect(
+      (await atlas().get('/patients').query({ search: 'fatima' }).expect(200)).body.data[0].id,
+    ).toBe(fatimaId);
     const { body: restored } = await atlas().post(`/patients/${fatimaId}/restore`).expect(200);
     expect(restored.archiveReason).toBeNull();
     expect((await atlas().get('/patients').expect(200)).body.total).toBe(2);

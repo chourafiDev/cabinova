@@ -38,6 +38,7 @@ import {
   Location,
   Lock,
   Logout,
+  MagicStar,
   Message,
   MinusCirlce,
   Mobile,
@@ -189,6 +190,7 @@ export const IconShieldAlert = bulk(ShieldCross);
 export const IconShieldCheck = bulk(ShieldTick);
 export const IconShieldOff = bulk(ShieldSlash);
 export const IconStar = bulk(Star1);
+export const IconSparkles = bulk(MagicStar);
 export const IconStatus = bulk(RecordCircle);
 export const IconSun = bulk(Sun1);
 export const IconSupport = bulk(Lifebuoy);

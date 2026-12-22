@@ -49,6 +49,7 @@ export const DEFAULT_PLANS = [
       multi_doctor: 'none',
       multi_site: 'none',
       priority_support: 'none',
+      assistant: 'none',
     },
   },
   {
@@ -72,6 +73,7 @@ export const DEFAULT_PLANS = [
       multi_doctor: 'none',
       multi_site: 'addon',
       priority_support: 'none',
+      assistant: 'none',
     },
   },
   {
@@ -95,6 +97,7 @@ export const DEFAULT_PLANS = [
       multi_doctor: 'included',
       multi_site: 'included',
       priority_support: 'included',
+      assistant: 'none',
     },
   },
 ] satisfies {

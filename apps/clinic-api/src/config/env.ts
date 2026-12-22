@@ -75,6 +75,15 @@ const envSchema = z
      */
     GOOGLE_REDIRECT_URI: z.url().optional(),
     /**
+     * Optional: DeepSeek, for the assistant (a feature switched on per
+     * cabinet in Super Admin). Without the key, the assistant is off
+     * everywhere. Questions and the admin data the tools return go to
+     * DeepSeek's servers; never medical content. https://platform.deepseek.com/api_keys
+     */
+    DEEPSEEK_API_KEY: z.string().optional(),
+    DEEPSEEK_BASE_URL: z.url().default('https://api.deepseek.com'),
+    DEEPSEEK_MODEL: z.string().default('deepseek-flash'),
+    /**
      * Patients' documents: an S3-compatible bucket, Cloudflare R2 in
      * production (https://<account id>.r2.cloudflarestorage.com, region
      * "auto"). Without them, the Documents tab says it isn't set up.

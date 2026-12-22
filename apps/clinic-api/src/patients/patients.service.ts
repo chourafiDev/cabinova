@@ -88,14 +88,14 @@ const values = (dto: PatientDto) =>
 @Injectable()
 export class PatientsService {
   async list(db: Pool, spaceId: string, query: ListPatientsQuery) {
-    const where = [
-      'p.space_id = $1',
-      query.status === 'archived'
-        ? 'p.archived_at is not null'
-        : 'p.archived_at is null',
-    ];
     const params: unknown[] = [spaceId];
     const search = query.search && patientSearch(query.search, 2, 'p.');
+    // A search also finds archived files (after the active ones, marked as
+    // such), so an old patient is never re-created by mistake.
+    const withArchived = query.status === 'active' && !!search;
+    const where = ['p.space_id = $1'];
+    if (query.status === 'archived') where.push('p.archived_at is not null');
+    else if (!withArchived) where.push('p.archived_at is null');
     if (search) {
       where.push(search.sql);
       params.push(...search.values);
@@ -104,7 +104,7 @@ export class PatientsService {
       keyof typeof SORT_COLUMNS,
       'asc' | 'desc',
     ];
-    const order = `${SORT_COLUMNS[field]} ${dir} nulls last, p.last_name, p.first_name, p.file_number`;
+    const order = `${withArchived ? 'p.archived_at is not null, ' : ''}${SORT_COLUMNS[field]} ${dir} nulls last, p.last_name, p.first_name, p.file_number`;
     const filter = where.join(' and ');
     const offset = (query.page - 1) * query.perPage;
 

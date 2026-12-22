@@ -1458,6 +1458,24 @@ export const coverages = pgTable(
 );
 
 /**
+ * The cabinet's own analyses for the Bilan tab, beside the built-in list
+ * (lib/lab-results.ts in the clinic app): added by doctors, a name and its
+ * usual unit. Results keep the name they were recorded with; a removed one
+ * stays on past results.
+ */
+export const labTests = pgTable(
+  'lab_tests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    unit: text('unit'),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex('lab_tests_name_idx').on(sql`lower(${t.name})`)],
+);
+
+/**
  * The booking form's motifs (Paramètres › Motifs): one list for the whole
  * cabinet, started with common ones. An appointment keeps the names it was
  * booked with; a removed motif stays on past appointments.
@@ -1668,5 +1686,53 @@ export const payslipItems = pgTable(
     index('payslip_items_payslip_idx').on(t.payslipId),
     check('payslip_items_type', sql`${t.type} in ('bonus', 'overtime', 'absence', 'advance')`),
     check('payslip_items_amount_positive', sql`${t.amount} >= 0`),
+  ],
+);
+
+// ── Assistant (DeepSeek) ──────────────────────────────────────────────────
+
+/**
+ * A staff member's conversation with the assistant: their own only, deleted
+ * 30 days after its last message. It holds the questions and answers, never
+ * medical content (the assistant's tools read none).
+ */
+export const assistantConversations = pgTable(
+  'assistant_conversations',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    /** The first question, shortened. */
+    title: text('title').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('assistant_conversations_user_idx').on(t.userId, t.updatedAt),
+    index('assistant_conversations_updated_idx').on(t.updatedAt),
+  ],
+);
+
+export const assistantMessages = pgTable(
+  'assistant_messages',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    conversationId: uuid('conversation_id')
+      .notNull()
+      .references(() => assistantConversations.id, { onDelete: 'cascade' }),
+    role: text('role').notNull(),
+    content: text('content').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('assistant_messages_conversation_idx').on(t.conversationId, t.createdAt),
+    check('assistant_messages_role', sql`${t.role} in ('user', 'assistant')`),
   ],
 );

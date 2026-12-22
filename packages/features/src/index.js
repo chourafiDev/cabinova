@@ -62,6 +62,13 @@ export const FEATURES = Object.freeze([
     category: 'Service',
     description: 'Délais de première réponse du support raccourcis.',
   },
+  {
+    key: 'assistant',
+    name: 'Assistant IA (DeepSeek)',
+    category: 'Pilotage',
+    description:
+      'L’équipe pose ses questions (agenda, salle d’attente, caisse, chiffres) ; DeepSeek répond à partir des données administratives du cabinet, jamais médicales.',
+  },
 ]);
 
 /** Every implemented key, in display order. */

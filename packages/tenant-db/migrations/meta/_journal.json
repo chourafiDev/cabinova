@@ -442,6 +442,20 @@
       "when": 1797876705721,
       "tag": "0062_visit_followup",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1797897971881,
+      "tag": "0063_assistant",
+      "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1797925745714,
+      "tag": "0064_lab_tests",
+      "breakpoints": true
     }
   ]
 }

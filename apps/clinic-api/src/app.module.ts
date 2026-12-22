@@ -61,7 +61,13 @@ import { MedicationsController } from './medications/medications.controller.js';
 import { MedicationsService } from './medications/medications.service.js';
 import { PrescriptionsController } from './prescriptions/prescriptions.controller.js';
 import { PrescriptionsService } from './prescriptions/prescriptions.service.js';
+import { AssistantController } from './assistant/assistant.controller.js';
+import { AssistantService } from './assistant/assistant.service.js';
+import { DeepseekClient } from './assistant/deepseek.client.js';
+import { AssistantTools } from './assistant/tools.js';
 import { CatalogModule } from './database/catalog.module.js';
+import { LabTestsController } from './lab-tests/lab-tests.controller.js';
+import { FeaturesService } from './features/features.service.js';
 import { MedicinesDbModule } from './database/medicines.module.js';
 import { MailService } from './mail/mail.service.js';
 import { GoogleConnectionService } from './meetings/google-connection.service.js';
@@ -124,6 +130,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     ConsultationsController,
     PatientSourcesController,
     CoveragesController,
+    LabTestsController,
     AppointmentMotifsController,
     PhrasesController,
     PrescriptionsController,
@@ -149,6 +156,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     PayrollController,
     MeetingsController,
     IntegrationsController,
+    AssistantController,
   ],
   providers: [
     TenancyService,
@@ -190,6 +198,10 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     PaymentsService,
     GoogleConnectionService,
     MeetingsService,
+    FeaturesService,
+    DeepseekClient,
+    AssistantTools,
+    AssistantService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
     { provide: APP_INTERCEPTOR, useClass: ActivityInterceptor },

@@ -29,6 +29,12 @@ const envSchema = z
     /** "true": log every request's timing, not only the slow ones. */
     LOG_ALL_REQUESTS: z.stringbool().default(false),
     /**
+     * Same DeepSeek key as clinic-api (the assistant): here only to show the
+     * account's balance on the Technique page. Optional.
+     */
+    DEEPSEEK_API_KEY: z.string().optional(),
+    DEEPSEEK_BASE_URL: z.url().default('https://api.deepseek.com'),
+    /**
      * Resend API key. Optional: without it, EmailService logs instead of
      * sending, and invite/reset links fall back to "copy the link" in the UI.
      */

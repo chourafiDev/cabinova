@@ -1,3 +1,4 @@
+import { ArchivedBadge } from "@/components/archived-badge";
 import Link from "next/link";
 import { EmptyValue } from "@/components/empty-value";
 import { IconChevronLeft, IconChevronRight, IconPlus, IconUsers } from "@/components/icons";
@@ -72,7 +73,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 					<div>
 						<h1 className="text-lg font-semibold leading-tight">{t("title")}</h1>
 						<p className="text-muted-foreground text-sm">
-							{t(status === "archived" ? "countArchived" : "countActive", { count: total })}
+							{t(status === "archived" ? "countArchived" : search ? "countFound" : "countActive", { count: total })}
 							{search && ` ${t("forSearch", { search })}`}
 							{space && ` · ${spaceLabel(space)}`}
 						</p>
@@ -170,6 +171,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 											</Link>
 											{/* Above the row link, so its tooltip opens. */}
 											<NoShowBadge count={p.noShows} className="relative z-10 ms-2" />
+											<ArchivedBadge archivedAt={status === "active" ? p.archivedAt : null} className="ms-2" />
 											<p className="text-muted-foreground text-xs">
 												{[common(`sex.${p.sex}`), age !== null && common("age", { age }), p.city].filter(Boolean).join(" · ")}
 											</p>

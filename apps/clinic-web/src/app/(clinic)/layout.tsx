@@ -60,7 +60,7 @@ export default async function ClinicLayout({ children }: LayoutProps<"/">) {
 						{notice && <BillingBanner notice={notice} />}
 						<div className="flex min-w-0 flex-1 flex-col p-4">{children}</div>
 						<SiteFooter />
-						<Dock spaces={session.spaces} />
+						<Dock spaces={session.spaces} assistant={session.features?.assistant ?? false} />
 						<StaffAlerts />
 						{/* A patient's file opens over any page (?patient=…), not only the Patients list. */}
 						<Suspense>

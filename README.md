@@ -133,6 +133,11 @@ A pnpm monorepo (`pnpm@9`, Node 22).
 - Medicines always show the AMMPS name and dosage (doctors set only posology, duration, favorite, hidden). Renewing an old ordonnance flags what has been withdrawn since.
 - Ordonnance lines are snapshots: what was printed never changes, whatever happens to the list later.
 
+**Assistant (DeepSeek)**
+- An « Assistant » button in the floating dock (bottom right, above Accueil and Inbox) opens a side panel where any staff member asks about the cabinet in French, Arabic or darija: who is in the waiting room, today's agenda, what was collected, unpaid visits, a patient's next appointment, Comptabilité and statistics figures, or where to do something. Answers link to the right page.
+- Read-only and administrative only: its tools reuse the app's services within the person's rights and current space, and never read consultations, prescriptions, bilans, antécédents or vitals; no CIN, phones masked. Conversations are each person's own, kept 30 days; the journal records that a question was asked, not its text.
+- One Cabinova DeepSeek key on the server; a cabinet gets the assistant through its plan or an exception in Super Admin › Fonctionnalités (« Assistant IA »).
+
 **Settings**
 - Cabinet, spaces, opening hours, tariffs, integrations (Google), profile, Mes médicaments (doctors).
 - French and Arabic, with full RTL support.
@@ -141,7 +146,7 @@ A pnpm monorepo (`pnpm@9`, Node 22).
 
 - Tenants: creation, database provisioning, subdomains.
 - Plans, features catalog and billing, with a `billing:sweep` script.
-- Platform users, security (2FA), audit log, support, settings and a technical view.
+- Platform users, security (2FA), audit log, support, settings and a technical view (with the DeepSeek account's balance behind the assistant).
 - Médicaments: the shared AMMPS list (counts, search, status filters) and its imports. A Super Admin uploads the AMMPS export (.xlsx); the import is all or nothing, never deletes a medicine, and refuses a file that looks incomplete (under 80 % of the active medicines, or over 5 % unreadable lines). Every import is audited.
 
 ### Landing (`apps/landing`)
@@ -195,8 +200,8 @@ Each API validates its variables at boot (`src/config/env.ts`). Never commit rea
 
 | App | Variables |
 | --- | --- |
-| `admin-api` | `DATABASE_URL`, `DATABASE_MIGRATION_URL`, `MEDICINES_DATABASE_URL` (optional: owner URL of the medicines database; fill it with `pnpm medicines:import <file.xlsx>`), `TENANT_DB_ADMIN_URL`, `TENANT_SECRETS_KEY`, `TENANT_SECRETS_KEY_VERSION`, `TENANT_SECRETS_PREVIOUS_KEYS`, `TENANT_BASE_DOMAIN`, `WEB_ORIGIN`, `CLINIC_APP_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `PORT`, `TRUST_PROXY`, `NEON_WS_PROXY`, `SLOW_REQUEST_MS`, `LOG_ALL_REQUESTS` |
-| `clinic-api` | `DATABASE_URL`, `MEDICINES_DATABASE_URL` (optional, ideally a read-only role), `TENANT_SECRETS_KEY`, `TENANT_SECRETS_KEY_VERSION`, `TENANT_SECRETS_PREVIOUS_KEYS`, `TENANT_BASE_DOMAIN`, `CLINIC_APP_URL`, `PLATFORM_WEB_ORIGIN`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `RESEND_API_KEY`, `EMAIL_FROM`, `PORT`, `TRUST_PROXY`, `NEON_WS_PROXY`, `SLOW_REQUEST_MS`, `LOG_ALL_REQUESTS` |
+| `admin-api` | `DATABASE_URL`, `DATABASE_MIGRATION_URL`, `MEDICINES_DATABASE_URL` (optional: owner URL of the medicines database; fill it with `pnpm medicines:import <file.xlsx>`), `TENANT_DB_ADMIN_URL`, `TENANT_SECRETS_KEY`, `TENANT_SECRETS_KEY_VERSION`, `TENANT_SECRETS_PREVIOUS_KEYS`, `TENANT_BASE_DOMAIN`, `WEB_ORIGIN`, `CLINIC_APP_URL`, `RESEND_API_KEY`, `EMAIL_FROM`, `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL` (optional: the assistant's balance), `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, `PORT`, `TRUST_PROXY`, `NEON_WS_PROXY`, `SLOW_REQUEST_MS`, `LOG_ALL_REQUESTS` |
+| `clinic-api` | `DATABASE_URL`, `MEDICINES_DATABASE_URL` (optional, ideally a read-only role), `TENANT_SECRETS_KEY`, `TENANT_SECRETS_KEY_VERSION`, `TENANT_SECRETS_PREVIOUS_KEYS`, `TENANT_BASE_DOMAIN`, `CLINIC_APP_URL`, `PLATFORM_WEB_ORIGIN`, `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL` (optional: the assistant), `RESEND_API_KEY`, `EMAIL_FROM`, `PORT`, `TRUST_PROXY`, `NEON_WS_PROXY`, `SLOW_REQUEST_MS`, `LOG_ALL_REQUESTS` |
 | `admin-web` | `API_URL` (default `http://localhost:4000`) |
 | `clinic-web` | `CLINIC_API_URL` (default `http://localhost:4100`; needed at build and at start) |
 | `landing` | `NEXT_PUBLIC_CLINIC_APP_URL`, `NEXT_PUBLIC_TENANT_BASE_DOMAIN` (both optional) |
@@ -237,6 +242,9 @@ Run these from the repo root:
 Add new entries at the top, as *date: what changed*.
 
 - **2026-12-21**
+  - **Own bilans in the Bilan tab**: when a test isn't in the list, a doctor types it in the search and picks « Ajouter « … » » to add it with its unit. It joins « Mes bilans » for the whole team (doctors can remove it; past results keep it). API `GET/POST /lab-tests`, `DELETE /lab-tests/:id` (tenant migration `0064_lab_tests`). The bilan search now matches whole words, accents aside.
+  - **Archived patients in searches**: searching a patient (Patients page, the ⌘K search, the booking and walk-in picker) also finds archived files, after the active ones and marked « Archivé », so an old patient isn't re-created by mistake. Without a search, lists still show active files only. The agenda can't book an archived file: the picker shows it greyed out with a hint to unarchive it first (API `GET /patients?search=` returns archived matches too).
+  - **Assistant IA (DeepSeek)**: an « Assistant » button in the floating dock (bottom right) opens a chat where the team asks about the cabinet (waiting room, agenda, cash desk, unpaid visits, patients' appointments, Comptabilité, statistics, where to do something). DeepSeek answers through read-only tools over the app's own services, within each person's rights and space, with administrative data only (nothing medical, no CIN, phones masked). Conversations are kept 30 days per person. Off by default: a cabinet gets it through the new feature `assistant` (plan or exception in Fonctionnalités) once `DEEPSEEK_API_KEY` is set; Super Admin › Technique shows the account's balance (migration `0063_assistant`, API `/assistant/*`, `GET /integrations/deepseek`).
   - **Tables, one cleaner look** across the clinic app (`components/ui/table.tsx`): quieter headers, more room in rows and at the edges, finer lines, a light hover and aligned figures. States use one badge (`components/status-pill.tsx`), file numbers one font, and patients are always « NOM Prénom ».
   - **Comptabilité, one line per visit** (no longer grouped by patient): date, patient, acts, amount paid (with what is still owed under it), couverture, **Facture** (Oui once someone prints or saves a payment receipt of the visit; Non again if its payments are all cancelled), **État de la mutuelle** (Oui / Non, the visit's own answer), payment method and doctor. The PDF (now landscape) and Excel exports have the same columns (migration `0062_visit_followup`, API `GET /accounting/visits`, `POST /payments/:id/printed`).
   - **Paramètres › Couvertures**: the cabinet manages its own coverage list (add, rename, remove), started with CNSS, CNOPS, AMO Tadamon, FAR and private insurance. The patient form picks from it in a select, where the team can also add a new one, and Comptabilité filters by it. Renaming updates the patient files; a removed one stays on the files that have it (table `coverages`, API `/coverages`, migration 0061).

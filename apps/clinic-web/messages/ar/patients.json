@@ -2,6 +2,7 @@
   "title": "المرضى",
   "count": "المرضى: {count}",
   "countActive": "المرضى النشطون: {count}",
+  "countFound": "المرضى الذين تم العثور عليهم: {count}",
   "countArchived": "المرضى المؤرشفون: {count}",
   "forSearch": "لـ «{search}»",
   "new": "مريض جديد",

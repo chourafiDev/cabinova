@@ -11,6 +11,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { MedicinesDbModule } from './medicines/medicines-db.module.js';
 import { MedicinesModule } from './medicines/medicines.module.js';
 import { FeaturesModule } from './features/features.module.js';
+import { IntegrationsModule } from './integrations/integrations.module.js';
 import { EmailModule } from './email/email.module.js';
 import { HealthController } from './health/health.controller.js';
 import { PlansModule } from './plans/plans.module.js';
@@ -55,6 +56,7 @@ import { TenantsModule } from './tenants/tenants.module.js';
     DashboardModule,
     BillingModule,
     SupportModule,
+    IntegrationsModule,
     FeaturesModule,
     SecurityModule,
     SearchModule,

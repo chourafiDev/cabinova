@@ -2,6 +2,7 @@
   "title": "Patients",
   "count": "{count, plural, one {# patient} other {# patients}}",
   "countActive": "{count, plural, one {# patient actif} other {# patients actifs}}",
+  "countFound": "{count, plural, one {# patient trouvé} other {# patients trouvés}}",
   "countArchived": "{count, plural, one {# patient archivé} other {# patients archivés}}",
   "forSearch": "pour « {search} »",
   "new": "Nouveau patient",
