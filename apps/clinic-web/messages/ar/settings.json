@@ -172,6 +172,7 @@
       "patient_create": "أنشأ ملف",
       "patient_update": "عدّل ملف",
       "patient_archive": "أرشف ملف",
+      "patient_purge": "حذف نهائيًا ملف",
       "patient_restore": "استعاد ملف",
       "patient_medical_update": "عدّل الملف الطبي لـ",
       "appointment_create": "حدد موعدًا لـ",

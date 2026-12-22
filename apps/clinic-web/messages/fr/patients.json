@@ -102,7 +102,8 @@
       "ago": "Il y a {gap}",
       "lastVisit": "Dernière visite : il y a {gap}",
       "lastVisitToday": "Dernière visite : aujourd’hui"
-    }
+    },
+    "purge": "Supprimer définitivement"
   },
   "account": {
     "due": "Reste à payer :",
@@ -130,6 +131,19 @@
     "reasonPlaceholder": "Ex. patient déménagé, doublon, décédé…",
     "reasonRequired": "Indiquez le motif (3 caractères au moins).",
     "archivedBecause": "Motif : {reason}"
+  },
+  "purge": {
+    "title": "Supprimer définitivement le dossier de {name} ?",
+    "hint": "Pour retirer un patient de la liste sans rien perdre, archivez plutôt son dossier.",
+    "irreversible": "Cette suppression est irréversible.",
+    "what": "Le dossier, ses rendez-vous, consultations, ordonnances, certificats, bilans, documents et paiements sont effacés de la base. La Comptabilité et les clôtures de caisse ne les compteront plus.",
+    "password": "Votre mot de passe",
+    "passwordHint": "Saisissez le mot de passe de votre compte pour confirmer.",
+    "passwordRequired": "Saisissez votre mot de passe.",
+    "cancel": "Annuler",
+    "confirm": "Supprimer définitivement",
+    "done": "Dossier de {name} supprimé définitivement.",
+    "error": "Suppression impossible."
   },
   "medical": {
     "saved": "Antécédents enregistrés",

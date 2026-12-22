@@ -174,7 +174,7 @@ export async function openEveryDay(
 }
 
 /** The cabinet's own database, as its owner role, for what the API can't do. */
-async function withTenantDb<T>(
+export async function withTenantDb<T>(
   adminAgent: Agent,
   tenantId: string,
   run: (pool: Pool) => Promise<T>,

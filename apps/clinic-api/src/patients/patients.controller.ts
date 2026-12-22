@@ -1,9 +1,11 @@
 import {
+  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
   HttpCode,
+  Logger,
   Param,
   ParseUUIDPipe,
   Post,
@@ -11,10 +13,13 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
 import { Activity } from '../activity/activity.decorator.js';
 import type { ClinicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/decorators.js';
-import { assertCan, assertMedical, isMedical } from '../auth/roles.js';
+import { AuthService } from '../auth/auth.service.js';
+import { assertCan, assertMedical, assertOwner, isMedical } from '../auth/roles.js';
+import { StorageService } from '../documents/storage.service.js';
 import { CurrentSpace, SpaceGuard } from '../spaces/space.guard.js';
 import type { Space } from '../spaces/spaces.service.js';
 import { Clinic } from '../tenancy/decorators.js';
@@ -29,6 +34,7 @@ import {
   PermanentNoteDto,
   MedicalProfileDto,
   PatientDto,
+  PurgePatientDto,
   VitalSignsDto,
 } from './dto.js';
 import { NotificationsService } from '../notifications/notifications.service.js';
@@ -47,7 +53,11 @@ export class PatientsController {
     private readonly labResults: LabResultsService,
     private readonly glycemia: GlycemiaService,
     private readonly notifications: NotificationsService,
+    private readonly auth: AuthService,
+    private readonly storage: StorageService,
   ) {}
+
+  private readonly logger = new Logger(PatientsController.name);
 
   @Get()
   list(
@@ -119,6 +129,37 @@ export class PatientsController {
   ) {
     assertCan(user, 'patients');
     return this.patients.setArchived(db, space.id, id, true, dto.reason);
+  }
+
+  /**
+   * Permanent deletion, for the responsible doctor, who types their
+   * password again. Everything about the patient goes, payments included.
+   */
+  @Activity('patient.purge', 'patient')
+  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Post(':id/purge')
+  @HttpCode(204)
+  async purge(
+    @CurrentUser() user: ClinicUser,
+    @Clinic() { db }: ClinicContext,
+    @CurrentSpace() space: Space,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PurgePatientDto,
+  ) {
+    assertOwner(user);
+    if (!(await this.auth.checkPassword(db, user.id, dto.password))) {
+      throw new BadRequestException({
+        code: 'WRONG_PASSWORD',
+        message: 'Mot de passe incorrect.',
+      });
+    }
+    const files = await this.patients.purge(db, space.id, id);
+    // The records are gone; a file left in storage is only logged.
+    for (const key of files) {
+      await this.storage.remove(key).catch((err: unknown) =>
+        this.logger.warn(`Stored file not removed after a purge: ${(err as Error).message}`),
+      );
+    }
   }
 
   @Activity('patient.restore', 'patient')

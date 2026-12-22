@@ -129,5 +129,11 @@
     "apply": "تطبيق",
     "space": "الفضاء",
     "allSpaces": "كل الفضاءات"
+  },
+  "dueExpenses": {
+    "title": "مصاريف متكررة مستحقة: {count}",
+    "titleLate": "مصاريف متكررة غير مدفوعة: {count}",
+    "more": "و{count} أخرى",
+    "action": "عرض المصاريف"
   }
 }

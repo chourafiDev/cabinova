@@ -153,6 +153,14 @@ export function PatientSheet({
 							withinDossier={withinDossier}
 							onEdit={() => setParams({ modifier: "1" })}
 							onChanged={refresh}
+							onDeleted={() => {
+								queryClient.removeQueries({ queryKey: ["patient", id] });
+								if (withinDossier) router.replace("/patients");
+								else {
+									void close();
+									router.refresh();
+								}
+							}}
 						/>
 					)}
 				</SheetContent>

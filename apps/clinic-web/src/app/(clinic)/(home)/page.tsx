@@ -6,6 +6,8 @@ import { getTranslations } from "next-intl/server";
 import { apiGet } from "@/lib/server-api";
 import { getClinicState } from "@/lib/session";
 import { spaceLabel } from "@/lib/spaces";
+import { DueExpensesAlert } from "../_components/dashboard/due-expenses-alert";
+import type { DueExpense } from "@/lib/expenses";
 import { DashboardFilters } from "../_components/dashboard/dashboard-filters";
 import { GettingStarted, type ChecklistSteps } from "../_components/dashboard/getting-started";
 import { SpacesOverview } from "../_components/dashboard/spaces-overview";
@@ -35,9 +37,11 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
 	const { preset, from, to } = dashboardPeriod(params);
 	const query = new URLSearchParams({ from, to });
 	if (all) query.set("scope", "all");
-	const [data, checklist] = await Promise.all([
+	const [data, checklist, dues] = await Promise.all([
 		apiGet<DashboardData>(`/dashboard?${query}`),
 		isOwner ? apiGet<{ steps: ChecklistSteps | null }>("/onboarding/checklist") : null,
+		// Recurring charges due and not recorded: for whoever manages the charges.
+		can(session.user, "expenses") ? apiGet<DueExpense[]>("/recurring-expenses/dues").catch(() => []) : [],
 	]);
 	const { kpis } = data;
 	const current = session.spaces?.current;
@@ -46,6 +50,7 @@ export default async function DashboardPage({ searchParams }: PageProps<"/">) {
 
 	return (
 		<>
+			<DueExpensesAlert dues={dues} />
 			<WelcomeBanner session={session} date={data.date} upcoming={kpis.upcomingToday} />
 
 			{checklist?.steps && <GettingStarted steps={checklist.steps} />}

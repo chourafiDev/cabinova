@@ -7,6 +7,7 @@ import { differenceInCalendarDays, differenceInMinutes } from "date-fns";
 import { useTranslations } from "next-intl";
 import {
 	IconArchive,
+	IconTrash,
 	IconCalendarAdd,
 	IconCalendarClock,
 	IconCall,
@@ -33,6 +34,7 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -43,7 +45,8 @@ import { ageOf, dossierHref, formatFileNumber, formatPhone, fullName, type Patie
 import { htmlToText } from "@/lib/rich-text";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
-import { ArchiveDialog } from "./archive-button";
+import { ArchiveDialog, PurgeDialog } from "./archive-button";
+import { useCurrentUser } from "@/components/current-user";
 import { DocumentsTab } from "./documents-tab";
 import { CertificatesTab, PrescriptionsTab } from "./medical-history-tabs";
 import { PatientBalance, PatientPayments } from "./patient-payments";
@@ -66,6 +69,7 @@ export function PatientHeader({
 	withinDossier,
 	onEdit,
 	onArchive,
+	onPurge,
 }: {
 	patient: PatientFile;
 	/** A doctor: the medical dossier is one click away. */
@@ -74,6 +78,8 @@ export function PatientHeader({
 	withinDossier?: boolean;
 	onEdit: () => void;
 	onArchive: () => void;
+	/** The responsible doctor only: permanent deletion. */
+	onPurge?: () => void;
 }) {
 	const age = ageOf(patient.birthDate);
 	const archived = patient.archivedAt !== null;
@@ -139,9 +145,25 @@ export function PatientHeader({
 
 			<div className="flex items-center gap-2">
 				{archived ? (
-					<Button variant="outline" size="sm" onClick={onArchive}>
-						<IconRestore /> {t("restore")}
-					</Button>
+					<>
+						<Button variant="outline" size="sm" onClick={onArchive}>
+							<IconRestore /> {t("restore")}
+						</Button>
+						{onPurge && (
+							<DropdownMenu>
+								<DropdownMenuTrigger asChild>
+									<Button variant="ghost" size="icon-sm" aria-label={t("moreActions")} className="ms-auto">
+										<IconMore />
+									</Button>
+								</DropdownMenuTrigger>
+								<DropdownMenuContent align="end" className="min-w-52">
+									<DropdownMenuItem variant="destructive" onSelect={onPurge}>
+										<IconTrash /> {t("purge")}
+									</DropdownMenuItem>
+								</DropdownMenuContent>
+							</DropdownMenu>
+						)}
+					</>
 				) : (
 					<>
 						{!withinDossier && (
@@ -165,10 +187,18 @@ export function PatientHeader({
 									<IconMore />
 								</Button>
 							</DropdownMenuTrigger>
-							<DropdownMenuContent align="end" className="min-w-44">
+							<DropdownMenuContent align="end" className="min-w-64">
 								<DropdownMenuItem onSelect={onArchive}>
 									<IconArchive /> {t("archive")}
 								</DropdownMenuItem>
+								{onPurge && (
+									<>
+										<DropdownMenuSeparator />
+										<DropdownMenuItem variant="destructive" onSelect={onPurge}>
+											<IconTrash /> {t("purge")}
+										</DropdownMenuItem>
+									</>
+								)}
 							</DropdownMenuContent>
 						</DropdownMenu>
 					</>
@@ -306,6 +336,7 @@ export function PatientDetails({
 	withinDossier,
 	onEdit,
 	onChanged,
+	onDeleted,
 }: {
 	patient: PatientFile;
 	appointments: Appointment[] | undefined;
@@ -314,8 +345,12 @@ export function PatientDetails({
 	withinDossier?: boolean;
 	onEdit: () => void;
 	onChanged: () => void;
+	/** After a permanent deletion: away from the file. */
+	onDeleted: () => void;
 }) {
 	const [archiving, setArchiving] = useState(false);
+	const [purging, setPurging] = useState(false);
+	const owner = useCurrentUser().role === "owner";
 	const t = useTranslations("patients.details");
 	const common = useTranslations("common");
 	const archive = useTranslations("patients.archive");
@@ -342,7 +377,17 @@ export function PatientDetails({
 				withinDossier={withinDossier}
 				onEdit={onEdit}
 				onArchive={() => setArchiving(true)}
+				onPurge={owner ? () => setPurging(true) : undefined}
 			/>
+			{owner && (
+				<PurgeDialog
+					open={purging}
+					onOpenChange={setPurging}
+					patientId={patient.id}
+					name={fullName(patient)}
+					onDone={onDeleted}
+				/>
+			)}
 			<ArchiveDialog
 				open={archiving}
 				onOpenChange={setArchiving}

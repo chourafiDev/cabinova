@@ -177,6 +177,16 @@ export class AuthService {
     return rowCount ?? 0;
   }
 
+  /** The signed-in person's own password, typed again to confirm a grave action. */
+  async checkPassword(db: Pool, userId: string, password: string) {
+    const { rows } = await db.query<{ password_hash: string | null }>(
+      'select password_hash from users where id = $1',
+      [userId],
+    );
+    const hash = rows[0]?.password_hash;
+    return !!hash && (await argon2.verify(hash, password));
+  }
+
   /**
    * New password, after checking the current one; other devices are signed
    * out (a stolen session doesn't survive the change). False if the current

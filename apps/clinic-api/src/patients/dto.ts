@@ -238,6 +238,14 @@ export class ArchiveDto {
   reason: string;
 }
 
+/** Permanent deletion: the responsible doctor's password, typed again. */
+export class PurgePatientDto {
+  @IsString()
+  @MinLength(1)
+  @MaxLength(200)
+  password: string;
+}
+
 /** The permanent note, shown at every visit (rich text, the dossier's Interrogatoire tab); empty clears it. */
 export class PermanentNoteDto {
   @IsOptional()

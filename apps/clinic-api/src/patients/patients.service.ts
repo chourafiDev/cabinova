@@ -238,6 +238,59 @@ export class PatientsService {
     return this.find(db, spaceId, id);
   }
 
+  /**
+   * Permanent deletion of a file and everything about the patient: visits,
+   * consultations, documents, payments and charges (Comptabilité and the
+   * caisse lose them too). One transaction; returns the stored files' keys,
+   * removed from storage afterwards. The journal keeps the name.
+   */
+  async purge(db: Pool, spaceId: string, id: string) {
+    const client = await db.connect();
+    try {
+      await client.query('begin');
+      const { rowCount } = await client.query(
+        'select 1 from patients where id = $1 and space_id = $2 for update',
+        [id, spaceId],
+      );
+      if (!rowCount) throw this.notFound();
+      const { rows: files } = await client.query<{ storage_key: string }>(
+        'select storage_key from patient_documents where patient_id = $1',
+        [id],
+      );
+      // Children first: several point at the appointments without a cascade.
+      for (const table of [
+        'vital_signs',
+        'lab_results',
+        'glycemia_days',
+        'consultations',
+        'prescriptions',
+        'certificates',
+        'lab_requests',
+        'letters',
+        'patient_documents',
+        'payments',
+        'charges',
+      ]) {
+        await client.query(`delete from ${table} where patient_id = $1`, [id]);
+      }
+      await client.query(
+        `delete from charges where appointment_id in (select id from appointments where patient_id = $1)`,
+        [id],
+      );
+      await client.query('delete from appointments where patient_id = $1', [id]);
+      // Bell notifications that lead to the file.
+      await client.query(`delete from notifications where href like '%' || $1 || '%'`, [id]);
+      await client.query('delete from patients where id = $1', [id]);
+      await client.query('commit');
+      return files.map((f) => f.storage_key);
+    } catch (err) {
+      await client.query('rollback').catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
   async saveMedicalProfile(
     db: Pool,
     spaceId: string,
