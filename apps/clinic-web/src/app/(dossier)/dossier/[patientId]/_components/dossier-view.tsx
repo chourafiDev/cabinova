@@ -52,6 +52,7 @@ import { toPoint, type VitalSigns, vitalsKey } from "@/lib/vitals";
 import { PatientNoteCard } from "./antecedents-card";
 import { BackToWaitingRoom } from "./back-to-waiting-room";
 import { BilanTab } from "./bilan-tab";
+import { AppointmentNoteButton } from "./appointment-note";
 import { BookAppointment, type BookingSettings } from "./book-appointment";
 import { type CertificateHandle, CertificateTab } from "./certificate-tab";
 import { ClinicalAlerts } from "./clinical-alerts";
@@ -620,7 +621,10 @@ export function DossierView({
 
 					<div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
 						{p && !p.archivedAt && (
-							<BookAppointment patient={p} settings={booking} />
+							<>
+								<AppointmentNoteButton patientId={p.id} visitId={visitId} defaultAct={appointment?.reason} />
+								<BookAppointment patient={p} settings={booking} />
+							</>
 						)}
 						<div className="h-5 w-px bg-border" />
 						<ShortcutsHelp tabs={tabs.map((tab) => tab.label)} />

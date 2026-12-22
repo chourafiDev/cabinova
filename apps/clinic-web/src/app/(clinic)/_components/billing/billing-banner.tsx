@@ -1,18 +1,19 @@
 "use client";
 
+import { NOTICE_TONES, NoticeAction, type NoticeTone } from "@/components/notice";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { IconSparkles, IconWarning } from "@/components/icons";
-import { Button } from "@/components/ui/button";
 import type { BillingNotice } from "@/lib/billing-notice";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { SubscriptionDialog } from "./subscription-dialog";
 
-const TONES: Record<BillingNotice["tone"], string> = {
-	info: "bg-brand/10 text-foreground",
-	warning: "bg-amber-50 text-amber-900",
-	danger: "bg-red-50 text-red-900",
+/** Solid, as every alert: the trial in the brand colour, then the alert tones. */
+const TONES: Record<BillingNotice["tone"], { box: string; action: NoticeTone | null }> = {
+	info: { box: "bg-primary text-primary-foreground", action: null },
+	warning: { box: NOTICE_TONES.warning.box, action: "warning" },
+	danger: { box: NOTICE_TONES.danger.box, action: "danger" },
 };
 
 function Message({ notice }: { notice: BillingNotice }) {
@@ -30,7 +31,7 @@ function Message({ notice }: { notice: BillingNotice }) {
 			return (
 				<>
 					{strong(t("trial", { days: notice.daysLeft }))}
-					<span className="text-muted-foreground hidden sm:inline">
+					<span className="hidden opacity-80 sm:inline">
 						{" "}
 						{t("trialUntil", { date: short(notice.endsAt) })}
 					</span>
@@ -75,23 +76,19 @@ export function BillingBanner({ notice }: { notice: BillingNotice }) {
 		<div
 			role={notice.tone === "danger" ? "alert" : "status"}
 			className={cn(
-				"flex items-center gap-3 px-4 py-2 text-sm mx-4 mt-2 rounded-xl",
-				TONES[notice.tone],
+				"mx-4 mt-2 flex items-center gap-3 rounded-xl p-2 text-sm",
+				TONES[notice.tone].box,
 			)}
 		>
-			<Icon
-				className={cn(
-					"size-4 shrink-0",
-					notice.tone === "info" && "text-primary",
-				)}
-			/>
+			<span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-current/15">
+				<Icon className="size-3.5" />
+			</span>
 			<p className="min-w-0 flex-1 truncate">
 				<Message notice={notice} />
 			</p>
-			<Button
-				size="sm"
-				variant={notice.tone === "danger" ? "destructive" : "default"}
-				className="h-7 shrink-0"
+			<NoticeAction
+				tone={TONES[notice.tone].action ?? "info"}
+				className={cn("shrink-0", !TONES[notice.tone].action && "text-primary bg-white hover:bg-white/90")}
 				onClick={() => setOpen(true)}
 			>
 				{notice.kind === "past-due" || notice.kind === "renewal-due"
@@ -100,7 +97,7 @@ export function BillingBanner({ notice }: { notice: BillingNotice }) {
 							("quotePending" in notice && notice.quotePending)
 						? t("seeQuote")
 						: t("chooseOffer")}
-			</Button>
+			</NoticeAction>
 			<SubscriptionDialog open={open} onOpenChange={setOpen} />
 		</div>
 	);

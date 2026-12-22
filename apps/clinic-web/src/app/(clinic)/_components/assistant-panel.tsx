@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { IconArrowLeft, IconArrowUp, IconClose, IconEdit, IconHistory, IconSparkles, IconSpinner, IconTrash } from "@/components/icons";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { Textarea } from "@/components/ui/textarea";
@@ -136,9 +137,7 @@ function AssistantChat() {
 						<IconArrowLeft className="rtl:rotate-180" />
 					</Button>
 				) : (
-					<span className="from-primary flex size-9 shrink-0 items-center justify-center rounded-full bg-linear-to-br to-[color-mix(in_oklab,var(--primary)_60%,var(--brand))] text-white shadow-sm">
-						<IconSparkles className="size-4" />
-					</span>
+					<CabinovaMascot size={42} spinOnClick={false} className="-translate-y-1 -m-2" />
 				)}
 				<div className="min-w-0 flex-1">
 					<SheetTitle className="truncate text-[15px] leading-tight font-semibold">
@@ -238,7 +237,8 @@ function AssistantChat() {
 					<div className="min-h-0 flex-1 overflow-y-auto px-4 py-4">
 						{messages.length === 0 ? (
 							<div className="grid gap-4 py-6">
-								<p className="text-muted-foreground text-sm">{t("hint")}</p>
+								<CabinovaMascot size={80} className="justify-self-center" />
+								<p className="text-muted-foreground text-center text-sm">{t("hint")}</p>
 								<div className="grid gap-2">
 									<p className="text-muted-foreground text-xs font-medium">{t("suggestions.title")}</p>
 									{SUGGESTIONS.map((s) => (
@@ -275,9 +275,7 @@ function AssistantChat() {
 								)}
 								{ask.isPending && (
 									<div className="text-muted-foreground flex items-center gap-2.5 text-sm">
-										<span className="bg-primary/10 text-primary flex size-7 items-center justify-center rounded-full">
-											<IconSpinner className="size-3.5 animate-spin" />
-										</span>
+										<CabinovaMascot size={32} state="working" spinOnClick={false} />
 										{t("thinking")}
 									</div>
 								)}

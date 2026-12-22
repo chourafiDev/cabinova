@@ -3,10 +3,13 @@ import {
   ArrayMaxSize,
   IsArray,
   IsBoolean,
+  IsInt,
   IsOptional,
   IsString,
   Matches,
+  Max,
   MaxLength,
+  Min,
   ValidateNested,
 } from 'class-validator';
 
@@ -49,6 +52,13 @@ export class LetterheadDto {
 
   @IsBoolean()
   watermark: boolean;
+
+  /** The watermark's opacity, in %. */
+  @IsOptional()
+  @IsInt()
+  @Min(3)
+  @Max(30)
+  watermarkOpacity?: number;
 
   /** An image as a data URL; an <img> source only, so an SVG's scripts never run. */
   @IsOptional()

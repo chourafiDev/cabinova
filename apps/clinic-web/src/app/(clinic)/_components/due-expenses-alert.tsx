@@ -21,7 +21,7 @@ export async function DueExpensesAlert({ dues }: { dues: DueExpense[] }) {
 		// the layout's --top-bar moves the sidebar and the page below it.
 		<div
 			role="status"
-			className="fixed inset-x-0 top-0 z-30 flex h-7 items-center gap-2 border-b border-amber-200 bg-amber-50 px-4 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200"
+			className="bg-warning fixed inset-x-0 top-0 z-30 flex h-7 items-center gap-2 px-4 text-xs text-[var(--ink)]"
 		>
 			<IconReceipt className="size-3.5 shrink-0" />
 			<p className="min-w-0 flex-1 truncate">
@@ -31,7 +31,7 @@ export async function DueExpensesAlert({ dues }: { dues: DueExpense[] }) {
 			</p>
 			<Link
 				href="/expenses"
-				className="inline-flex h-5 shrink-0 items-center gap-1 rounded bg-amber-900 px-2 text-[11px] font-medium text-amber-50 transition-colors hover:bg-amber-800 dark:bg-amber-200 dark:text-amber-950 dark:hover:bg-amber-100"
+				className="inline-flex h-5 shrink-0 items-center gap-1 rounded bg-[var(--ink)] px-2 text-[11px] font-semibold text-white transition-colors hover:bg-[var(--ink)]/90"
 			>
 				{t("action")} <IconArrowRight className="size-3 rtl:rotate-180" />
 			</Link>

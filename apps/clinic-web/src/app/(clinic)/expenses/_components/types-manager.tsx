@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyValue } from "@/components/empty-value";
-import { IconEdit, IconPlus, IconSpinner, IconTag, IconTrash } from "@/components/icons";
+import { IconEdit, IconPlus, IconSpinner, IconTrash } from "@/components/icons";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,6 +18,7 @@ import { parseMad, toInput } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { MoneyInput } from "./charge-fields";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 /** The cabinet's one list of charge types, each with its usual amount. */
 export function TypesManager({ types }: { types: ExpenseTypeRow[] }) {
@@ -34,7 +35,7 @@ export function TypesManager({ types }: { types: ExpenseTypeRow[] }) {
 			</header>
 			{types.length === 0 ? (
 				<div className={cn(SHEET, "grid place-items-center gap-1 px-6 py-14 text-center")}>
-					<IconTag className="text-muted-foreground mb-2 size-6" />
+					<CabinovaMascot size={72} />
 					<p className="font-medium">{t("empty")}</p>
 					<p className="text-muted-foreground max-w-sm text-sm">{t("emptyHint")}</p>
 				</div>

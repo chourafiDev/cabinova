@@ -36,6 +36,7 @@ import { initials } from "@/lib/format";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { ClosureSheet } from "./closure-sheet";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 type User = { id: string; role: string };
 
@@ -128,11 +129,11 @@ function ClosureList({ when, user, onAdd }: { when: "upcoming" | "past"; user: U
 					<h2 className="text-sm font-medium">{t(`list.${when}`)}</h2>
 				</header>
 				<div className={cn(SHEET, "flex flex-col items-center gap-2 px-6 py-14 text-center")}>
-					<IconVacation className="text-muted-foreground size-6" />
+					<CabinovaMascot size={72} />
 					<p className="font-medium">{t(`empty.${when}`)}</p>
 					{when === "upcoming" && <p className="text-muted-foreground max-w-sm text-sm">{t("empty.hint")}</p>}
 					{onAdd && (
-						<Button size="sm" variant="outline" className="mt-2" onClick={onAdd}>
+						<Button size="sm" className="mt-2" onClick={onAdd}>
 							<IconPlus /> {t("add")}
 						</Button>
 					)}

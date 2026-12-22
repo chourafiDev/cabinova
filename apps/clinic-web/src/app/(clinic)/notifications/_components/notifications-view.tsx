@@ -22,6 +22,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api-client";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 const PAGE_SIZE = 30;
 type Page = { data: Notification[]; total: number; unread: number };
@@ -145,7 +146,7 @@ export function NotificationsView() {
 						<p className="text-destructive px-4 py-12 text-center text-sm">{page("loadError")}</p>
 					) : items.length === 0 ? (
 						<div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
-							<IconBell className="text-muted-foreground size-6" />
+							<CabinovaMascot size={72} />
 							<p className="font-medium">{unreadOnly || kind !== "all" ? page("noMatch") : t("empty")}</p>
 							<p className="text-muted-foreground text-sm">{page("emptyHint")}</p>
 						</div>

@@ -423,7 +423,7 @@ export function PatientDetails({
 					</TabsList>
 				</div>
 
-				<TabsContent value="overview" className="min-h-0 overflow-y-auto p-5">
+				<TabsContent value="overview" className="min-h-0 overflow-y-auto px-5 pb-0 pt-3">
 					<div className="grid gap-3">
 						{archived && (
 							<div className="bg-muted/60 grid gap-0.5 rounded-xl px-4 py-3 text-sm">

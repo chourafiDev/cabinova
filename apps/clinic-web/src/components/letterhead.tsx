@@ -1,7 +1,7 @@
 // The doctor's letterhead on printed documents (Paramètres › Papier à en-tête).
 // No hooks: drawn the same by the print pages (server) and the editor's preview.
 import type { CSSProperties } from "react";
-import type { Letterhead, LetterheadSide } from "@/lib/letterhead";
+import { type Letterhead, type LetterheadSide, WATERMARK_OPACITY } from "@/lib/letterhead";
 import { hasText, RICH_HEADINGS } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
 
@@ -69,7 +69,12 @@ export function LetterheadWatermark({ letterhead: l }: { letterhead: Letterhead 
 	return (
 		<div aria-hidden className="pointer-events-none absolute inset-0 -z-10 flex items-center justify-center pt-[18%]">
 			{/* eslint-disable-next-line @next/next/no-img-element -- a data URL, nothing to optimize */}
-			<img src={l.logo} alt="" className="w-[78%] object-contain opacity-[0.07] grayscale-[30%]" />
+			<img
+				src={l.logo}
+				alt=""
+				className="w-[78%] object-contain grayscale-[30%]"
+				style={{ opacity: (l.watermarkOpacity ?? WATERMARK_OPACITY.default) / 100 }}
+			/>
 		</div>
 	);
 }

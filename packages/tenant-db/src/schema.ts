@@ -896,6 +896,8 @@ export type LetterheadContent = {
   color: string;
   /** The logo, faint, behind the text. */
   watermark: boolean;
+  /** How faint, in % (3–30); 7 when saved before it existed. */
+  watermarkOpacity?: number;
   /** data:image/… URL (png, jpeg, webp, svg), or null. */
   logo: string | null;
   fr: LetterheadSide;
@@ -1455,6 +1457,47 @@ export const coverages = pgTable(
     ...timestamps,
   },
   (t) => [uniqueIndex('coverages_name_idx').on(sql`lower(${t.name})`)],
+);
+
+/**
+ * Note RDV: the doctor, from the dossier, asks the desk for the patient's
+ * next visit (an act, in N days or months). The desk sees it on the
+ * patient's file and books it (the form starts from it, the desk picks the
+ * slot); then it is done, with the appointment booked.
+ */
+export const appointmentNotes = pgTable(
+  'appointment_notes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    patientId: uuid('patient_id')
+      .notNull()
+      .references(() => patients.id, { onDelete: 'cascade' }),
+    /** The doctor who asked; the appointment is with them by default. */
+    practitionerId: uuid('practitioner_id').references(() => users.id, { onDelete: 'set null' }),
+    /** The act's name, as appointments keep it (their reason). */
+    act: text('act').notNull(),
+    /** In `amount` days or months, counted from the day it was written. */
+    amount: smallint('amount').notNull(),
+    unit: text('unit').notNull(),
+    /** The day it points to. */
+    targetOn: date('target_on').notNull(),
+    note: text('note'),
+    /** The visit it was written during, if any. */
+    appointmentId: uuid('appointment_id').references(() => appointments.id, { onDelete: 'set null' }),
+    /** Booked: the appointment the desk made from it. */
+    bookedAppointmentId: uuid('booked_appointment_id').references(() => appointments.id, {
+      onDelete: 'set null',
+    }),
+    doneAt: timestamp('done_at', { withTimezone: true }),
+    createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+    ...timestamps,
+  },
+  (t) => [
+    check('appointment_notes_unit', sql`${t.unit} in ('days', 'months')`),
+    check('appointment_notes_amount', sql`${t.amount} between 1 and 365`),
+    // One note per patient waiting to be booked: the doctor edits it.
+    uniqueIndex('appointment_notes_pending_idx').on(t.patientId).where(sql`${t.doneAt} is null`),
+  ],
 );
 
 /**

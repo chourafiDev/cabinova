@@ -12,7 +12,7 @@ const buttonVariants = cva(
 				default:
 					"btn-raised border-0 bg-primary bg-clip-border text-primary-foreground",
 				white:
-					"btn-raised border-0 bg-white text-background hover:bg-white/90 aria-expanded:bg-white aria-expanded:text-foreground !shadow-none",
+					"btn-raised border-0 bg-white text-background hover:bg-white/90 aria-expanded:bg-white aria-expanded:text-background !shadow-none",
 				outline:
 					"btn-surface border-border bg-background hover:bg-muted/60 aria-expanded:bg-muted aria-expanded:text-foreground !shadow-none",
 				secondary:

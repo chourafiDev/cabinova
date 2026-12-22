@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { useTranslations } from "next-intl";
 import { IconCalendarRemove, IconWarning } from "@/components/icons";
 import { Badge } from "@/components/ui/badge";
@@ -33,14 +34,8 @@ export function NoShowNote({ count }: { count: number | undefined }) {
 	const t = useTranslations("common.noShowRisk");
 	if (!count || count < NO_SHOW_RISK) return null;
 	return (
-		<p
-			role="note"
-			className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-900"
-		>
-			<IconWarning className="mt-0.5 size-4 shrink-0" />
-			<span>
-				<span className="font-semibold">{t("noteTitle", { count })}</span> {t("noteAdvice")}
-			</span>
-		</p>
+		<Notice tone="danger" size="sm" role="note" icon={IconWarning} title={t("noteTitle", { count })}>
+			{t("noteAdvice")}
+		</Notice>
 	);
 }

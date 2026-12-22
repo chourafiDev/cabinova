@@ -1,5 +1,6 @@
 "use client";
 
+import { NoticeAction } from "@/components/notice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { differenceInCalendarDays, endOfDay } from "date-fns";
 import { useTranslations } from "next-intl";
@@ -102,39 +103,39 @@ export function UpcomingAppointmentNotice({
 	}
 
 	return (
-		<div role="status" className="overflow-hidden rounded-xl border border-amber-200 bg-amber-50/60 text-sm dark:border-amber-500/30 dark:bg-amber-500/10">
-			<div className="flex items-center gap-3 p-3">
+		<div role="status" className="bg-warning overflow-hidden rounded-xl text-sm text-[var(--ink)]">
+			<div className="flex items-center gap-3 p-2">
 				{/* The day, as a calendar leaf. */}
-				<span className="bg-background flex size-12 shrink-0 flex-col items-center justify-center rounded-xl border border-amber-200 leading-none dark:border-amber-500/30">
-					<span className="text-[10px] font-medium text-amber-700 uppercase dark:text-amber-300 mt-1.5">
+				<span className="flex size-12 shrink-0 flex-col items-center justify-center rounded-lg bg-white leading-none text-[var(--ink)]">
+					<span className="text-warning-strong mt-1.5 text-[10px] font-semibold uppercase">
 						{fmt.date(next.startsAt, { month: "short", day: undefined, year: undefined }).replace(".", "")}
 					</span>
-					<span className="text-foreground text-lg font-semibold tabular-nums">
+					<span className="text-lg font-semibold tabular-nums">
 						{fmt.date(next.startsAt, { day: "numeric", month: undefined, year: undefined })}
 					</span>
 				</span>
 				<div className="min-w-0 flex-1">
-					<p className="flex items-center gap-1.5 text-xs font-medium text-amber-800 dark:text-amber-200">
+					<p className="flex items-center gap-1.5 text-xs font-medium text-[var(--ink)]/75">
 						<IconCalendarCheck className="size-3.5 shrink-0" />
 						{t("title")}
-						<span className="rounded-full bg-amber-200/70 px-1.5 py-px text-[11px] text-amber-900 dark:bg-amber-500/20 dark:text-amber-100">
+						<span className="text-warning rounded-full bg-[var(--ink)] px-2 py-px text-[11px] font-semibold">
 							{t("inDays", { count: daysLeft })}
 						</span>
 					</p>
-					<p className="text-foreground mt-1 truncate font-medium first-letter:uppercase">
+					<p className="mt-1 truncate text-[15px] font-semibold first-letter:uppercase">
 						{fmt.date(next.startsAt, { weekday: "long", day: "numeric", month: "long", year: undefined })} · {fmt.clock(next.startsAt)}
 					</p>
-					<p className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
+					<p className="flex min-w-0 items-center gap-1.5 text-xs text-[var(--ink)]/75">
 						<span className="truncate">{next.practitioner.name}</span>
 						{next.reason && <ActBadge name={next.reason} short={next.reasonShort} color={next.reasonColor} />}
 					</p>
 				</div>
 			</div>
-			<div className="flex flex-wrap items-center justify-between gap-2 border-t border-amber-200 bg-amber-100/40 px-3 py-2 dark:border-amber-500/30 dark:bg-amber-500/5">
-				<p className="text-xs text-amber-900/80 dark:text-amber-200/80">{t("hereToday")}</p>
-				<Button type="button" size="sm" variant="default" onClick={() => setConfirming(true)}>
+			<div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--ink)]/10 bg-[var(--ink)]/5 px-3 py-2">
+				<p className="text-xs text-[var(--ink)]/80">{t("hereToday")}</p>
+				<NoticeAction tone="warning" onClick={() => setConfirming(true)}>
 					<IconUserCheck /> {t("receiveToday")}
-				</Button>
+				</NoticeAction>
 			</div>
 
 			<Dialog open={confirming} onOpenChange={(open) => !busy && setConfirming(open)}>

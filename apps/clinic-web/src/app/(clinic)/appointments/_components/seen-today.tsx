@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useCurrentUser } from "@/components/current-user";
 import { DatePicker } from "@/components/date-picker";
-import { IconFolderOpen, IconReceiptText, IconUserCheck } from "@/components/icons";
+import { IconFolderOpen, IconReceiptText } from "@/components/icons";
 import { StatusPill } from "@/components/status-pill";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -20,9 +20,11 @@ import { dossierHref, formatFileNumber, fullName, sourceLabel, coverageLabel } f
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { AppointmentActs } from "./appointment-acts";
+import { AppointmentNoteVerify } from "./appointment-note-verify";
 import { VisitSheet } from "./visit-sheet";
 import { useWaiting } from "./use-today";
 import { can } from "@/lib/permissions";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 /** What is left to pay on a visit: null when settled. */
 const dueOf = (a: Appointment) => (a.charge ? Math.max(0, a.charge.total - a.charge.paid) : null);
@@ -55,7 +57,9 @@ export function SeenToday() {
 		router.replace(`${pathname}?${query}`, { scroll: false });
 	};
 	const { seen, isPending, isError } = useWaiting(isToday ? undefined : day);
-	const doctor = can(useCurrentUser(), "medical");
+	const user = useCurrentUser();
+	const doctor = can(user, "medical");
+	const canBook = can(user, "agenda");
 	const [detail, setDetail] = useState<string | null>(null);
 	const toCheckOut = seen.filter((a) => !settled(a)).length;
 
@@ -88,12 +92,12 @@ export function SeenToday() {
 				<p className="text-destructive text-sm">{waitingText("loadError")}</p>
 			) : seen.length === 0 ? (
 				<div className="bg-card flex flex-col items-center gap-2 rounded-xl border px-6 py-16 text-center">
-					<IconUserCheck className="text-muted-foreground size-6" />
+					<CabinovaMascot size={72} />
 					<p className="font-medium">{isToday ? t("empty") : t("emptyOn", { date: fmt.date(`${day}T12:00:00`) })}</p>
 					{isToday && <p className="text-muted-foreground max-w-sm text-sm">{t("emptyHint")}</p>}
 				</div>
 			) : (
-				<SeenTable seen={seen} doctor={doctor} onDetail={setDetail} />
+				<SeenTable seen={seen} doctor={doctor} canBook={canBook} onDetail={setDetail} />
 			)}
 
 			<VisitSheet appointmentId={detail} onOpenChange={(open) => !open && setDetail(null)} />
@@ -104,13 +108,19 @@ export function SeenToday() {
 function SeenTable({
 	seen,
 	doctor,
+	canBook,
 	onDetail,
 }: {
 	seen: Appointment[];
 	doctor: boolean;
+	/** The desk books the doctor's Note RDV from here. */
+	canBook: boolean;
 	onDetail: (id: string) => void;
 }) {
 	const patientHref = usePatientHref();
+	// A patient seen twice: the Note RDV button only on their latest visit (the list is latest first).
+	const latestOf = new Map<string, string>();
+	for (const a of seen) if (!latestOf.has(a.patient.id)) latestOf.set(a.patient.id, a.id);
 	const t = useTranslations("agenda.seen");
 	const common = useTranslations("common");
 	const fmt = useFormat();
@@ -227,6 +237,7 @@ function SeenTable({
 												</Link>
 											</Button>
 										)}
+										{canBook && latestOf.get(a.patient.id) === a.id && <AppointmentNoteVerify patient={a.patient} />}
 										<Button size="sm" variant={paid ? "outline" : "default"} onClick={() => onDetail(a.id)}>
 											<IconReceiptText /> {t("account")}
 										</Button>

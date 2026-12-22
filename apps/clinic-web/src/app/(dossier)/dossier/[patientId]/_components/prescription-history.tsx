@@ -8,6 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { PastPrescription } from "@/lib/prescriptions";
 import { useFormat } from "@/lib/use-format";
 import { PrintLink } from "@/components/print-dialog";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 /** Ordonnance outside a visit: the patient's ordonnances, newest first, each to reprint. */
 export function PrescriptionHistory({
@@ -27,7 +28,7 @@ export function PrescriptionHistory({
 	if (written.length === 0) {
 		return (
 			<div className="bg-card flex flex-col items-center gap-2 rounded-xl border px-6 py-14 text-center">
-				<IconPill className="text-muted-foreground size-6" />
+				<CabinovaMascot size={72} />
 				<p className="font-medium">{t("empty")}</p>
 				<p className="text-muted-foreground max-w-sm text-sm">{t("emptyHint")}</p>
 			</div>

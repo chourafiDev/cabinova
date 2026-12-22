@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -164,12 +165,9 @@ export function PurgeDialog({
 					</DialogTitle>
 					<DialogDescription>{t("hint")}</DialogDescription>
 				</DialogHeader>
-				<div className="border-destructive/30 bg-destructive/5 text-destructive grid gap-1 rounded-lg border p-3 text-sm">
-					<p className="flex items-center gap-1.5 font-medium">
-						<IconWarning className="size-4 shrink-0" /> {t("irreversible")}
-					</p>
-					<p className="text-destructive/90 text-xs">{t("what")}</p>
-				</div>
+				<Notice tone="danger" size="sm" icon={IconWarning} title={t("irreversible")}>
+					{t("what")}
+				</Notice>
 				<form
 					id="purge-form"
 					className="grid gap-1.5"

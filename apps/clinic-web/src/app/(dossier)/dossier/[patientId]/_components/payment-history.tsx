@@ -4,13 +4,14 @@ import { ActBadges } from "@/components/act-badge";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { IconPrinter, IconReceipt, IconWallet } from "@/components/icons";
+import { IconPrinter, IconReceipt } from "@/components/icons";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api-client";
 import type { PatientAccount } from "@/lib/payments";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { PrintLink } from "@/components/print-dialog";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 /**
  * Prix consultation outside a visit: every visit's acts, what was paid and
@@ -31,7 +32,7 @@ export function PaymentHistory({ patientId }: { patientId: string }) {
 	if (data.visits.length === 0) {
 		return (
 			<div className="bg-card flex flex-col items-center gap-2 rounded-xl border px-6 py-14 text-center">
-				<IconWallet className="text-muted-foreground size-6" />
+				<CabinovaMascot size={72} />
 				<p className="font-medium">{t("empty")}</p>
 				<p className="text-muted-foreground max-w-sm text-sm">{t("emptyHint")}</p>
 			</div>

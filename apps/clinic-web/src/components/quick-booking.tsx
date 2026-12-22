@@ -18,28 +18,45 @@ import type { AgendaSettings } from "@/lib/settings";
 /** Window event that opens the booking dialog over the current page. */
 const QUICK_BOOKING_EVENT = "cabinova:book";
 
+/** A booking started from something already decided (a doctor's Note RDV). */
+export type BookingPlan = {
+	/** "YYYY-MM-DD": the day the form opens on. */
+	date?: string;
+	reason?: string;
+	notes?: string;
+	practitionerId?: string;
+	/** Once booked, with the new appointment's id. */
+	onBooked?: (appointmentId: string) => Promise<unknown> | void;
+};
+type BookingRequest = { patient: PickedPatient | null; plan?: BookingPlan };
+
 /**
  * A patient calls: the appointment is booked from wherever the desk is,
  * over the current page (patient search or a new file, the day's
- * appointments beside the form). The patient, when already known.
+ * appointments beside the form). The patient, when already known; a plan
+ * fills the form in (the desk still picks the slot).
  */
-export function openQuickBooking(patient?: PickedPatient) {
-	window.dispatchEvent(new CustomEvent<PickedPatient | null>(QUICK_BOOKING_EVENT, { detail: patient ?? null }));
+export function openQuickBooking(patient?: PickedPatient, plan?: BookingPlan) {
+	window.dispatchEvent(
+		new CustomEvent<BookingRequest>(QUICK_BOOKING_EVENT, { detail: { patient: patient ?? null, plan } }),
+	);
 }
 
 /** The booking dialog for the whole app (clinic layout): opened by openQuickBooking. */
 export function QuickBooking({ openingHours }: { openingHours: OpeningHours }) {
 	const user = useCurrentUser();
 	const allowed = can(user, "agenda");
-	const [booking, setBooking] = useState<{ key: number; patient: PickedPatient | null } | null>(null);
+	const [booking, setBooking] = useState<({ key: number } & BookingRequest) | null>(null);
 	const [selectedDate, setSelectedDate] = useState(() => new Date());
 	const open = booking !== null;
 
 	useEffect(() => {
 		if (!allowed) return;
 		const onBook = (e: Event) => {
-			setSelectedDate(new Date());
-			setBooking((b) => ({ key: (b?.key ?? 0) + 1, patient: (e as CustomEvent<PickedPatient | null>).detail }));
+			const { patient, plan } = (e as CustomEvent<BookingRequest>).detail;
+			// The planned day at noon: no time zone moves it to the day before.
+			setSelectedDate(plan?.date ? new Date(`${plan.date}T12:00:00`) : new Date());
+			setBooking((b) => ({ key: (b?.key ?? 0) + 1, patient, plan }));
 		};
 		window.addEventListener(QUICK_BOOKING_EVENT, onBook);
 		return () => window.removeEventListener(QUICK_BOOKING_EVENT, onBook);
@@ -97,6 +114,8 @@ export function QuickBooking({ openingHours }: { openingHours: OpeningHours }) {
 			<AppointmentFormDialog
 				key={booking.key}
 				patient={booking.patient ?? undefined}
+				prefill={booking.plan}
+				onBooked={booking.plan?.onBooked}
 				dayView
 				open
 				onOpenChange={(next) => !next && setBooking(null)}

@@ -15,6 +15,8 @@ export type Letterhead = {
 	color: string;
 	/** The logo, faint, behind the text. */
 	watermark: boolean;
+	/** How faint, in % (WATERMARK_OPACITY). */
+	watermarkOpacity: number;
 	/** data:image/… URL, or null. */
 	logo: string | null;
 	fr: LetterheadSide;
@@ -24,6 +26,9 @@ export type Letterhead = {
 };
 
 export const LETTERHEAD_KEY = ["letterhead"] as const;
+
+/** The watermark's opacity, in % (dto.ts takes 3 to 30). */
+export const WATERMARK_OPACITY = { min: 3, max: 30, default: 7 } as const;
 
 /** Accent colours offered (any other in the colour field). */
 export const LETTERHEAD_COLORS = ["#0f766e", "#0e7490", "#1d4ed8", "#4338ca", "#613f75", "#be123c", "#b45309", "#334155"];
@@ -40,6 +45,7 @@ export function draftLetterhead(doctor: string, specialty: string | null): Lette
 	return {
 		color: LETTERHEAD_COLORS[0],
 		watermark: true,
+		watermarkOpacity: WATERMARK_OPACITY.default,
 		logo: null,
 		fr: { ...EMPTY_SIDE, name: `Dr. ${doctor.replace(/^\s*(dr|docteur)\.?\s+/i, "")}`, lines: specialty ? [specialty] : [] },
 		ar: { ...EMPTY_SIDE },

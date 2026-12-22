@@ -3,6 +3,7 @@ import {
   moroccoHolidayOn,
   moroccoZone,
 } from '@cabinova/morocco-time';
+import { pendingNoteOf } from '../patients/appointment-notes.js';
 import type { Pool, PoolClient } from '@neondatabase/serverless';
 import {
   BadRequestException,
@@ -48,7 +49,8 @@ const APPOINTMENT = `
      from charges c where c.appointment_id = a.id) as charge,
   json_build_object('id', p.id, 'firstName', p.first_name, 'lastName', p.last_name,
     'fileNumber', p.file_number, 'phone', p.phone, 'birthDate', to_char(p.birth_date, 'YYYY-MM-DD'),
-    'sex', p.sex, 'source', p.source, 'coverage', p.coverage, 'noShows', ${noShowsOf('p.id')}) as patient,
+    'sex', p.sex, 'source', p.source, 'coverage', p.coverage, 'noShows', ${noShowsOf('p.id')},
+    'appointmentNote', ${pendingNoteOf('p.id')}) as patient,
   json_build_object('id', u.id, 'name', u.name) as practitioner`;
 const FROM = `appointments a
   join patients p on p.id = a.patient_id

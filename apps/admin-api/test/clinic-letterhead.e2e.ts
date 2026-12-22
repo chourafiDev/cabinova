@@ -82,6 +82,8 @@ describe('clinic: letterhead', () => {
       .expect(200);
     expect(saved).toEqual({
       ...LETTERHEAD,
+      // Not sent: the usual faintness.
+      watermarkOpacity: 7,
       fr: {
         name: 'Dr. Hind OUAKRIM',
         lines: ['Spécialiste en endocrinologie', 'Diabétologie et nutrition'],
@@ -102,12 +104,24 @@ describe('clinic: letterhead', () => {
       { logo: 'https://example.com/logo.png' },
       { color: 'red' },
       { footer: 'x'.repeat(5_001) },
+      { watermarkOpacity: 2 },
+      { watermarkOpacity: 31 },
+      { watermarkOpacity: 12.5 },
     ]) {
       await cab(owner)
         .put('/letterhead')
         .send({ ...LETTERHEAD, ...bad })
         .expect(400);
     }
+  });
+
+  it('keeps the watermark opacity the doctor chose', async () => {
+    const { body } = await cab(owner)
+      .put('/letterhead')
+      .send({ ...LETTERHEAD, watermarkOpacity: 18 })
+      .expect(200);
+    expect(body.watermarkOpacity).toBe(18);
+    expect((await cab(owner).get('/letterhead').expect(200)).body.letterhead.watermarkOpacity).toBe(18);
   });
 
   it('takes a logo of a few hundred KB (body over 100 KB)', async () => {

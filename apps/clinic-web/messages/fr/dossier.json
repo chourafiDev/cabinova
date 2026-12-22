@@ -593,5 +593,30 @@
     "printAll": "Imprimer tout et fermer"
   },
   "loadingOverlay": "Dossier en chargement…",
-  "loadingOverlayHint": "Antécédents, constantes et historique du patient"
+  "loadingOverlayHint": "Antécédents, constantes et historique du patient",
+  "appointmentNote": {
+    "button": "Note RDV",
+    "title": "Note de rendez-vous",
+    "hint": "Pour l’assistante : le prochain rendez-vous à fixer. Elle vérifie le jour et le réserve.",
+    "act": "Acte",
+    "actPlaceholder": "Choisir l’acte…",
+    "in": "Dans",
+    "days": "Jours",
+    "months": "Mois",
+    "inDays": "{count, plural, one {dans # jour} other {dans # jours}}",
+    "inMonths": "dans {count} mois",
+    "around": "Vers le {date}",
+    "amountHint": "Entre 1 et 365.",
+    "note": "Mot pour l’assistante (facultatif)",
+    "notePlaceholder": "Ex. à jeun, avec le bilan…",
+    "cancel": "Annuler",
+    "save": "Envoyer la note",
+    "saved": "Note envoyée à l’assistante.",
+    "withdraw": "Retirer la note",
+    "withdrawn": "Note retirée.",
+    "error": "Action impossible.",
+    "editing": "Envoyée le {date} par {name} : modifiez-la ou retirez-la.",
+    "update": "Enregistrer",
+    "updated": "Note modifiée."
+  }
 }

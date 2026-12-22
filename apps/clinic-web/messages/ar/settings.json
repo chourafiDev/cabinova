@@ -173,6 +173,8 @@
       "patient_update": "عدّل ملف",
       "patient_archive": "أرشف ملف",
       "patient_purge": "حذف نهائيًا ملف",
+      "appointment_note_create": "طلب موعدًا لـ",
+      "appointment_note_update": "عدّل الموعد المطلوب لـ",
       "patient_restore": "استعاد ملف",
       "patient_medical_update": "عدّل الملف الطبي لـ",
       "appointment_create": "حدد موعدًا لـ",
@@ -663,6 +665,7 @@
       "customColor": "لون آخر",
       "watermark": "الشعار كعلامة مائية",
       "watermarkHint": "الشعار باهتًا جدًا خلف النص.",
+      "watermarkOpacity": "الشفافية",
       "sample": "مثال: المحتوى الحقيقي يأتي من كل وثيقة."
     },
     "documents": {

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
-import { IconCalendarClock, IconEdit, IconMoreVertical, IconPlus, IconRestore, IconSpinner, IconTimer, IconTrash } from "@/components/icons";
+import { IconEdit, IconMoreVertical, IconPlus, IconRestore, IconSpinner, IconTimer, IconTrash } from "@/components/icons";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import type { ExpenseType, RecurringExpense } from "@/lib/expenses";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { ChargeFields, type ChargeErrors, checkDraft, draftOf, NoteField } from "./charge-fields";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 /** The charges that come back every month (Loyer, CNSS, internet…). */
 export function RecurringManager({
@@ -52,7 +53,7 @@ export function RecurringManager({
 			</header>
 			{recurring.length === 0 ? (
 				<div className={cn(SHEET, "grid place-items-center gap-1 px-6 py-14 text-center")}>
-					<IconCalendarClock className="text-muted-foreground mb-2 size-6" />
+					<CabinovaMascot size={72} />
 					<p className="font-medium">{t("empty")}</p>
 					<p className="text-muted-foreground max-w-sm text-sm">{t("emptyHint")}</p>
 				</div>

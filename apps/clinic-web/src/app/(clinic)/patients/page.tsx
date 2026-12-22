@@ -24,6 +24,7 @@ import { spaceLabel } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 import { PatientsSearch } from "./_components/patients-search";
 import { can } from "@/lib/permissions";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 export const generateMetadata = () => pageTitle("patients");
 
@@ -125,7 +126,7 @@ export default async function PatientsPage({ searchParams }: PageProps<"/patient
 			<div className="bg-card overflow-hidden rounded-xl border">
 				{data.length === 0 ? (
 					<div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
-						<IconUsers className="text-muted-foreground size-6" />
+						<CabinovaMascot size={72} />
 						<p className="font-medium">
 							{t(search ? "empty.search" : `empty.${status}`)}
 						</p>

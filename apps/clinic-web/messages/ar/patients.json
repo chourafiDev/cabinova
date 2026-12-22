@@ -381,5 +381,13 @@
     "saved": "تم الحفظ",
     "readingOf": "السكر {slot}، {day}",
     "removeDay": "حذف {day}"
+  },
+  "appointmentNotes": {
+    "title": "موعد يجب تحديده",
+    "from": "موعد يجب تحديده · طلبه {doctor}",
+    "plan": "{act}، {delay}: في حدود {date}",
+    "inDays": "بعد {count} يوم",
+    "inMonths": "بعد {count} شهر",
+    "verify": "تحقّق"
   }
 }

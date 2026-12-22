@@ -8,7 +8,6 @@ import { useCurrentUser } from "@/components/current-user";
 import { MotifTags } from "@/components/motif-picker";
 import { EmptyValue } from "@/components/empty-value";
 import {
-	IconClock,
 	IconFolderOpen,
 	IconHeartPulse,
 	IconLogout,
@@ -52,6 +51,7 @@ import { AppointmentActs } from "./appointment-acts";
 import { useWaiting } from "./use-today";
 import { VitalsSheet } from "./vitals-sheet";
 import { WalkInSheet } from "./walk-in-sheet";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 /** Past this, an arrival after the appointment time is late. */
 const LATE_AFTER_MINUTES = 5;
@@ -112,7 +112,7 @@ export function WaitingRoom({
 				<p className="text-destructive text-sm">{t("loadError")}</p>
 			) : waiting.length === 0 ? (
 				<div className="bg-card flex flex-col items-center gap-2 rounded-xl border px-6 py-16 text-center">
-					<IconClock className="text-muted-foreground size-6" />
+					<CabinovaMascot size={72} />
 					<p className="font-medium">{t("empty")}</p>
 					<p className="text-muted-foreground max-w-sm text-sm">
 						{t("emptyHint")}

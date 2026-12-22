@@ -4,13 +4,13 @@ import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { parseAsString, useQueryState } from "nuqs";
 import { useState } from "react";
-import { IconChat } from "@/components/icons";
 import { api } from "@/lib/api-client";
 import { type Conversation, CONVERSATIONS_KEY, LIST_POLL_MS } from "@/lib/chat";
 import { cn } from "@/lib/utils";
 import { ConversationList } from "./conversation-list";
 import { NewConversationDialog } from "./new-conversation-dialog";
 import { Thread } from "./thread";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 /**
  * Messages: the staff's conversations beside the open one (?c=). On a
@@ -45,7 +45,7 @@ export function MessagesView() {
 					<Thread key={open.id} conversation={open} onBack={() => void setOpenId(null)} />
 				) : (
 					<div className="text-muted-foreground m-auto flex max-w-xs flex-col items-center gap-2 p-6 text-center">
-						<IconChat className="size-8" />
+						<CabinovaMascot size={72} />
 						<p className="text-foreground font-medium">{t("noneOpen")}</p>
 						<p className="text-sm">{t("noneOpenHint")}</p>
 					</div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { EmptyValue } from "@/components/empty-value";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -156,10 +157,12 @@ export function VitalsForm({
 		<form onSubmit={submit} noValidate className="grid gap-4">
 			{existing && (
 				// In the warning colour: these values are already saved, the button corrects them.
-				<p className="border-warning/60 bg-warning/15 text-warning-strong dark:text-warning flex items-center gap-2 rounded-lg border px-3 py-2 text-sm font-medium">
-					<IconHistory className="size-4 shrink-0" />
-					{t("visitTaken", { time: format.clock(existing.measuredAt), name: existing.recordedBy ?? "—" })}
-				</p>
+				<Notice
+					tone="warning"
+					size="sm"
+					icon={IconHistory}
+					title={t("visitTaken", { time: format.clock(existing.measuredAt), name: existing.recordedBy ?? "—" })}
+				/>
 			)}
 			{SECTIONS.map(({ key, measures }) => {
 				const Icon = ICONS[key];

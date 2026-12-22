@@ -1,4 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
+import type { PendingNote } from "./appointment-notes";
 import {
   addDays,
   endOfMonth,
@@ -90,6 +91,8 @@ export type Appointment = {
 		coverage: string;
 		/** Missed appointments ("Absent"); flagged from NO_SHOW_RISK. */
 		noShows: number;
+		/** The doctor's Note RDV waiting to be booked (one at a time). */
+		appointmentNote?: PendingNote | null;
 	};
 	practitioner: { id: string; name: string };
 };

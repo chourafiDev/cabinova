@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 import { EmptyValue } from "@/components/empty-value";
-import { IconChevronLeft, IconChevronRight, IconEdit, IconPlus, IconReceipt, IconSpinner, IconTrash } from "@/components/icons";
+import { IconChevronLeft, IconChevronRight, IconEdit, IconPlus, IconSpinner, IconTrash } from "@/components/icons";
 import { FRAME, SHEET } from "@/components/panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import type { Expense, ExpensesPage, ExpenseType } from "@/lib/expenses";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
 import { ExpenseDialog } from "./expense-dialog";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 export function NewExpenseButton({ types, spaceName }: { types: ExpenseType[]; spaceName: string }) {
 	const t = useTranslations("expenses");
@@ -57,7 +58,7 @@ export function ExpensesTable({
 		return (
 			<div className={FRAME}>
 				<div className={cn(SHEET, "grid place-items-center gap-1 px-6 py-14 text-center")}>
-					<IconReceipt className="text-muted-foreground mb-2 size-6" />
+					<CabinovaMascot size={72} />
 					<p className="font-medium">{t("empty")}</p>
 					<p className="text-muted-foreground max-w-sm text-sm">{filtered ? t("emptyFiltered") : t("emptyHint")}</p>
 				</div>

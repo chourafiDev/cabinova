@@ -67,6 +67,7 @@ import { DeepseekClient } from './assistant/deepseek.client.js';
 import { AssistantTools } from './assistant/tools.js';
 import { CatalogModule } from './database/catalog.module.js';
 import { LabTestsController } from './lab-tests/lab-tests.controller.js';
+import { AppointmentNotesController } from './patients/appointment-notes.controller.js';
 import { FeaturesService } from './features/features.service.js';
 import { MedicinesDbModule } from './database/medicines.module.js';
 import { MailService } from './mail/mail.service.js';
@@ -131,6 +132,7 @@ import { TenancyService } from './tenancy/tenancy.service.js';
     PatientSourcesController,
     CoveragesController,
     LabTestsController,
+    AppointmentNotesController,
     AppointmentMotifsController,
     PhrasesController,
     PrescriptionsController,

@@ -157,5 +157,8 @@
   "FEATURE_DISABLED": "هذه الميزة غير مشمولة في عرض العيادة.",
   "ASSISTANT_UNAVAILABLE": "المساعد لا يستجيب حالياً. أعد المحاولة بعد لحظة.",
   "ASSISTANT_CREDIT": "لم يعد لحساب المساعد رصيد: أخبر دعم Cabinova.",
-  "LAB_TEST_NOT_FOUND": "التحليل غير موجود."
+  "LAB_TEST_NOT_FOUND": "التحليل غير موجود.",
+  "APPOINTMENT_NOTE_NOT_FOUND": "ملاحظة الموعد غير موجودة.",
+  "APPOINTMENT_NOTE_ARCHIVED": "ملف مؤرشف: استعده لتحديد موعد له.",
+  "APPOINTMENT_NOTE_EXISTS": "لهذا المريض ملاحظة موعد: عدّلها."
 }

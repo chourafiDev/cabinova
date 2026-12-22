@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { UpcomingAppointmentNotice } from "@/components/upcoming-appointment-notice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
@@ -189,10 +190,9 @@ function WalkInForm({ practitioners, onDone }: { practitioners: Practitioner[]; 
 						</Field>
 
 						{present ? (
-							<p className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-								<IconWarning className="mt-0.5 size-4 shrink-0" />
-								{statusLabel(present.status)} · {t("alreadyHere")}
-							</p>
+							<Notice tone="warning" size="sm" icon={IconWarning} title={statusLabel(present.status)}>
+								{t("alreadyHere")}
+							</Notice>
 						) : gone ? (
 							<div className="grid gap-2 rounded-lg border bg-accent/50 p-3 text-sm">
 								<p className="flex items-start gap-2">

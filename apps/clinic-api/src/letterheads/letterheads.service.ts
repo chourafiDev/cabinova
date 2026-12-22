@@ -3,6 +3,9 @@ import type { Pool } from '@neondatabase/serverless';
 import { richOrNull } from '../common/rich-text.js';
 import type { LetterheadDto, LetterheadSideDto } from './dto.js';
 
+/** The watermark's opacity (%) before the doctor could choose it. */
+const WATERMARK_OPACITY = 7;
+
 const side = (s: LetterheadSideDto) => ({
   name: s.name,
   lines: s.lines,
@@ -35,6 +38,7 @@ export async function letterheadOf(db: Pool, practitionerId: string | null) {
   return {
     color: content.color,
     watermark: content.watermark,
+    watermarkOpacity: content.watermarkOpacity ?? WATERMARK_OPACITY,
     logo: content.logo,
     fr: side(content.fr),
     ar: side(content.ar),
@@ -53,6 +57,7 @@ export class LetterheadsService {
     const content = {
       color: dto.color,
       watermark: dto.watermark,
+      watermarkOpacity: dto.watermarkOpacity ?? WATERMARK_OPACITY,
       logo: dto.logo ?? null,
       fr: side(dto.fr),
       ar: side(dto.ar),

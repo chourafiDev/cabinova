@@ -31,6 +31,7 @@ import {
 	type LetterheadSide,
 	LOGO_MAX_LENGTH,
 	LOGO_MAX_PX,
+	WATERMARK_OPACITY,
 } from "@/lib/letterhead";
 import { hasText } from "@/lib/rich-text";
 import { cn } from "@/lib/utils";
@@ -259,6 +260,23 @@ function Editor({ saved, doctor, specialty }: { saved: Letterhead | null; doctor
 							/>
 							<span className="text-muted-foreground text-xs">{t("preview.watermarkHint")}</span>
 						</label>
+						{draft.watermark && draft.logo && (
+							<label className="mt-3 grid gap-1.5">
+								<span className="text-muted-foreground flex items-center justify-between text-xs">
+									{t("preview.watermarkOpacity")}
+									<span className="text-foreground font-medium tabular-nums">{draft.watermarkOpacity} %</span>
+								</span>
+								<input
+									type="range"
+									min={WATERMARK_OPACITY.min}
+									max={WATERMARK_OPACITY.max}
+									step={1}
+									value={draft.watermarkOpacity}
+									onChange={(e) => set({ watermarkOpacity: Number(e.target.value) })}
+									className="accent-primary w-full cursor-pointer"
+								/>
+							</label>
+						)}
 					</Option>
 					<p className="text-muted-foreground text-xs">{t("preview.sample")}</p>
 				</aside>

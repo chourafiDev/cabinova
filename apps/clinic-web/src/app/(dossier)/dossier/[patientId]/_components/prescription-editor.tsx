@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { cn } from "@/lib/utils";
 import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -476,9 +477,7 @@ export function PrescriptionEditor({
 						)}
 					</div>
 					{linesChanged && (
-						<p className="flex items-center gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-300">
-							<IconWarning className="size-3.5 shrink-0" /> {t("editor.linesChanged")}
-						</p>
+						<Notice tone="warning" size="sm" icon={IconWarning} title={t("editor.linesChanged")} />
 					)}
 					<RichTextEditor
 						id="rx-body"

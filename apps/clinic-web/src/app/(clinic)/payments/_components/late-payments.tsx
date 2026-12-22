@@ -4,7 +4,7 @@ import { FRAME, FRAME_HEADER, SHEET } from "@/components/panel";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { IconCalendarCheck, IconCheckCircle, IconClose, IconReceipt, IconSearch, IconWallet } from "@/components/icons";
+import { IconCalendarCheck, IconClose, IconReceipt, IconSearch, IconWallet } from "@/components/icons";
 import { KpiCard } from "../../_components/kpi-card";
 import { TableColumns } from "@/components/table-columns";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { useFormat } from "@/lib/use-format";
 import { CheckoutDialog } from "./checkout-dialog";
 import { can } from "@/lib/permissions";
 import { useCurrentUser } from "@/components/current-user";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 /** Whole days since the visit (outside render: React Compiler purity). */
 const daysLate = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
@@ -181,7 +182,7 @@ export function LatePayments() {
 				)}
 				{unpaid.length === 0 ? (
 					<div className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-						<IconCheckCircle className="size-6 text-emerald-600" />
+						<CabinovaMascot size={72} />
 						<p className="font-medium">{t("none")}</p>
 						<p className="text-muted-foreground text-sm">{t("noneHint")}</p>
 					</div>

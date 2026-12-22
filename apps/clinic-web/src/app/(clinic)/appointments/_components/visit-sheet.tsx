@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -13,6 +14,7 @@ import {
 	IconReceipt,
 	IconSignature,
 	IconSpinner,
+	IconWarning,
 } from "@/components/icons";
 import { ActBadge } from "@/components/act-badge";
 import { Badge } from "@/components/ui/badge";
@@ -361,9 +363,7 @@ function PaymentTab({ account }: { account: Account }) {
 							<p role="alert" className="text-destructive text-xs">{t("amountInvalid")}</p>
 						) : (
 							partial && (
-								<p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-									{t("restLater", { amount: mad(due - amount) })}
-								</p>
+								<Notice tone="warning" size="sm" icon={IconWarning} title={t("restLater", { amount: mad(due - amount) })} />
 							)
 						)}
 					</div>

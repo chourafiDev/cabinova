@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { ActBadge } from "@/components/act-badge";
 import { SHEET } from "@/components/panel";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -373,10 +374,7 @@ function CheckoutForm({
 					</Description>
 				</Head>
 
-				<p className="flex items-start gap-2 rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-300">
-					<IconCheckCircle className="mt-0.5 size-4 shrink-0" />
-					{t("settledNotice")}
-				</p>
+				<Notice tone="success" size="sm" icon={IconCheckCircle} title={t("settledNotice")} />
 
 				<section className="grid gap-2">
 					<h3 className="text-sm font-medium">{t("acts")}</h3>

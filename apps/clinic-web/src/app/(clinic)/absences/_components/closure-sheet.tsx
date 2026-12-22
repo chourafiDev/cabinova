@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -220,16 +221,10 @@ function ClosureForm({
 
 				{validDates && conflicts.data && (
 					conflicts.data.length === 0 ? (
-						<p className="flex items-center gap-2 rounded-lg border bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
-							<IconCalendarCheck className="size-4 shrink-0" /> {t("form.noConflicts")}
-						</p>
+						<Notice tone="success" size="sm" icon={IconCalendarCheck} title={t("form.noConflicts")} />
 					) : (
-						<div className="grid gap-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-							<p className="flex items-start gap-2 font-medium">
-								<IconWarning className="mt-0.5 size-4 shrink-0" />
-								{t("form.conflicts", { count: conflicts.data.length })}
-							</p>
-							<ul className="grid gap-1 ps-6 text-xs">
+						<Notice tone="warning" size="sm" icon={IconWarning} title={t("form.conflicts", { count: conflicts.data.length })}>
+							<ul className="grid gap-1 text-[var(--ink)]">
 								{conflicts.data.slice(0, 6).map((c) => (
 									<li key={c.id} className="flex justify-between gap-3">
 										<span className="truncate">{fullName(c.patient)}</span>
@@ -241,8 +236,8 @@ function ClosureForm({
 								))}
 								{conflicts.data.length > 6 && <li>{t("form.more", { count: conflicts.data.length - 6 })}</li>}
 							</ul>
-							<p className="text-xs">{t("form.conflictsHint")}</p>
-						</div>
+							<p className="mt-1.5">{t("form.conflictsHint")}</p>
+						</Notice>
 					)
 				)}
 			</FieldGroup>

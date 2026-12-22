@@ -36,6 +36,7 @@ import {
 } from "@/lib/documents";
 import { useFormat } from "@/lib/use-format";
 import { cn } from "@/lib/utils";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 const CATEGORY_ICONS: Record<DocumentCategory, AppIcon> = {
 	lab: IconLab,
@@ -240,7 +241,7 @@ export function DocumentsTab({ patientId, archived }: { patientId: string; archi
 				<Skeleton className="h-32" />
 			) : !all.length && !pending.length ? (
 				<div className="flex flex-col items-center gap-2 py-10 text-center">
-					<IconFolderOpen className="text-muted-foreground size-6" />
+					<CabinovaMascot size={72} />
 					<p className="text-sm font-medium">{t("empty")}</p>
 					<p className="text-muted-foreground max-w-xs text-xs">{t("emptyHint")}</p>
 				</div>

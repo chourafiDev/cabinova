@@ -9,7 +9,7 @@ import { useState } from "react";
 import { AppointmentStatusBadge } from "@/components/appointment-status-badge";
 import { DatePicker } from "@/components/date-picker";
 import { EmptyValue } from "@/components/empty-value";
-import { IconCalendar, IconSearch } from "@/components/icons";
+import { IconSearch } from "@/components/icons";
 import { TableColumns } from "@/components/table-columns";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +26,7 @@ import { useFormat } from "@/lib/use-format";
 import { AppointmentActs } from "./appointment-acts";
 import { DayRowActions } from "./day-row-actions";
 import { useToday } from "./use-today";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 const ALL = "all";
 const DEFAULT_STATUS: AppointmentStatus = "confirmed";
@@ -128,7 +129,7 @@ export function DayList({ practitioners }: { practitioners: Practitioner[] }) {
 				<p className="text-destructive text-sm">{t("loadError")}</p>
 			) : rows.length === 0 ? (
 				<div className="bg-card flex flex-col items-center gap-2 rounded-xl border px-6 py-16 text-center">
-					<IconCalendar className="text-muted-foreground size-6" />
+					<CabinovaMascot size={72} />
 					<p className="font-medium">{t("empty")}</p>
 					{filtered && (
 						<Button variant="outline" size="sm" onClick={reset}>

@@ -381,5 +381,13 @@
     "saved": "Enregistré",
     "readingOf": "Glycémie {slot}, {day}",
     "removeDay": "Supprimer le {day}"
+  },
+  "appointmentNotes": {
+    "title": "Rendez-vous à fixer",
+    "from": "Rendez-vous à fixer · demandé par {doctor}",
+    "plan": "{act}, {delay} : vers le {date}",
+    "inDays": "{count, plural, one {dans # jour} other {dans # jours}}",
+    "inMonths": "dans {count} mois",
+    "verify": "Vérifier"
   }
 }

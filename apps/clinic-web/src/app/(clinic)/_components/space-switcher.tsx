@@ -1,10 +1,12 @@
 "use client";
 
-import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
+import { useCurrentUser } from "@/components/current-user";
 import {
 	IconBuilding,
 	IconCheck,
@@ -36,16 +38,23 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+import {
+	SidebarMenu,
+	SidebarMenuButton,
+	SidebarMenuItem,
+} from "@/components/ui/sidebar";
 import { api } from "@/lib/api-client";
+import { can } from "@/lib/permissions";
 import type { ClinicSession, Space } from "@/lib/session";
 import { spaceLabel, switchSpace } from "@/lib/spaces";
 import { cn } from "@/lib/utils";
 import { SubscriptionDialog } from "./billing/subscription-dialog";
-import { can } from "@/lib/permissions";
-import { useCurrentUser } from "@/components/current-user";
 
-const initial = (name: string) => name.replace(/^(cabinet|espace)\s+/i, "").charAt(0).toUpperCase();
+const initial = (name: string) =>
+	name
+		.replace(/^(cabinet|espace)\s+/i, "")
+		.charAt(0)
+		.toUpperCase();
 
 const MANAGE = [
 	{ href: "/settings/cabinet", label: "cabinet", icon: IconBuilding },
@@ -84,7 +93,12 @@ export function SpaceSwitcher({
 	const canTeam = can(viewer, "team");
 	const canSettings = can(viewer, "settings");
 	const offerLine = canBilling
-		? [subscription.plan ? t("offer", { plan: subscription.plan }) : t("noOffer"), status && t(status)]
+		? [
+				subscription.plan
+					? t("offer", { plan: subscription.plan })
+					: t("noOffer"),
+				status && t(status),
+			]
 				.filter(Boolean)
 				.join(" · ")
 		: (cabinet.specialty ?? cabinet.city ?? `${cabinet.subdomain}.cabinova.ma`);
@@ -112,11 +126,12 @@ export function SpaceSwitcher({
 						<SidebarMenuButton
 							size="lg"
 							className="border border-white/10 h-10 px-0.5 hover:text-white data-[state=open]:text-white data-[state=open]:bg-sidebar-accent/10 bg-sidebar-accent/10 hover:bg-sidebar-accent/10 focus-visible:bg-sidebar-accent/10"
-							aria-label={t("switch", { cabinet: cabinet.name, space: current.name })}
+							aria-label={t("switch", {
+								cabinet: cabinet.name,
+								space: current.name,
+							})}
 						>
-							<span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-white text-sm font-semibold text-sidebar">
-								{initial(cabinet.name)}
-							</span>
+							<CabinovaMascot size={42} spinOnClick={false} className="-mx-1 mb-2" />
 							<span className="grid min-w-0 flex-1 leading-tight">
 								<span className="truncate font-semibold">{cabinet.name}</span>
 								<p className="text-sidebar-foreground/60 flex items-center gap-1 truncate text-xs">
@@ -127,12 +142,14 @@ export function SpaceSwitcher({
 							<IconChevronsUpDown className="text-sidebar-foreground/60 ms-auto size-4" />
 						</SidebarMenuButton>
 					</DropdownMenuTrigger>
-					<DropdownMenuContent align="start" sideOffset={6} className="w-80 p-2">
+					<DropdownMenuContent
+						align="start"
+						sideOffset={6}
+						className="w-80 p-2"
+					>
 						<div className="flex items-center gap-3 p-2">
-							<span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary text-lg font-semibold text-primary-foreground">
-								{initial(cabinet.name)}
-							</span>
-							<div className="grid min-w-0 flex-1 gap-0.5">
+							<CabinovaMascot size={50} spinOnClick={false} className="-translate-y-1 -mx-2" />
+							<div className="grid min-w-0 flex-1">
 								<p className="truncate font-semibold">{cabinet.name}</p>
 								<div className="text-muted-foreground flex min-w-0 items-center gap-1.5 text-xs">
 									<span className="truncate">{offerLine}</span>
@@ -155,14 +172,25 @@ export function SpaceSwitcher({
 							</div>
 						</div>
 
-						<div className={cn("grid gap-2 px-2 pt-1 pb-3", canTeam && "grid-cols-2")}>
-							<DropdownMenuItem asChild className="h-9 justify-center gap-2 rounded-lg border">
+						<div
+							className={cn(
+								"grid gap-2 px-2 pt-1 pb-3",
+								canTeam && "grid-cols-2",
+							)}
+						>
+							<DropdownMenuItem
+								asChild
+								className="h-9 justify-center gap-2 rounded-lg border"
+							>
 								<Link href="/settings">
 									<IconSettings className="size-4" /> {t("settings")}
 								</Link>
 							</DropdownMenuItem>
 							{canTeam && (
-								<DropdownMenuItem asChild className="h-9 justify-center gap-2 rounded-lg border">
+								<DropdownMenuItem
+									asChild
+									className="h-9 justify-center gap-2 rounded-lg border"
+								>
 									<Link href="/staff">
 										<IconUsers className="size-4" /> {t("team")}
 									</Link>
@@ -171,15 +199,25 @@ export function SpaceSwitcher({
 						</div>
 
 						<DropdownMenuSeparator />
-						<DropdownMenuLabel className="text-muted-foreground px-2 text-xs font-normal">{t("spaces")}</DropdownMenuLabel>
+						<DropdownMenuLabel className="text-muted-foreground px-2 text-xs font-normal">
+							{t("spaces")}
+						</DropdownMenuLabel>
 						{spaces.spaces.map((space) => (
-							<DropdownMenuItem key={space.id} onSelect={() => choose(space)} className="gap-2">
+							<DropdownMenuItem
+								key={space.id}
+								onSelect={() => choose(space)}
+								className="gap-2"
+							>
 								<p className="!text-brand text-brand bg-muted flex size-6 shrink-0 items-center justify-center rounded-md text-xs font-medium">
 									{initial(space.name)}
 								</p>
 								<span className="grid min-w-0 flex-1 leading-tight">
 									<span className="truncate">{space.name}</span>
-									{space.city && <span className="text-muted-foreground truncate text-xs">{space.city}</span>}
+									{space.city && (
+										<span className="text-muted-foreground truncate text-xs">
+											{space.city}
+										</span>
+									)}
 								</span>
 								{pending === space.id ? (
 									<IconSpinner className="size-4 animate-spin" />
@@ -192,11 +230,14 @@ export function SpaceSwitcher({
 						{canSettings && (
 							<>
 								<DropdownMenuSeparator />
-								<DropdownMenuLabel className="text-muted-foreground px-2 text-xs font-normal">{t("manageTitle")}</DropdownMenuLabel>
+								<DropdownMenuLabel className="text-muted-foreground px-2 text-xs font-normal">
+									{t("manageTitle")}
+								</DropdownMenuLabel>
 								{MANAGE.map((item) => (
 									<DropdownMenuItem key={item.href} asChild className="gap-2.5">
 										<Link href={item.href}>
-											<item.icon className="text-muted-foreground size-4" /> {t(item.label)}
+											<item.icon className="text-muted-foreground size-4" />{" "}
+											{t(item.label)}
 										</Link>
 									</DropdownMenuItem>
 								))}
@@ -212,15 +253,25 @@ export function SpaceSwitcher({
 						)}
 					</DropdownMenuContent>
 				</DropdownMenu>
-				{canSettings && <NewSpaceDialog open={creating} onOpenChange={setCreating} />}
-				{canBilling && <SubscriptionDialog open={billing} onOpenChange={setBilling} />}
+				{canSettings && (
+					<NewSpaceDialog open={creating} onOpenChange={setCreating} />
+				)}
+				{canBilling && (
+					<SubscriptionDialog open={billing} onOpenChange={setBilling} />
+				)}
 			</SidebarMenuItem>
 		</SidebarMenu>
 	);
 }
 
 /** Owner only: a new branch. Its patients, team and agenda start empty. */
-function NewSpaceDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+function NewSpaceDialog({
+	open,
+	onOpenChange,
+}: {
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) {
 	const router = useRouter();
 	const [v, setV] = useState({ name: "", city: "", address: "", phone: "" });
 	const [error, setError] = useState<string | null>(null);
@@ -252,9 +303,7 @@ function NewSpaceDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
 				<form onSubmit={save} className="grid gap-4">
 					<DialogHeader>
 						<DialogTitle>{t("new")}</DialogTitle>
-						<DialogDescription>
-							{t("newDescription")}
-						</DialogDescription>
+						<DialogDescription>{t("newDescription")}</DialogDescription>
 					</DialogHeader>
 					<FieldGroup className="gap-4">
 						<Field>
@@ -270,7 +319,11 @@ function NewSpaceDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
 						<div className="grid gap-4 sm:grid-cols-2">
 							<Field>
 								<FieldLabel htmlFor="space-city">{t("city")}</FieldLabel>
-								<Input id="space-city" value={v.city} onChange={(e) => setV({ ...v, city: e.target.value })} />
+								<Input
+									id="space-city"
+									value={v.city}
+									onChange={(e) => setV({ ...v, city: e.target.value })}
+								/>
 							</Field>
 							<Field>
 								<FieldLabel htmlFor="space-phone">{t("phone")}</FieldLabel>
@@ -284,7 +337,11 @@ function NewSpaceDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
 						</div>
 						<Field>
 							<FieldLabel htmlFor="space-address">{t("address")}</FieldLabel>
-							<Input id="space-address" value={v.address} onChange={(e) => setV({ ...v, address: e.target.value })} />
+							<Input
+								id="space-address"
+								value={v.address}
+								onChange={(e) => setV({ ...v, address: e.target.value })}
+							/>
 						</Field>
 					</FieldGroup>
 					{error && (
@@ -293,7 +350,11 @@ function NewSpaceDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (
 						</p>
 					)}
 					<DialogFooter>
-						<Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
+						<Button
+							type="button"
+							variant="outline"
+							onClick={() => onOpenChange(false)}
+						>
 							{t("cancel")}
 						</Button>
 						<Button type="submit" disabled={saving}>

@@ -173,6 +173,8 @@
       "patient_update": "a modifié le dossier de",
       "patient_archive": "a archivé le dossier de",
       "patient_purge": "a supprimé définitivement le dossier de",
+      "appointment_note_create": "a demandé un rendez-vous pour",
+      "appointment_note_update": "a modifié le rendez-vous demandé pour",
       "patient_restore": "a restauré le dossier de",
       "patient_medical_update": "a modifié le profil médical de",
       "appointment_create": "a pris un rendez-vous pour",
@@ -663,6 +665,7 @@
       "customColor": "Autre couleur",
       "watermark": "Logo en filigrane",
       "watermarkHint": "Le logo, très pâle, derrière le texte.",
+      "watermarkOpacity": "Opacité",
       "sample": "Exemple : le contenu réel vient de chaque document."
     },
     "documents": {

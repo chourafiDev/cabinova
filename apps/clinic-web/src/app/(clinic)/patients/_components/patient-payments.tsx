@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -21,22 +22,25 @@ const useAccount = (patientId: string) =>
 	});
 
 /** Overview: what the patient still owes, when anything. */
+const RingingWallet = ({ className }: { className?: string }) => (
+	<IconWallet className={cn(className, "animate-signal-ring origin-top motion-reduce:animate-none")} />
+);
+
 export function PatientBalance({ patientId }: { patientId: string }) {
 	const { data } = useAccount(patientId);
 	const t = useTranslations("patients.account");
 	const format = useFormat();
 	if (!data || data.balance <= 0) return null;
 	return (
-		// A signal, so it isn't missed: the whole banner vibrates and pulses, its icon rings (off with reduced motion).
-		<p
-			role="status"
-			className="animate-signal flex items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 [--signal-border:var(--color-amber-200)] [--signal-peak:var(--color-amber-200)] [--signal-rest:var(--color-amber-50)] motion-reduce:animate-none dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200 dark:[--signal-border:var(--color-amber-900)] dark:[--signal-peak:var(--color-amber-900)] dark:[--signal-rest:var(--color-amber-950)]"
-		>
-			<IconWallet className="animate-signal-ring size-4 shrink-0 origin-top motion-reduce:animate-none" />
-			<span>
-				{t("due")} <strong className="tabular-nums">{format.mad(data.balance)}</strong>
-			</span>
-		</p>
+		<Notice
+			tone="warning"
+			icon={RingingWallet}
+			title={
+				<>
+					{t("due")} <span className="tabular-nums">{format.mad(data.balance)}</span>
+				</>
+			}
+		/>
 	);
 }
 

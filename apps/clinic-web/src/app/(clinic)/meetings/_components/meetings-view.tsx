@@ -52,6 +52,7 @@ import {
 import { useFormat } from "@/lib/use-format";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
+import { CabinovaMascot } from "@/components/cabinova-mascot";
 
 const STATUS_STYLES: Record<MeetingStatus, string> = {
 	live: "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
@@ -111,9 +112,7 @@ export function MeetingsView({
 				</h2>
 				{data.upcoming.length === 0 ? (
 					<div className="bg-card flex flex-col items-center gap-2 rounded-xl border px-6 py-12 text-center">
-						<span className="bg-muted flex size-11 items-center justify-center rounded-full">
-							<IconVideo className="text-muted-foreground size-5" />
-						</span>
+						<CabinovaMascot size={72} />
 						<p className="font-medium">{t("empty")}</p>
 						<p className="text-muted-foreground max-w-sm text-sm">
 							{isOwner ? t("emptyOwner") : t("emptyStaff")}

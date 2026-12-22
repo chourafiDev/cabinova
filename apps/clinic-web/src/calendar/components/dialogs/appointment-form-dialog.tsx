@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice, NoticeAction } from "@/components/notice";
 import { UpcomingAppointmentNotice } from "@/components/upcoming-appointment-notice";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -107,10 +108,16 @@ export function AppointmentFormDialog({
 	patient,
 	patientLocked = false,
 	dayView = false,
+	prefill,
+	onBooked,
 	open,
 	onOpenChange: setOpen,
 }: {
 	event?: IEvent;
+	/** A new appointment started from a doctor's Note RDV: its act, comment and doctor. */
+	prefill?: { reason?: string; notes?: string; practitionerId?: string };
+	/** After a new appointment is saved, with its id. */
+	onBooked?: (appointmentId: string) => Promise<unknown> | void;
 	patient?: PickedPatient;
 	/** Booked from the patient's dossier: the patient is set, no picker. */
 	patientLocked?: boolean;
@@ -167,12 +174,16 @@ export function AppointmentFormDialog({
 		return {
 			patient: patient ?? null,
 			practitionerId:
-				selectedUserId !== "all" ? selectedUserId : (users[0]?.id ?? ""),
+				prefill?.practitionerId && users.some((u) => u.id === prefill.practitionerId)
+					? prefill.practitionerId
+					: selectedUserId !== "all"
+						? selectedUserId
+						: (users[0]?.id ?? ""),
 			date: formatDay(startDate ?? selectedDate, "yyyy-MM-dd"),
 			time: `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`,
 			duration: defaultDuration,
-			reason: "",
-			notes: "",
+			reason: prefill?.reason ?? "",
+			notes: prefill?.notes ?? "",
 			motifs: [],
 		};
 	};
@@ -252,7 +263,7 @@ export function AppointmentFormDialog({
 	const save = async (values: Values, allowOverlap: boolean) => {
 		const startsAt = new Date(`${values.date}T${values.time}`);
 		try {
-			await api(event ? `/appointments/${event.id}` : "/appointments", {
+			const saved = await api<{ id: string }>(event ? `/appointments/${event.id}` : "/appointments", {
 				method: event ? "PUT" : "POST",
 				body: JSON.stringify({
 					patientId: values.patient!.id,
@@ -265,6 +276,7 @@ export function AppointmentFormDialog({
 					allowOverlap,
 				}),
 			});
+			if (!event) await onBooked?.(saved.id);
 			toast.success(event ? t("edited") : t("added"));
 			await queryClient.invalidateQueries({ queryKey: APPOINTMENTS_KEY });
 			setOpen(false);
@@ -565,27 +577,24 @@ export function AppointmentFormDialog({
 							</p>
 						)}
 						{overlap && (
-							<div
+							<Notice
+								tone="warning"
+								size="sm"
 								role="alert"
-								className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
-							>
-								<IconWarning className="mt-0.5 size-4 shrink-0" />
-								<div className="grid gap-2">
-									<p>
-										{overlap} {t("bookQuestion")}
-									</p>
-									<Button
-										type="button"
-										size="sm"
-										variant="outline"
-										className="w-fit bg-background"
+								icon={IconWarning}
+								title={overlap}
+								action={
+									<NoticeAction
+										tone="warning"
 										disabled={isSubmitting || !!outsideHours}
 										onClick={form.handleSubmit((values) => save(values, true))}
 									>
 										{t("bookAnyway")}
-									</Button>
-								</div>
-							</div>
+									</NoticeAction>
+								}
+							>
+								{t("bookQuestion")}
+							</Notice>
 						)}
 
 						<DialogFooter className={cn(dayView && "rounded-none")}>

@@ -1,5 +1,6 @@
 "use client";
 
+import { Notice } from "@/components/notice";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -19,13 +20,9 @@ export function VisitReminder({ last }: { last: PastConsultation | undefined }) 
 	const reminder = last?.nextVisitNote;
 	if (!reminder) return null;
 	return (
-		<div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">
-			<IconBellRing className="mt-0.5 size-4 shrink-0" />
-			<div className="min-w-0 text-sm">
-				<p className="font-semibold">{t("reminder", { date: fmt.date(last.date) })}</p>
-				<p className="whitespace-pre-line">{reminder}</p>
-			</div>
-		</div>
+		<Notice tone="warning" icon={IconBellRing} title={t("reminder", { date: fmt.date(last.date) })}>
+			<p className="whitespace-pre-line">{reminder}</p>
+		</Notice>
 	);
 }
 
@@ -99,16 +96,24 @@ export function PermanentNote({ patient }: { patient: PatientFile }) {
 					</div>
 				</div>
 			) : permanent ? (
-				<div className="flex items-start gap-3 rounded-xl border border-sky-200 bg-sky-50 px-4 py-3 text-sky-800">
-					<IconBookmark className="mt-0.5 size-4 shrink-0" />
-					<div className="min-w-0 flex-1 text-sm">
-						<p className="font-semibold">{t("permanent")}</p>
-						<p className="whitespace-pre-line">{permanent}</p>
-					</div>
-					<Button size="icon-sm" variant="ghost" aria-label={t("edit")} onClick={() => setEditing(true)}>
-						<IconEdit />
-					</Button>
-				</div>
+				<Notice
+					tone="info"
+					icon={IconBookmark}
+					title={t("permanent")}
+					action={
+						<Button
+							size="icon-sm"
+							variant="ghost"
+							aria-label={t("edit")}
+							onClick={() => setEditing(true)}
+							className="text-white hover:bg-white/15 hover:text-white"
+						>
+							<IconEdit />
+						</Button>
+					}
+				>
+					<p className="whitespace-pre-line">{permanent}</p>
+				</Notice>
 			) : (
 				<button
 					type="button"
