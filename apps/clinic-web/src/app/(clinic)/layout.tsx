@@ -14,7 +14,10 @@ import { getClinicState } from "@/lib/session";
 import { DEFAULT_OPENING_HOURS } from "@/lib/settings";
 import { AppSidebar } from "./_components/app-sidebar";
 import { BillingBanner } from "./_components/billing/billing-banner";
+import { DueExpensesAlert } from "./_components/due-expenses-alert";
 import { Dock } from "./_components/dock";
+import { apiGet } from "@/lib/server-api";
+import type { DueExpense } from "@/lib/expenses";
 import { allNavItems } from "./_components/nav";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
@@ -35,6 +38,10 @@ export default async function ClinicLayout({ children }: LayoutProps<"/">) {
 	const defaultOpen = cookieStore.get("sidebar_state")?.value !== "false";
 	// Stays up for the whole trial (and while an invoice is unpaid): no close button.
 	const notice = billingNotice(session, new Date());
+	// Recurring charges due and not recorded: for whoever manages the charges.
+	const dues = can(session.user, "expenses")
+		? await apiGet<DueExpense[]>("/recurring-expenses/dues").catch(() => [])
+		: [];
 
 	return (
 		<CurrentUserProvider
@@ -45,7 +52,13 @@ export default async function ClinicLayout({ children }: LayoutProps<"/">) {
 				permissions: session.user.permissions,
 			}}
 		>
-			<SidebarProvider defaultOpen={defaultOpen}>
+			{/* Over the whole app, sidebar included; --top-bar moves both below it. */}
+			<DueExpensesAlert dues={dues} />
+			<SidebarProvider
+				defaultOpen={defaultOpen}
+				style={{ "--top-bar": dues.length > 0 ? "1.75rem" : "0px" } as React.CSSProperties}
+				className="pt-[var(--top-bar)]"
+			>
 				<AppSidebar
 					cabinet={session.cabinet}
 					spaces={session.spaces}
@@ -53,7 +66,7 @@ export default async function ClinicLayout({ children }: LayoutProps<"/">) {
 				/>
 				{/* The top bar on the sidebar's colour, the page below in a panel
             with a rounded corner: fixed frame on desktop, the page scrolls inside. */}
-				<div className="flex min-w-0 flex-1 flex-col md:h-svh">
+				<div className="flex min-w-0 flex-1 flex-col md:h-[calc(100svh-var(--top-bar))]">
 					<SiteHeader user={session.user} spaces={session.spaces} />
 					<SidebarInset className="min-w-0 flex-1 md:overflow-y-auto md:rounded-ss-[1rem]">
 						<LiveMeetingStrip />

@@ -133,7 +133,6 @@
   "dueExpenses": {
     "title": "{count, plural, one {Une charge récurrente à payer ce mois} other {# charges récurrentes à payer}}",
     "titleLate": "{count, plural, one {Une charge récurrente non payée} other {# charges récurrentes non payées}}",
-    "more": "et {count} autre(s)",
     "action": "Voir les charges"
   }
 }
