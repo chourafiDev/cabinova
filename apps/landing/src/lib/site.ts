@@ -3,6 +3,23 @@
 
 export const CONTACT_EMAIL = "support@cabinova.ma";
 
+/** Newsletter sign-ups land in the support inbox until a mailing tool exists. */
+export const newsletterHref = (email: string) =>
+	`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Inscription aux nouveautés Cabinova")}&body=${encodeURIComponent(
+		`Bonjour,\n\nJe souhaite recevoir les nouveautés de Cabinova à cette adresse : ${email}\n`,
+	)}`;
+
+/*
+ * À REMPLACER par les vraies pages de Cabinova avant la mise en ligne.
+ * Until then the footer icons point nowhere ("#").
+ */
+export const SOCIAL = {
+	facebook: "#",
+	linkedin: "#",
+	instagram: "#",
+	x: "#",
+};
+
 /** Cabinets answer at <subdomain>.<TENANT_BASE_DOMAIN> (clinic-web). */
 export const TENANT_BASE_DOMAIN = process.env.NEXT_PUBLIC_TENANT_BASE_DOMAIN ?? "cabinova.ma";
 /** "https://{subdomain}.cabinova.ma"; "http://{subdomain}.localhost:3002" in development. */
@@ -16,13 +33,11 @@ export const demoHref = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("D
 	"Bonjour,\n\nJe souhaite découvrir Cabinova pour mon cabinet.\n\nNom du cabinet :\nSpécialité :\nVille :\nTéléphone :\n",
 )}`;
 
+/** The navbar's three main pages (still to build: they 404 until then). */
 export const NAV = [
-	{ href: "#fonctionnalites", label: "Fonctionnalités" },
-	{ href: "#comment", label: "Comment ça marche" },
-	{ href: "#securite", label: "Sécurité" },
-	{ href: "#tarifs", label: "Tarifs" },
-	{ href: "#faq", label: "FAQ" },
-	{ href: "/docs", label: "Documentation" },
+	{ href: "/fonctionnalites", label: "Fonctionnalités" },
+	{ href: "/tarifs", label: "Tarifs" },
+	{ href: "/contact", label: "Contact" },
 ];
 
 export type Plan = {

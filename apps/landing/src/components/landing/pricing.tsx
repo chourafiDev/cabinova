@@ -1,115 +1,167 @@
 "use client";
 
 import { useState } from "react";
-import { IconArrowRight, IconCheck, IconStar } from "@/components/icons";
+import { IconBuilding, IconCheckCircle, IconFlash, IconHealth } from "@/components/icons";
 import { demoHref, PLANS, TRIAL_DAYS } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { Accent } from "./section-heading";
 
-const mad = (value: number) => new Intl.NumberFormat("fr-MA").format(value);
+/*
+ * Fourth screen, « Tarifs »: a monthly / yearly switch, then the three plans
+ * side by side. The featured one is plum with a « Le plus choisi » badge;
+ * each card has its icon, its price, a button, one line about it, and a white
+ * box with what it includes. No shadows.
+ */
 
-/** The three offers, monthly or yearly (two months free). */
+const accent = "text-primary font-serif font-medium tracking-normal italic";
+const ICONS = {
+	starter: IconHealth,
+	pro: IconFlash,
+	enterprise: IconBuilding,
+} as const;
+const mad = (n: number) => n.toLocaleString("fr-FR");
+
 export function Pricing() {
-	const [annual, setAnnual] = useState(false);
+	const [yearly, setYearly] = useState(false);
 
 	return (
-		<section id="tarifs" className="relative overflow-hidden py-20 sm:py-28">
-			<div aria-hidden className="bg-brand/10 pointer-events-none absolute top-40 left-1/2 -z-10 h-[28rem] w-[50rem] -translate-x-1/2 rounded-full blur-3xl" />
-			<div className="mx-auto max-w-6xl px-4 sm:px-6">
-				<div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-					<div className="max-w-xl">
-						<h2 className="text-3xl font-medium tracking-tight text-balance sm:text-5xl">
-							Des offres simples, <Accent>en dirhams</Accent>
-						</h2>
-						<p className="text-muted-foreground mt-4 text-base sm:text-lg">
-							{TRIAL_DAYS} jours d’essai gratuit sur toutes les offres, sans engagement. Paiement par virement.
-						</p>
-					</div>
-					<div className="bg-card flex w-fit rounded-full border p-1 text-sm shadow-sm" role="group" aria-label="Facturation">
-						{[
-							{ value: false, label: "Mensuel" },
-							{ value: true, label: "Annuel" },
-						].map((o) => (
-							<button
-								key={o.label}
-								type="button"
-								aria-pressed={annual === o.value}
-								onClick={() => setAnnual(o.value)}
-								className={cn(
-									"flex items-center gap-2 rounded-full px-4 py-1.5 font-medium transition-colors",
-									annual === o.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
-								)}
-							>
-								{o.label}
-								{o.value && (
-									<span
-										className={cn(
-											"rounded-full px-1.5 py-0.5 text-[10px]",
-											annual ? "bg-white/20" : "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300",
-										)}
-									>
-										2 mois offerts
-									</span>
-								)}
-							</button>
-						))}
+		<section id="tarifs" className="py-14 sm:py-16">
+			<div className="mx-auto max-w-7xl px-6 sm:px-10">
+				<div className="mx-auto max-w-2xl text-center">
+					<h2 className="text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
+						Découvrez <span className={accent}>nos offres</span>
+					</h2>
+					<p className="text-muted-foreground mx-auto mt-2 max-w-lg text-[15px] leading-relaxed sm:text-base">
+						Une offre pour chaque cabinet, du médecin seul aux cabinets à
+						plusieurs sites. {TRIAL_DAYS} jours d’essai gratuit, sans
+						engagement.
+					</p>
+
+					{/* Monthly or yearly. */}
+					<div
+						role="group"
+						aria-label="Période de facturation"
+						className="mt-8 inline-flex items-center gap-1 rounded-full bg-gray-100 p-1"
+					>
+						<Toggle on={!yearly} onClick={() => setYearly(false)}>
+							Mensuel
+						</Toggle>
+						<Toggle on={yearly} onClick={() => setYearly(true)}>
+							Annuel
+							<span className="bg-warning text-ink rounded-full px-2 py-0.5 text-[10px] font-semibold">
+								2 mois offerts
+							</span>
+						</Toggle>
 					</div>
 				</div>
 
-				<ul className="mt-12 grid gap-5 lg:grid-cols-3">
-					{PLANS.map((plan) => (
-						<li
-							key={plan.key}
-							className={cn(
-								"from-brand-soft to-card relative flex flex-col rounded-3xl border bg-gradient-to-b p-3 shadow-sm",
-								plan.featured && "border-primary/50 ring-primary/10 ring-4",
-							)}
-						>
-							<div className="p-5">
-								<div className="flex items-center justify-between">
-									<span className="bg-card text-primary flex size-10 items-center justify-center rounded-xl border">
-										<IconStar className="size-5" />
+				<div className="mt-14 grid gap-4 lg:grid-cols-3">
+					{PLANS.map((plan) => {
+						const Icon =
+							ICONS[plan.key as keyof typeof ICONS] ?? IconHealth;
+						const dark = !!plan.featured;
+						return (
+							<article
+								key={plan.key}
+								className={cn(
+									"flex flex-col rounded-xl p-4 sm:p-5",
+									dark ? "bg-brand text-white" : "bg-gray-100/70",
+								)}
+							>
+								<div className="flex items-start justify-between gap-3 px-2 pt-2">
+									<span className="flex items-center gap-3">
+										<Icon className="size-7" />
+										<span className="text-lg font-semibold tracking-tight">
+											{plan.name}
+										</span>
 									</span>
-									{plan.featured && (
-										<span className="bg-primary text-primary-foreground rounded-full px-3 py-1 text-xs font-medium">Recommandé</span>
+									{dark && (
+										<span className="bg-warning text-ink rounded-full px-3.5 py-1.5 text-xs font-semibold">
+											Le plus choisi
+										</span>
 									)}
 								</div>
-								<h3 className="mt-6 text-2xl font-medium">{plan.name}</h3>
-								<p className="text-muted-foreground mt-1 min-h-10 text-sm">{plan.description}</p>
-								<p className="mt-5 flex items-baseline gap-1.5">
-									<span className="text-4xl font-semibold tracking-tight">{mad(annual ? plan.annual : plan.monthly)}</span>
-									<span className="text-muted-foreground text-sm">MAD / {annual ? "an" : "mois"}</span>
+
+								<p className="mt-8 flex items-baseline gap-1.5 px-2">
+									<span className="text-5xl font-semibold tracking-tight tabular-nums">
+										{mad(yearly ? plan.annual : plan.monthly)}
+									</span>
+									<span className="text-sm font-semibold">MAD</span>
+									<span
+										className={cn(
+											"text-sm",
+											dark ? "text-white/70" : "text-muted-foreground",
+										)}
+									>
+										/ {yearly ? "an" : "mois"}
+									</span>
 								</p>
-								<p className="text-muted-foreground mt-1 h-5 text-xs">{annual && `soit ${mad(Math.round(plan.annual / 12))} MAD par mois`}</p>
-							</div>
-							<div className="bg-card flex flex-1 flex-col rounded-2xl border p-5">
-								<p className="text-sm font-medium">Ce qui est inclus :</p>
-								<ul className="mt-4 grid flex-1 content-start gap-3 text-sm">
-									{plan.highlights.map((h) => (
-										<li key={h} className={cn("flex items-start gap-2.5", h.endsWith(":") && "text-muted-foreground font-medium")}>
-											{!h.endsWith(":") && (
-												<span className="bg-accent text-primary mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full">
-													<IconCheck className="size-3" />
-												</span>
-											)}
-											{h}
-										</li>
-									))}
-								</ul>
+
 								<a
 									href={demoHref}
 									className={cn(
-										"mt-7 flex h-11 items-center justify-center gap-1.5 rounded-full font-medium transition",
-										plan.featured ? "btn-raised bg-primary text-primary-foreground" : "bg-card hover:bg-muted border",
+										"mt-6 py-3 text-center text-sm font-semibold",
+										dark
+											? "btn-3d text-ink bg-white [--btn-edge:color-mix(in_oklab,var(--brand)_55%,#be95c4)]"
+											: "rounded-lg border text-foreground bg-card",
 									)}
 								>
-									Commencer l’essai <IconArrowRight className="size-4 rtl:rotate-180" />
+									Commencer l’essai
 								</a>
-							</div>
-						</li>
-					))}
-				</ul>
+								<p
+									className={cn(
+										"mt-4 px-2 text-center text-sm",
+										dark ? "text-white/75" : "text-muted-foreground",
+									)}
+								>
+									{plan.description}
+								</p>
+
+								<div className="bg-card text-foreground mt-6 flex-1 rounded-xl p-5 sm:p-6">
+									<p className="text-muted-foreground text-sm">Inclus :</p>
+									<ul className="mt-4 grid gap-3 text-[15px]">
+										{plan.highlights.map((h) =>
+											h.endsWith(":") ? (
+												<li key={h} className="text-sm font-semibold">
+													{h}
+												</li>
+											) : (
+												<li key={h} className="flex items-start gap-2.5">
+													<IconCheckCircle className="text-foreground mt-0.5 size-[1.125rem] shrink-0" />
+													{h}
+												</li>
+											),
+										)}
+									</ul>
+								</div>
+							</article>
+						);
+					})}
+				</div>
 			</div>
 		</section>
+	);
+}
+
+function Toggle({
+	on,
+	onClick,
+	children,
+}: {
+	on: boolean;
+	onClick: () => void;
+	children: React.ReactNode;
+}) {
+	return (
+		<button
+			type="button"
+			aria-pressed={on}
+			onClick={onClick}
+			className={cn(
+				"flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors",
+				on ? "bg-ink text-white" : "text-foreground hover:bg-white/70",
+			)}
+		>
+			{children}
+		</button>
 	);
 }

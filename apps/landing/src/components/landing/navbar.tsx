@@ -1,17 +1,29 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { IconArrowRight, IconClose, IconLogin, IconMenu } from "@/components/icons";
+import {
+	IconArrowRight,
+	IconClose,
+	IconLogin,
+	IconMenu,
+} from "@/components/icons";
 import { clinicUrl, demoHref, NAV, TENANT_BASE_DOMAIN } from "@/lib/site";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 import { Logo } from "./logo";
 
-/** Sticky top bar: sections, sign-in to one's cabinet, the demo request. */
-export function Navbar() {
+/**
+ * Sticky top bar: sections, sign-in to one's cabinet, the demo request.
+ * `overPhoto`: the page opens on the hero photo, so before scrolling the
+ * actions sit in white over it. Other pages (legal pages) keep them plum.
+ */
+export function Navbar({ overPhoto = true }: { overPhoto?: boolean }) {
 	const [scrolled, setScrolled] = useState(false);
 	const [menu, setMenu] = useState(false);
 	const [login, setLogin] = useState(false);
+	// The floating pill once the page scrolls (or the menu opens); flat over the hero before.
+	const floating = scrolled || menu;
+	const onPhoto = overPhoto && !floating;
 
 	useEffect(() => {
 		const onScroll = () => setScrolled(window.scrollY > 8);
@@ -21,49 +33,70 @@ export function Navbar() {
 	}, []);
 
 	return (
-		<header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-4">
+		<header className="fixed inset-x-0 top-0 z-50 px-3 pt-1 sm:px-4">
 			<nav
 				className={cn(
-					"mx-auto flex h-14 max-w-6xl items-center gap-6 rounded-full border px-3 transition-all duration-300 sm:px-4",
-					scrolled || menu ? "bg-background/80 shadow-lg shadow-black/5 backdrop-blur-xl" : "border-transparent",
+					"mx-auto flex h-14 items-center gap-6 rounded-lg border border-foreground/5 px-3 transition-all duration-300 sm:px-2",
+					floating
+						? "bg-background/80 max-w-7xl shadow-lg shadow-black/5 backdrop-blur-xl"
+						: // Over the hero: logo and sections above the white half, actions above the photo.
+							"max-w-none border-transparent lg:grid lg:grid-cols-2 lg:px-11 xl:px-16",
 				)}
 				aria-label="Navigation principale"
 			>
-				<a href="#" aria-label="Cabinova, retour en haut" className="shrink-0">
-					<Logo />
-				</a>
-				<ul className="text-muted-foreground hidden flex-1 items-center justify-center gap-1 text-sm lg:flex">
-					{NAV.map((item) => (
-						<li key={item.href}>
-							<a href={item.href} className="hover:bg-muted hover:text-foreground rounded-full px-2.5 py-1.5 whitespace-nowrap xl:px-3 transition-colors">
-								{item.label}
-							</a>
-						</li>
-					))}
-				</ul>
-				<div className="ms-auto flex items-center gap-2 lg:ms-0">
-					<ThemeToggle />
-					<button
-						type="button"
-						onClick={() => setLogin(true)}
-						className="hover:bg-muted hidden h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium whitespace-nowrap transition-colors sm:flex"
+				<div className="flex min-w-0 items-center gap-20 lg:flex-1 2xl:gap-8">
+					<a
+						href="#"
+						aria-label="Cabinova, retour en haut"
+						className="shrink-0"
 					>
-						<IconLogin className="size-4" /> Se connecter
-					</button>
+						<Logo />
+					</a>
+					<ul
+						className={cn(
+							"text-foreground font-semibold hidden flex-1 items-center lg:flex",
+							floating ? "justify-center" : "justify-start",
+						)}
+					>
+						{NAV.map((item) => (
+							<li key={item.href}>
+								<Link
+									href={item.href}
+									className="hover:bg-muted hover:text-foreground rounded-full px-3 py-1.5 whitespace-nowrap transition-colors"
+								>
+									{item.label}
+								</Link>
+							</li>
+						))}
+					</ul>
+				</div>
+				<div className={cn("ms-auto flex items-center gap-2 mb-1", onPhoto && "lg:text-white")}>
 					<a
 						href={demoHref}
-						className="btn-raised bg-primary text-primary-foreground hidden h-10 items-center gap-1.5 rounded-full px-5 text-sm font-medium whitespace-nowrap shadow-sm transition hover:opacity-90 sm:flex"
+						className={cn(
+							"btn-3d hidden h-10 items-center px-5 text-sm font-semibold whitespace-nowrap sm:flex",
+							onPhoto
+								? "bg-primary text-primary-foreground lg:text-ink lg:bg-white lg:[--btn-edge:color-mix(in_oklab,var(--brand)_35%,#be95c4_30%)]"
+								: "bg-primary text-primary-foreground",
+						)}
 					>
-						Demander une démo <IconArrowRight className="size-4" />
+						Demander une démo
 					</a>
 					<button
 						type="button"
-						className="hover:bg-muted flex size-9 items-center justify-center rounded-full lg:hidden"
+						className={cn(
+							"hover:bg-muted flex size-9 items-center justify-center rounded-full lg:hidden",
+							onPhoto && "lg:hover:bg-white/10",
+						)}
 						aria-label={menu ? "Fermer le menu" : "Ouvrir le menu"}
 						aria-expanded={menu}
 						onClick={() => setMenu((m) => !m)}
 					>
-						{menu ? <IconClose className="size-5" /> : <IconMenu className="size-5" />}
+						{menu ? (
+							<IconClose className="size-5" />
+						) : (
+							<IconMenu className="size-5" />
+						)}
 					</button>
 				</div>
 			</nav>
@@ -72,9 +105,13 @@ export function Navbar() {
 					<ul className="grid gap-1 py-3">
 						{NAV.map((item) => (
 							<li key={item.href}>
-								<a href={item.href} onClick={() => setMenu(false)} className="hover:bg-muted block rounded-lg px-3 py-2 text-sm">
+								<Link
+									href={item.href}
+									onClick={() => setMenu(false)}
+									className="hover:bg-muted block rounded-lg px-3 py-2 text-sm"
+								>
 									{item.label}
-								</a>
+								</Link>
 							</li>
 						))}
 					</ul>
@@ -85,11 +122,14 @@ export function Navbar() {
 								setMenu(false);
 								setLogin(true);
 							}}
-							className="flex h-10 items-center justify-center gap-1.5 rounded-full border text-sm font-medium"
+							className="btn-line flex h-10 items-center justify-center gap-1.5 text-sm font-semibold"
 						>
 							<IconLogin className="size-4" /> Se connecter
 						</button>
-						<a href={demoHref} className="btn-raised bg-primary text-primary-foreground flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-medium">
+						<a
+							href={demoHref}
+							className="btn-3d bg-primary text-primary-foreground flex h-10 items-center justify-center gap-1.5 text-sm font-semibold"
+						>
 							Demander une démo <IconArrowRight className="size-4" />
 						</a>
 					</div>
@@ -101,7 +141,7 @@ export function Navbar() {
 }
 
 /** Each cabinet has its own address: ask for it, then go there. */
-function LoginDialog({ onClose }: { onClose: () => void }) {
+export function LoginDialog({ onClose }: { onClose: () => void }) {
 	const [value, setValue] = useState("");
 	const [error, setError] = useState<string | null>(null);
 	const input = useRef<HTMLInputElement>(null);
@@ -115,9 +155,15 @@ function LoginDialog({ onClose }: { onClose: () => void }) {
 
 	const go = (e: React.FormEvent) => {
 		e.preventDefault();
-		const subdomain = value.trim().toLowerCase().replace(/^https?:\/\//, "").split(".")[0];
+		const subdomain = value
+			.trim()
+			.toLowerCase()
+			.replace(/^https?:\/\//, "")
+			.split(".")[0];
 		if (!/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(subdomain)) {
-			return setError("Saisissez l’adresse de votre cabinet, par exemple « atlas ».");
+			return setError(
+				"Saisissez l’adresse de votre cabinet, par exemple « atlas ».",
+			);
 		}
 		// Another site (the cabinet's own address), not a page of this app.
 		// eslint-disable-next-line @next/next/no-location-assign-relative-destination
@@ -133,7 +179,7 @@ function LoginDialog({ onClose }: { onClose: () => void }) {
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="login-title"
-				className="bg-card w-full max-w-md rounded-2xl border p-6 shadow-2xl"
+				className="bg-card text-foreground w-full max-w-md rounded-2xl border p-6 shadow-2xl"
 				onClick={(e) => e.stopPropagation()}
 			>
 				<div className="mb-4 flex items-start justify-between gap-3">
@@ -141,9 +187,16 @@ function LoginDialog({ onClose }: { onClose: () => void }) {
 						<h2 id="login-title" className="text-lg font-semibold">
 							Accéder à mon cabinet
 						</h2>
-						<p className="text-muted-foreground mt-1 text-sm">Chaque cabinet a sa propre adresse Cabinova.</p>
+						<p className="text-muted-foreground mt-1 text-sm">
+							Chaque cabinet a sa propre adresse Cabinova.
+						</p>
 					</div>
-					<button type="button" onClick={onClose} className="hover:bg-muted rounded-full p-1.5" aria-label="Fermer">
+					<button
+						type="button"
+						onClick={onClose}
+						className="hover:bg-muted rounded-full p-1.5"
+						aria-label="Fermer"
+					>
 						<IconClose className="size-4" />
 					</button>
 				</div>
@@ -171,10 +224,17 @@ function LoginDialog({ onClose }: { onClose: () => void }) {
 							spellCheck={false}
 							className="h-11 min-w-0 flex-1 bg-transparent px-3 outline-none"
 						/>
-						<span className="text-muted-foreground bg-muted flex h-11 items-center border-s px-3 text-sm">.{TENANT_BASE_DOMAIN}</span>
+						<span className="text-muted-foreground bg-muted flex h-11 items-center border-s px-3 text-sm">
+							.{TENANT_BASE_DOMAIN}
+						</span>
 					</div>
-					{error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-					<button type="submit" className="btn-raised bg-primary text-primary-foreground mt-1 flex h-11 items-center justify-center gap-1.5 rounded-xl font-medium">
+					{error && (
+						<p className="text-sm text-red-600 dark:text-red-400">{error}</p>
+					)}
+					<button
+						type="submit"
+						className="btn-3d bg-primary text-primary-foreground mt-1 flex h-11 items-center justify-center gap-1.5 font-semibold"
+					>
 						Continuer <IconArrowRight className="size-4" />
 					</button>
 				</form>

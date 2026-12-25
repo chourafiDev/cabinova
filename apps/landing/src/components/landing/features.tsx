@@ -1,202 +1,124 @@
-import { type AppIcon, IconCalendar, IconChart, IconClipboard, IconLocation, IconReceipt } from "@/components/icons";
-import { cn } from "@/lib/utils";
-import { Accent, SectionHeading } from "./section-heading";
+import type { ComponentType, ReactNode } from "react";
+import {
+	IconArrowRight,
+	IconHealth,
+	IconLanguage,
+	IconMoney,
+	IconShieldCheck,
+	IconSparkles,
+} from "@/components/icons";
+import { DurationMock, TeamMock, WaitingMock } from "@/components/landing/feature-mocks";
+import { SpecialtyPile } from "@/components/landing/specialties";
+import { SPECIALTIES } from "@/lib/site";
 
-type Feature = { icon: AppIcon; title: string; description: string; visual: React.ReactNode };
+/*
+ * Second screen, « Pourquoi Cabinova »: a centred title, then one grey panel.
+ * On top, three cards each with a small drawing of the app (the waiting
+ * room, the doctor and the secretary working together, the length of a
+ * visit); underneath, a white strip with three more points beside an icon.
+ * Each one links to the full list of features. The drawings are of the app,
+ * not live data. Borders only, no shadows.
+ */
 
-const MAIN: Feature[] = [
-	{
-		icon: IconCalendar,
-		title: "Agenda et salle d’attente",
-		description: "Prenez les rendez-vous en quelques clics, suivez l’arrivée des patients et faites-les entrer dans l’ordre.",
-		visual: <AgendaVisual />,
-	},
-	{
-		icon: IconChart,
-		title: "Statistiques",
-		description: "Consultations, nouveaux patients, absences, affluence et chiffre d’affaires, comparés à la période précédente.",
-		visual: <StatsVisual />,
-	},
-];
+const accent = "text-primary font-serif font-normal tracking-normal italic";
+const MORE = "#modules";
 
-const MORE: Feature[] = [
-	{
-		icon: IconClipboard,
-		title: "Dossiers patients",
-		description: "Identité, couverture (CNSS, CNOPS, AMO…), antécédents et ordonnances, retrouvés par nom, téléphone ou CIN.",
-		visual: <SearchVisual />,
-	},
-	{
-		icon: IconReceipt,
-		title: "Encaissements et reçus",
-		description: "Paiements partiels, reçus numérotés avec le montant en lettres, clôture de caisse le soir.",
-		visual: <ReceiptVisual />,
-	},
-	{
-		icon: IconLocation,
-		title: "Plusieurs sites",
-		description: "Chaque espace garde ses patients, son agenda et son équipe ; le responsable voit tout.",
-		visual: <SitesVisual />,
-	},
-];
-
-/** What the app does: two large cards, then three. */
 export function Features() {
 	return (
-		<section id="fonctionnalites" className="py-20 sm:py-28">
-			<div className="mx-auto max-w-6xl px-4 sm:px-6">
-				<SectionHeading
-					title={
-						<>
-							Tout le cabinet, <Accent>du rendez-vous au reçu</Accent>
-						</>
-					}
-					description="Une seule application pour l’accueil, la consultation et la gestion, pensée avec des médecins et des secrétaires."
-				/>
-				<ul className="mt-14 grid gap-4 md:grid-cols-2">
-					{MAIN.map((f) => (
-						<Card key={f.title} feature={f} large />
-					))}
-				</ul>
-				<ul className="mt-4 grid gap-4 md:grid-cols-3">
-					{MORE.map((f) => (
-						<Card key={f.title} feature={f} />
-					))}
-				</ul>
+		<section id="fonctionnalites" className="py-14 sm:py-16">
+			<div className="mx-auto max-w-7xl px-6 sm:px-10">
+				<div className="mx-auto max-w-2xl text-center">
+					<span className="bg-card inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium">
+						<IconSparkles className="text-primary size-3.5" /> Pourquoi Cabinova
+					</span>
+					<h2 className="mt-5 text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
+						Tout pour un cabinet <span className={accent}>mieux organisé</span>
+					</h2>
+					<p className="text-muted-foreground mx-auto mt-2 max-w-lg text-base leading-relaxed sm:text-lg">
+						Planifier les visites, travailler à deux et encaisser sans erreur, au même endroit.
+					</p>
+				</div>
+
+				<div className="mt-14 grid gap-3 rounded-2xl bg-gray-100/70 p-3 sm:p-4">
+					<div className="grid gap-3 md:grid-cols-3">
+						<Card title="Rendez-vous en un clic" text="Le patient, l’heure libre, le motif : c’est réservé, et l’agenda du médecin suit aussitôt.">
+							<WaitingMock />
+						</Card>
+						<Card title="Médecin et secrétaire en temps réel" text="Arrivées, consultations et encaissements se voient des deux côtés, sans se déplacer.">
+							<TeamMock />
+						</Card>
+						<Card title="Des créneaux sur mesure" text="Choisissez l’heure de début et de fin, ou une durée toute faite selon le motif.">
+							<DurationMock />
+						</Card>
+					</div>
+
+					<div className="grid gap-10 rounded-xl bg-white p-6 sm:p-8 md:grid-cols-3 md:gap-6">
+						<Point icon={IconMoney} title="Encaissement immédiat" text="Un reçu numéroté, le montant en lettres, prêt dès le paiement." />
+						<Point icon={IconLanguage} title="Français et arabe" text="Chacun choisit sa langue : l’interface en français, ou en arabe de droite à gauche." />
+						<Point icon={IconShieldCheck} title="Dossiers protégés" text="Une base de données par cabinet, et l’accès aux dossiers chiffré." />
+					</div>
+
+					{/* The specialties, as a pile of pills beside the pitch. */}
+					<div className="grid items-center gap-8 overflow-hidden rounded-xl bg-white p-6 sm:p-8 md:grid-cols-[1fr_1.4fr]">
+						<div className="flex flex-col">
+							<span className="text-primary grid size-12 place-items-center rounded-lg bg-gray-50">
+								<IconHealth className="size-5" />
+							</span>
+							<h3 className="mt-5 text-lg font-semibold tracking-tight">{SPECIALTIES.length}+ spécialités, un seul logiciel</h3>
+							<p className="text-muted-foreground mt-2 text-[15px] leading-relaxed">
+								Du généraliste au spécialiste, chaque cabinet garde ses propres actes, motifs et tarifs.
+							</p>
+							<div>
+								<More />
+							</div>
+						</div>
+						<div className="overflow-hidden rounded-lg bg-gray-50 px-2 pt-2">
+							<SpecialtyPile className="h-56 sm:h-56" />
+						</div>
+					</div>
+				</div>
 			</div>
 		</section>
 	);
 }
 
-function Card({ feature: f, large }: { feature: Feature; large?: boolean }) {
+function More() {
 	return (
-		<li className="bg-muted/60 flex flex-col overflow-hidden rounded-3xl border p-6 sm:p-8">
-			<h3 className={cn("flex items-center gap-2.5 font-medium tracking-tight", large ? "text-2xl" : "text-xl")}>
-				<f.icon className="text-primary size-6 shrink-0" /> {f.title}
-			</h3>
-			<p className="text-muted-foreground mt-3 max-w-md text-sm leading-relaxed">{f.description}</p>
-			<div className="bg-card mt-8 flex flex-1 flex-col justify-center rounded-2xl border p-4 shadow-sm" aria-hidden>
-				{f.visual}
-			</div>
-		</li>
+		<a href={MORE} className="btn-line px-3.5 py-1.5 group text-primary mt-6 inline-flex items-center gap-2 text-[15px] font-semibold">
+			En savoir plus
+			<IconArrowRight className="size-4 transition group-hover:translate-x-0.5 rtl:rotate-180 rtl:group-hover:-translate-x-0.5" />
+		</a>
 	);
 }
 
-/** A day column of the agenda, in the status colours of the app. */
-function AgendaVisual() {
-	const slots = [
-		{ time: "09:00", name: "Amina F.", reason: "Contrôle tension", tone: "bg-emerald-50 text-emerald-800 dark:bg-emerald-500/15 dark:text-emerald-200", status: "Terminé" },
-		{ time: "09:30", name: "Youssef B.", reason: "Fièvre et toux", tone: "bg-amber-50 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200", status: "En salle" },
-		{ time: "10:00", name: "Khadija E.", reason: "Bilan annuel", tone: "bg-purple-50 text-purple-800 dark:bg-purple-500/15 dark:text-purple-200", status: "Confirmé" },
-		{ time: "10:30", name: "Mehdi T.", reason: "Certificat médical", tone: "bg-sky-50 text-sky-800 dark:bg-sky-500/15 dark:text-sky-200", status: "Prévu" },
-	];
+function Card({ title, text, children }: { title: string; text: string; children: ReactNode }) {
 	return (
-		<div className="grid gap-2">
-			{slots.map((s) => (
-				<div key={s.time} className="flex items-center gap-3 rounded-xl border px-3 py-2 text-xs">
-					<span className="text-muted-foreground w-10 tabular-nums">{s.time}</span>
-					<span className="min-w-0 flex-1">
-						<span className="block truncate font-medium">{s.name}</span>
-						<span className="text-muted-foreground block truncate">{s.reason}</span>
-					</span>
-					<span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", s.tone)}>{s.status}</span>
+		<article className="flex flex-col rounded-xl bg-white p-3">
+			<div aria-hidden className="flex h-64 items-center justify-center overflow-hidden rounded-lg bg-gray-50 p-4">
+				{children}
+			</div>
+			<div className="flex flex-1 flex-col px-3 pt-6 pb-4">
+				<h3 className="text-lg font-semibold tracking-tight">{title}</h3>
+				<p className="text-muted-foreground mt-2 text-[15px] leading-relaxed">{text}</p>
+				<div className="mt-auto">
+					<More />
 				</div>
-			))}
-		</div>
-	);
-}
-
-/** Consultations over six months. */
-function StatsVisual() {
-	const months = [
-		["Mai", 52],
-		["Juin", 61],
-		["Juil.", 48],
-		["Août", 57],
-		["Sept.", 74],
-		["Oct.", 88],
-	] as const;
-	return (
-		<div>
-			<div className="flex items-baseline justify-between">
-				<p className="text-2xl font-semibold">380</p>
-				<span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-					+19 %
-				</span>
 			</div>
-			<p className="text-muted-foreground text-[11px]">Consultations · 6 derniers mois</p>
-			<div className="mt-4 flex h-32 items-end gap-3">
-				{months.map(([label, value], i) => (
-					<div key={label} className="flex h-full flex-1 flex-col items-center gap-1.5">
-						<div className="flex w-full flex-1 items-end">
-							<div
-								className={cn("w-full rounded-t-[4px]", i === months.length - 1 ? "bg-brand" : "bg-brand/25")}
-								style={{ height: `${(value / 88) * 100}%` }}
-							/>
-						</div>
-						<span className="text-muted-foreground text-[10px]">{label}</span>
-					</div>
-				))}
+		</article>
+	);
+}
+
+function Point({ icon: Icon, title, text }: { icon: ComponentType<{ className?: string }>; title: string; text: string }) {
+	return (
+		<div className="flex flex-col">
+			<span className="text-primary grid size-12 place-items-center rounded-lg bg-gray-50">
+				<Icon className="size-5" />
+			</span>
+			<h3 className="mt-5 text-lg font-semibold tracking-tight">{title}</h3>
+			<p className="text-muted-foreground mt-2 text-[15px] leading-relaxed">{text}</p>
+			<div className="mt-auto">
+				<More />
 			</div>
-		</div>
-	);
-}
-
-function SearchVisual() {
-	return (
-		<div className="grid gap-2 text-xs">
-			<p className="bg-muted text-muted-foreground rounded-lg px-3 py-2">Rechercher : « 0661 »</p>
-			{[
-				["Amina F.", "0661 23 45 67 · CNOPS"],
-				["Omar B.", "0661 98 12 30 · AMO"],
-			].map(([name, detail]) => (
-				<p key={name} className="rounded-lg border px-3 py-2">
-					<span className="block font-medium">{name}</span>
-					<span className="text-muted-foreground">{detail}</span>
-				</p>
-			))}
-		</div>
-	);
-}
-
-function ReceiptVisual() {
-	return (
-		<div className="text-xs">
-			<div className="flex justify-between">
-				<span className="font-medium">Reçu n° 2026-0418</span>
-				<span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
-					Payé
-				</span>
-			</div>
-			<p className="mt-3 flex justify-between">
-				<span className="text-muted-foreground">Consultation</span> 300 MAD
-			</p>
-			<p className="mt-1 flex justify-between">
-				<span className="text-muted-foreground">ECG</span> 200 MAD
-			</p>
-			<p className="mt-3 flex justify-between border-t pt-2 font-semibold">
-				<span>Total</span> 500 MAD
-			</p>
-			<p className="text-muted-foreground mt-1 italic">Cinq cents dirhams</p>
-		</div>
-	);
-}
-
-function SitesVisual() {
-	return (
-		<div className="grid gap-2 text-xs">
-			{[
-				["Casablanca · Maârif", "9 RDV aujourd’hui", true],
-				["Rabat · Agdal", "5 RDV aujourd’hui", false],
-			].map(([name, detail, current]) => (
-				<p key={name as string} className={cn("flex items-center gap-2 rounded-lg border px-3 py-2", current && "ring-primary/40 ring-2")}>
-					<IconLocation className="text-primary size-4" />
-					<span className="flex-1">
-						<span className="block font-medium">{name}</span>
-						<span className="text-muted-foreground">{detail}</span>
-					</span>
-				</p>
-			))}
 		</div>
 	);
 }

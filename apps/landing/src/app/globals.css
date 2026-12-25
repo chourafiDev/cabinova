@@ -2,8 +2,8 @@
 @import "tw-animate-css";
 
 /*
- * Light or dark: <html data-theme> is set before the first paint (layout.tsx)
- * from the visitor's choice, or from the system setting until they choose.
+ * The site is light only. `dark:` is tied to a data-theme="dark" that is
+ * never set, so leftover dark: classes stay off whatever the system theme.
  */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
@@ -26,6 +26,7 @@
   --color-warning-strong: var(--warning-strong);
   --color-info: var(--info);
   --color-highlight: var(--highlight);
+  --color-sun: var(--sun);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
   --font-serif: var(--font-serif);
@@ -40,6 +41,16 @@
       transform: translate(calc(-50% - 0.5rem));
     }
   }
+
+  /* Hero glass cards: a slow drift up and down, separate from their tilt. */
+  @keyframes hero-float {
+    0%, 100% {
+      translate: 0 0;
+    }
+    50% {
+      translate: 0 -14px;
+    }
+  }
 }
 
 /*
@@ -50,13 +61,14 @@
  * The Tailwind status shades (emerald, amber, sky) are mapped onto these.
  */
 :root {
-  --brand: #613f75;
+  --brand: #5B45BF;
+  --sun: #FFF480;
   --ink: #1F2041;
   --brand-soft: color-mix(in oklab, var(--brand) 10%, white);
   --background: #ffffff;
   --foreground: var(--ink);
   --card: #ffffff;
-  --muted: #f6f5f8;
+  --muted: #FAFAFA;
   --muted-foreground: color-mix(in oklab, var(--ink) 58%, white);
   --border: color-mix(in oklab, var(--ink) 9%, white);
   --primary: var(--brand);
@@ -70,6 +82,7 @@
 
   /* Status shades on the palette: pale tints for badges, dark ones for text.
      Mid shades (500–600: solid fills) are fixed in both modes. */
+  --color-gray-50: #FAFAFA;
   --color-emerald-50: color-mix(in oklab, var(--success) 8%, white);
   --color-emerald-100: color-mix(in oklab, var(--success) 15%, white);
   --color-emerald-200: color-mix(in oklab, var(--success) 28%, white);
@@ -100,38 +113,9 @@
   --color-sky-800: #144F64;
 }
 
-:root[data-theme="dark"] {
-  --brand-soft: color-mix(in oklab, var(--brand) 30%, #121214);
-  --background: #0e0e10;
-  --foreground: #ececee;
-  --card: #17171a;
-  --muted: #1e1e22;
-  --muted-foreground: #a1a1aa;
-  --border: #2a2a30;
-  /* The plum is lifted to keep its contrast on dark surfaces. */
-  --primary: color-mix(in oklab, var(--brand) 55%, white);
-  --primary-foreground: #0e0e10;
-  --accent: color-mix(in oklab, var(--brand) 22%, #17171a);
-  /* Lighter status colours, readable on the dark cards. */
-  --success: #8BC6A6;
-  --warning: #FFC857;
-  --warning-strong: #FFC857;
-  --info: #7FB8CC;
-  /* The light shades the dark: variants use for text. */
-  --color-emerald-200: #B9DCC9;
-  --color-emerald-300: var(--success);
-  --color-emerald-400: var(--success);
-  --color-amber-200: #FFE2A6;
-  --color-sky-200: #A9D0DE;
-  --color-sky-300: var(--info);
-  }
-
 @layer base {
   * {
   border-color: var(--border);
-  }
-  :root[data-theme="dark"] {
-  color-scheme: dark;
   }
   html {
   scroll-behavior: smooth;
@@ -168,6 +152,36 @@
   }
   &:active {
     background-image: linear-gradient(180deg, rgb(0 0 0 / 0.06), rgb(0 0 0 / 0.06));
+  }
+}
+/*
+ * The site's buttons: soft rounded corners, and for filled buttons a solid
+ * darker edge underneath that presses down on hover and click. Set the edge
+ * colour per button with the --btn-edge variable (plum by default).
+ */
+@layer components {
+  .btn-3d {
+    --btn-edge-color: var(--btn-edge, color-mix(in oklab, var(--brand) 60%, #d6d0ff));
+    border-radius: 0.75rem;
+    box-shadow: 0 4px 0 var(--btn-edge-color);
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+  }
+  .btn-3d:hover {
+    transform: translateY(1px);
+    box-shadow: 0 3px 0 var(--btn-edge-color);
+  }
+  .btn-3d:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--btn-edge-color);
+  }
+  /* The secondary button: a thin outline in the text colour, same corners. */
+  .btn-line {
+    border-radius: 0.75rem;
+    border: 0.5px solid currentColor;
+    transition: background-color 120ms ease;
+  }
+  .btn-line:hover {
+    background-color: color-mix(in oklab, currentColor 6%, transparent);
   }
 }
 @utility btn-surface {

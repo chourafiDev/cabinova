@@ -7,7 +7,7 @@ import {
 	IconCard,
 	IconChart,
 	IconMoney,
-	IconRocket,
+	IconFlash,
 	IconShieldCheck,
 	IconSupport,
 	IconUsers,
@@ -15,7 +15,7 @@ import {
 import { DOCS } from "@/lib/docs-nav";
 
 const ICONS = {
-	Démarrer: IconRocket,
+	Démarrer: IconFlash,
 	Agenda: IconCalendar,
 	Patients: IconUsers,
 	Encaissements: IconMoney,
