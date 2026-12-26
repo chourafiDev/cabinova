@@ -8,7 +8,7 @@ import {
 	IconLinkedin,
 	IconX,
 } from "@/components/icons";
-import { CONTACT_EMAIL, newsletterHref, SOCIAL } from "@/lib/site";
+import { newsletterHref, SOCIAL } from "@/lib/site";
 import { Logo } from "./logo";
 import { LoginDialog } from "./navbar";
 
@@ -16,10 +16,10 @@ const COLUMNS = [
 	{
 		title: "Produit",
 		links: [
-			{ href: "#fonctionnalites", label: "Fonctionnalités" },
-			{ href: "#comment", label: "Comment ça marche" },
-			{ href: "#securite", label: "Sécurité" },
-			{ href: "#tarifs", label: "Tarifs" },
+			{ href: "/#fonctionnalites", label: "Fonctionnalités" },
+			{ href: "/#comment", label: "Comment ça marche" },
+			{ href: "/#securite", label: "Sécurité" },
+			{ href: "/#tarifs", label: "Tarifs" },
 		],
 	},
 	{
@@ -37,7 +37,7 @@ const COLUMNS = [
 			{ href: "/docs/demarrer/introduction", label: "À propos" },
 			{ href: "/docs/securite/donnees", label: "Vos données" },
 			{ href: "/docs/demarrer/roles", label: "Médecin et secrétaire" },
-			{ href: `mailto:${CONTACT_EMAIL}`, label: "Contact" },
+			{ href: "/contact", label: "Contact" },
 		],
 	},
 ];
@@ -51,7 +51,10 @@ const SOCIAL_LINKS = [
 
 /**
  * The end of the page, on the hero's dark plum: a last call to action and
- * the newsletter, the site's links, the way into one's cabinet.
+ * the newsletter, the site's links, the way into one's cabinet. Behind the
+ * last row, the brand name in huge letters, cut by the bottom edge, filled
+ * with a faint tone and a fine grid, fading into a shadow that rises from
+ * the bottom (decorative).
  */
 export function Footer() {
 	const [email, setEmail] = useState("");
@@ -64,7 +67,32 @@ export function Footer() {
 	};
 
 	return (
-		<footer className="relative overflow-hidden bg-[#100a14] text-white">
+		<footer className="relative overflow-hidden bg-[#100a14] pb-[13vw] text-white">
+			{/* The brand name, huge and cut by the bottom edge. */}
+			<div
+				aria-hidden
+				className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-[30%] justify-center select-none"
+			>
+				<span
+					className="bg-clip-text text-[21.5vw] leading-[0.8] font-semibold tracking-[-0.04em] whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/0.07)]"
+					style={{
+						backgroundImage:
+							"linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(180deg, rgb(255 255 255 / 0.09), rgb(255 255 255 / 0.03))",
+						backgroundSize: "9px 9px, 9px 9px, 100% 100%",
+					}}
+				>
+					Cabinova
+				</span>
+			</div>
+			{/* A shadow rising from the bottom edge, fading the letters out, with a faint violet light. */}
+			<div
+				aria-hidden
+				className="pointer-events-none absolute inset-x-0 bottom-0 h-[16vw] bg-linear-to-t from-[#100a14] via-[#100a14]/70 to-transparent"
+			/>
+			<div
+				aria-hidden
+				className="pointer-events-none absolute inset-x-0 -bottom-[8vw] mx-auto h-[14vw] w-3/4 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--brand)_40%,transparent),transparent)] blur-2xl"
+			/>
 			<div className="relative mx-auto max-w-7xl px-6 sm:px-10 lg:px-14">
 				{/* Last call, and the newsletter. */}
 				<div className="grid gap-12 py-16 sm:py-20 lg:grid-cols-[1.25fr_1fr] lg:items-start">
