@@ -75,7 +75,7 @@ function Promise() {
 /** The photo stage: three glass cards floating. */
 function Stage() {
 	return (
-		<div className="relative flex min-h-[38rem] flex-col overflow-hidden bg-[#2a2160] text-white px-6 pt-28 pb-8 sm:px-10 lg:min-h-0 lg:pt-32">
+		<div className="relative flex min-h-[38rem] flex-col overflow-hidden bg-[#2a2160] text-white px-6 pt-10 pb-8 sm:px-10 lg:min-h-svh lg:pt-24 xl:pt-10">
 			<HeroGradientLazy />
 			{/* A light veil so the cards read, and a soft violet light. */}
 			<div

@@ -172,3 +172,50 @@ export const FAQ = [
 
 /** "https://atlas.cabinova.ma" for a subdomain typed by the visitor. */
 export const clinicUrl = (subdomain: string) => CLINIC_APP_URL.replace("{subdomain}", subdomain);
+
+/*
+ * The navbar's « Fonctionnalités » menu: four groups of feature pages.
+ * The pages (/fonctionnalites/<slug>) are still to design: they 404 until then.
+ */
+export type FeatureLink = { label: string; slug: string };
+export const FEATURE_MENU: { title: string; links: FeatureLink[] }[] = [
+	{
+		title: "Le cabinet au quotidien",
+		links: [
+			{ label: "Agenda et rendez-vous", slug: "agenda" },
+			{ label: "Salle d’attente", slug: "salle-d-attente" },
+			{ label: "Encaissements et reçus", slug: "encaissements" },
+			{ label: "Charges du cabinet", slug: "charges" },
+		],
+	},
+	{
+		title: "Le suivi des patients",
+		links: [
+			{ label: "Dossiers patients", slug: "dossiers-patients" },
+			{ label: "Consultations", slug: "consultations" },
+			{ label: "Ordonnances", slug: "ordonnances" },
+			{ label: "Bilans et examens", slug: "bilans" },
+		],
+	},
+	{
+		title: "Piloter le cabinet",
+		links: [
+			{ label: "Statistiques", slug: "statistiques" },
+			{ label: "Équipe et rôles", slug: "equipe" },
+			{ label: "Plusieurs sites", slug: "plusieurs-sites" },
+			{ label: "Français et arabe", slug: "francais-arabe" },
+		],
+	},
+	{
+		title: "Sécurité et accompagnement",
+		links: [
+			{ label: "Sécurité des données", slug: "securite" },
+			{ label: "Double authentification", slug: "double-authentification" },
+			{ label: "Passer à Cabinova", slug: "passer-a-cabinova" },
+			{ label: "Centre d’aide", slug: "/docs" },
+		],
+	},
+];
+
+/** A link of the menu: a feature page, or a full path when the slug starts with "/". */
+export const featureHref = (slug: string) => (slug.startsWith("/") ? slug : `/fonctionnalites/${slug}`);

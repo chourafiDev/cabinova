@@ -58,7 +58,7 @@ const STEPS = [
 export default function ContactPage() {
 	return (
 		<>
-			<Navbar overPhoto={false} />
+			<Navbar />
 			<main className="relative pt-24">
 				{/* A faint grid behind the header, fading out. */}
 				<div

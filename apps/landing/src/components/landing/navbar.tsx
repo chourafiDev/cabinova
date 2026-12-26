@@ -1,29 +1,39 @@
 "use client";
 
+import { AnimatePresence } from "motion/react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
 	IconArrowRight,
+	IconChevronDown,
 	IconClose,
 	IconLogin,
 	IconMenu,
 } from "@/components/icons";
-import { clinicUrl, demoHref, NAV, TENANT_BASE_DOMAIN } from "@/lib/site";
+import {
+	clinicUrl,
+	demoHref,
+	FEATURE_MENU,
+	featureHref,
+	NAV,
+	TENANT_BASE_DOMAIN,
+} from "@/lib/site";
 import { cn } from "@/lib/utils";
+import { FeaturesMenu } from "./features-menu";
 import { Logo } from "./logo";
 
 /**
- * Sticky top bar: sections, sign-in to one's cabinet, the demo request.
- * `overPhoto`: the page opens on the hero photo, so before scrolling the
- * actions sit in white over it. Other pages (legal pages) keep them plum.
+ * The top bar, after SimplePractice's: full width, white, fixed at the top.
+ * Logo and sections on the left (« Fonctionnalités » opens the mega menu),
+ * sign-in and the demo request on the right. A hairline appears under it
+ * once the page scrolls.
  */
-export function Navbar({ overPhoto = true }: { overPhoto?: boolean }) {
+export function Navbar({ split = false }: { split?: boolean }) {
 	const [scrolled, setScrolled] = useState(false);
 	const [menu, setMenu] = useState(false);
 	const [login, setLogin] = useState(false);
-	// The floating pill once the page scrolls (or the menu opens); flat over the hero before.
-	const floating = scrolled || menu;
-	const onPhoto = overPhoto && !floating;
+	const [features, setFeatures] = useState(false);
+	const header = useRef<HTMLElement>(null);
 
 	useEffect(() => {
 		const onScroll = () => setScrolled(window.scrollY > 8);
@@ -32,62 +42,92 @@ export function Navbar({ overPhoto = true }: { overPhoto?: boolean }) {
 		return () => window.removeEventListener("scroll", onScroll);
 	}, []);
 
+	// The features menu closes on Escape and on a click outside the bar.
+	useEffect(() => {
+		if (!features) return;
+		const onKey = (e: KeyboardEvent) =>
+			e.key === "Escape" && setFeatures(false);
+		const onDown = (e: PointerEvent) =>
+			!header.current?.contains(e.target as Node) && setFeatures(false);
+		window.addEventListener("keydown", onKey);
+		window.addEventListener("pointerdown", onDown);
+		return () => {
+			window.removeEventListener("keydown", onKey);
+			window.removeEventListener("pointerdown", onDown);
+		};
+	}, [features]);
+
+	// On the homepage, before any scroll, the bar keeps to the hero's white
+	// half (from xl up) so the stage on the right runs the full height. The
+	// first scroll (or opening the menu) stretches it to the full width.
+	const half = split && !scrolled && !features;
+
 	return (
-		<header className="fixed inset-x-0 top-0 z-50 px-3 pt-1 sm:px-4">
+		<header
+			ref={header}
+			onMouseLeave={() => setFeatures(false)}
+			className={cn(
+				"bg-background fixed inset-x-0 top-0 z-50 border-b transition-[right,border-color] duration-300",
+				scrolled || features || menu ? "border-border shadow-2xl shadow-ink/5" : "border-transparent",
+				half && "xl:right-1/2",
+			)}
+		>
 			<nav
 				className={cn(
-					"mx-auto flex h-14 items-center gap-6 rounded-lg border border-foreground/5 px-3 transition-all duration-300 sm:px-2",
-					floating
-						? "bg-background/80 max-w-7xl shadow-lg shadow-black/5 backdrop-blur-xl"
-						: // Over the hero: logo and sections above the white half, actions above the photo.
-							"max-w-none border-transparent lg:grid lg:grid-cols-2 lg:px-11 xl:px-16",
+					"mx-auto flex h-18 max-w-7xl items-center gap-10 px-6 sm:px-10",
+					half && "xl:gap-4 xl:px-8 2xl:gap-8 2xl:px-20",
 				)}
 				aria-label="Navigation principale"
 			>
-				<div className="flex min-w-0 items-center gap-20 lg:flex-1 2xl:gap-8">
-					<a
-						href="#"
-						aria-label="Cabinova, retour en haut"
-						className="shrink-0"
-					>
-						<Logo />
-					</a>
-					<ul
-						className={cn(
-							"text-foreground font-semibold hidden flex-1 items-center lg:flex",
-							floating ? "justify-center" : "justify-start",
-						)}
-					>
-						{NAV.map((item) => (
+				<Link href="/" aria-label="Cabinova, accueil" className="shrink-0">
+					<Logo />
+				</Link>
+				<ul className="text-foreground hidden items-center gap-0.5 text-[15px] font-semibold lg:flex">
+					{NAV.map((item) =>
+						item.href === "/fonctionnalites" ? (
 							<li key={item.href}>
+								<button
+									type="button"
+									aria-expanded={features}
+									aria-controls="features-menu"
+									onMouseEnter={() => setFeatures(true)}
+									onClick={() => setFeatures((f) => !f)}
+									className={cn(
+										"hover:bg-muted flex items-center gap-1 rounded-full px-2 py-1.5 whitespace-nowrap transition-colors",
+										features && "bg-muted",
+									)}
+								>
+									{item.label}
+									<IconChevronDown
+										className={cn(
+											"size-3.5 transition-transform duration-200",
+											features && "rotate-180",
+										)}
+									/>
+								</button>
+							</li>
+						) : (
+							<li key={item.href} onMouseEnter={() => setFeatures(false)}>
 								<Link
 									href={item.href}
-									className="hover:bg-muted hover:text-foreground rounded-full px-3 py-1.5 whitespace-nowrap transition-colors"
+									className="hover:bg-muted hover:text-foreground rounded-full px-2 py-1.5 whitespace-nowrap transition-colors"
 								>
 									{item.label}
 								</Link>
 							</li>
-						))}
-					</ul>
-				</div>
-				<div className={cn("ms-auto flex items-center gap-2 mb-1", onPhoto && "lg:text-white")}>
+						),
+					)}
+				</ul>
+				<div className="ms-auto flex items-center gap-5">
 					<a
 						href={demoHref}
-						className={cn(
-							"btn-3d hidden h-10 items-center px-5 text-sm font-semibold whitespace-nowrap sm:flex",
-							onPhoto
-								? "bg-primary text-primary-foreground lg:text-ink lg:bg-white lg:[--btn-edge:color-mix(in_oklab,var(--brand)_35%,#be95c4_30%)]"
-								: "bg-primary text-primary-foreground",
-						)}
+						className="btn-3d bg-primary text-primary-foreground hidden h-10 items-center px-4 text-sm font-semibold whitespace-nowrap sm:flex 2xl:px-5"
 					>
-						Demander une démo
+						Démo gratuite
 					</a>
 					<button
 						type="button"
-						className={cn(
-							"hover:bg-muted flex size-9 items-center justify-center rounded-full lg:hidden",
-							onPhoto && "lg:hover:bg-white/10",
-						)}
+						className="hover:bg-muted flex size-9 items-center justify-center rounded-full lg:hidden"
 						aria-label={menu ? "Fermer le menu" : "Ouvrir le menu"}
 						aria-expanded={menu}
 						onClick={() => setMenu((m) => !m)}
@@ -101,19 +141,52 @@ export function Navbar({ overPhoto = true }: { overPhoto?: boolean }) {
 				</div>
 			</nav>
 			{menu && (
-				<div className="bg-background/95 mx-auto mt-2 max-w-6xl rounded-3xl border px-4 pb-4 shadow-lg backdrop-blur-xl lg:hidden">
+				<div className="bg-background max-h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t px-6 pb-5 sm:px-10 lg:hidden">
 					<ul className="grid gap-1 py-3">
-						{NAV.map((item) => (
-							<li key={item.href}>
-								<Link
-									href={item.href}
-									onClick={() => setMenu(false)}
-									className="hover:bg-muted block rounded-lg px-3 py-2 text-sm"
-								>
-									{item.label}
-								</Link>
-							</li>
-						))}
+						{NAV.map((item) =>
+							item.href === "/fonctionnalites" ? (
+								<li key={item.href}>
+									<details className="group">
+										<summary className="hover:bg-muted flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-2 text-sm [&::-webkit-details-marker]:hidden">
+											{item.label}
+											<IconChevronDown className="size-3.5 transition-transform group-open:rotate-180" />
+										</summary>
+										<div className="grid gap-4 px-3 pt-2 pb-3">
+											{FEATURE_MENU.map((group) => (
+												<div key={group.title}>
+													<p className="text-muted-foreground text-[11px] font-semibold tracking-[0.08em] uppercase">
+														{group.title}
+													</p>
+													<ul className="mt-1.5 grid">
+														{group.links.map((link) => (
+															<li key={link.slug}>
+																<Link
+																	href={featureHref(link.slug)}
+																	onClick={() => setMenu(false)}
+																	className="hover:text-primary block py-1.5 text-sm"
+																>
+																	{link.label}
+																</Link>
+															</li>
+														))}
+													</ul>
+												</div>
+											))}
+										</div>
+									</details>
+								</li>
+							) : (
+								<li key={item.href}>
+									<Link
+										href={item.href}
+										onClick={() => setMenu(false)}
+										className="hover:bg-muted block rounded-lg px-3 py-2 text-sm"
+									>
+										{item.label}
+									</Link>
+								</li>
+							),
+						)}
 					</ul>
 					<div className="grid gap-2 sm:hidden">
 						<button
@@ -135,6 +208,9 @@ export function Navbar({ overPhoto = true }: { overPhoto?: boolean }) {
 					</div>
 				</div>
 			)}
+			<AnimatePresence>
+				{features && <FeaturesMenu onNavigate={() => setFeatures(false)} />}
+			</AnimatePresence>
 			{login && <LoginDialog onClose={() => setLogin(false)} />}
 		</header>
 	);

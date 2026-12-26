@@ -39,7 +39,7 @@ const TEXT = cn(
 export function LegalPage({ icon: Icon, badge, title, intro, updated, summary, sections }: Props) {
 	return (
 		<>
-			<Navbar overPhoto={false} />
+			<Navbar />
 			<main className="pt-24">
 				<header className="mx-auto max-w-4xl px-6 pt-12 pb-14 text-center sm:px-10 sm:pt-16 sm:pb-16">
 					<span className="bg-card inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium">

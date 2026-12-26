@@ -17,7 +17,7 @@ import { Reveal } from "@/components/ui/reveal";
 export default function Home() {
 	return (
 		<>
-			<Navbar />
+			<Navbar split />
 			<main>
 				<Hero />
 				<Facts />
