@@ -163,7 +163,7 @@ export function Footer() {
 										title={label}
 										target={href.startsWith("http") ? "_blank" : undefined}
 										rel="noreferrer"
-										className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-warning transition hover:border-white/25 hover:bg-white/10"
+										className="btn-3d bg-warning flex size-12 items-center justify-center [--btn-edge:color-mix(in_oklab,var(--warning)_55%,black)] hover:brightness-105"
 									>
 										<Icon className="size-[18px]" />
 									</a>

@@ -174,14 +174,26 @@
     transform: translateY(4px);
     box-shadow: 0 0 0 var(--btn-edge-color);
   }
-  /* The secondary button: a thin outline in the text colour, same corners. */
+  /*
+   * The secondary button: a thin outline in the text colour, same corners,
+   * and a solid dark edge underneath (--btn-edge to change it) that presses
+   * down like .btn-3d.
+   */
   .btn-line {
     border-radius: 0.75rem;
+    --btn-line-edge: var(--btn-edge, var(--foreground));
     border: 0.5px solid currentColor;
-    transition: background-color 120ms ease;
+    box-shadow: 0 4px 0 var(--btn-line-edge);
+    transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
   }
   .btn-line:hover {
     background-color: color-mix(in oklab, currentColor 6%, transparent);
+    transform: translateY(1px);
+    box-shadow: 0 3px 0 var(--btn-line-edge);
+  }
+  .btn-line:active {
+    transform: translateY(4px);
+    box-shadow: 0 0 0 var(--btn-line-edge);
   }
 }
 @utility btn-surface {

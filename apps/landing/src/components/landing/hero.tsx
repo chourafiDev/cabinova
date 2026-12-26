@@ -61,7 +61,7 @@ function Promise() {
 						Essayer {TRIAL_DAYS} jours gratuitement
 					</a>
 					<a
-						href="#fonctionnalites"
+						href="#comment"
 						className="text-foreground flex h-12 items-center text-[15px] gap-2 font-semibold underline decoration-[1.5px] underline-offset-[6px] transition hover:decoration-primary"
 					>
 						Comment ça marche
