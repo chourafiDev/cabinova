@@ -52,7 +52,7 @@
     "class-validator": "^0.15.1",
     "cookie-parser": "^1.4.7",
     "drizzle-orm": "^0.45.4",
-    "fflate": "0.8.2",
+    "fflate": "0.8.3",
     "helmet": "^8.3.0",
     "passport": "^0.7.0",
     "passport-custom": "^1.2.1",
