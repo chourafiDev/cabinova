@@ -77,7 +77,7 @@ export const PLANS: Plan[] = [
 		featured: true,
 		highlights: [
 			"1 médecin et jusqu’à 3 secrétaires",
-			"Tout Starter, plus :",
+			"Tout Starter, plus",
 			"Statistiques et chiffre d’affaires",
 			"Rappels de rendez-vous par SMS (quota)",
 			"Espaces supplémentaires en option",
@@ -92,7 +92,7 @@ export const PLANS: Plan[] = [
 		annual: 11990,
 		highlights: [
 			"Médecins illimités, jusqu’à 10 secrétaires",
-			"Tout Pro, plus :",
+			"Tout Pro, plus",
 			"Plusieurs sites (espaces) isolés",
 			"Rappels SMS illimités",
 			"Support prioritaire",

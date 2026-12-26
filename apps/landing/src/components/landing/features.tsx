@@ -29,7 +29,7 @@ export function Features() {
 			<div className="mx-auto max-w-7xl px-6 sm:px-10">
 				<div className="mx-auto max-w-2xl text-center">
 					<span className="bg-card inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium">
-						<IconSparkles className="text-primary size-3.5" /> Pourquoi Cabinova
+						<IconSparkles className="text-warning size-3.5" /> Pourquoi Cabinova
 					</span>
 					<h2 className="mt-5 text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
 						Tout pour un cabinet <span className={accent}>mieux organisé</span>

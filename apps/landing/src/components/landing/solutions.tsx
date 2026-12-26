@@ -50,7 +50,7 @@ export function Solutions() {
 				<PlumBackdrop />
 				<div className="relative mx-auto max-w-2xl text-center">
 					<span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium">
-						<IconSparkles className="text-sun size-3.5" /> Nos solutions
+						<IconSparkles className="text-warning size-3.5" /> Nos solutions
 					</span>
 					<h2 className="mt-5 text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
 						Un cabinet plus simple <span className={accent}>à faire tourner</span>

@@ -155,7 +155,7 @@ export function Testimonials() {
 				<div className="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
 					<div>
 						<span className="bg-card inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium">
-							<IconSparkles className="text-primary size-3.5" /> Témoignages
+							<IconSparkles className="text-warning size-3.5" /> Témoignages
 						</span>
 						<h2 id="temoignages-title" className="mt-5 max-w-2xl text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
 							Des cabinets mieux organisés, <span className="text-primary font-serif font-medium tracking-normal italic">ils en parlent</span>
@@ -175,7 +175,7 @@ export function Testimonials() {
 									onClick={() => api?.scrollTo(i)}
 									className={cn(
 										"h-2.5 rounded-full transition-all",
-										i === current ? "bg-ink w-8" : Math.abs(i - current) === 1 ? "w-2.5 bg-gray-400" : "w-2.5 bg-gray-300",
+										i === current ? "bg-warning w-8" : Math.abs(i - current) === 1 ? "w-2.5 bg-gray-400" : "w-2.5 bg-gray-300",
 									)}
 								/>
 							))}

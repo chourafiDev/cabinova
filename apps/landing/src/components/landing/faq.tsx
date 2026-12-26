@@ -18,7 +18,7 @@ export function Faq() {
 			<div className="mx-auto grid max-w-7xl gap-10 px-6 sm:px-10 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
 				<div className="lg:pt-2">
 					<span className="bg-card inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium">
-						<IconSparkles className="text-primary size-3.5" /> FAQ
+						<IconSparkles className="text-warning size-3.5" /> FAQ
 					</span>
 					<h2 id="faq-title" className="mt-5 text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
 						Vos questions, <span className={accent}>nos réponses</span>

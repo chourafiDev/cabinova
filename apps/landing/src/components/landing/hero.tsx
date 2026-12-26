@@ -1,17 +1,17 @@
-import Image from "next/image";
 import {
 	IconCalendarCheck,
 	IconDocument,
 	IconReceipt,
 } from "@/components/icons";
+import { HeroGradientLazy } from "./hero-gradient-lazy";
 import { demoHref, SPECIALTIES, TRIAL_DAYS } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
 /*
  * First screen, split in two: the promise on white at the start (a label,
  * the title, two buttons, two figures), the product
- * at the end, on a photo of a plum stethoscope on dark satin (glass cards
- * of a visit's paperwork floating over it).
+ * at the end, on a slowly moving violet gradient (ShaderGradient) with glass
+ * cards of a visit's paperwork floating over it.
  */
 
 /** The two figures under the buttons. */
@@ -75,19 +75,12 @@ function Promise() {
 /** The photo stage: three glass cards floating. */
 function Stage() {
 	return (
-		<div className="relative flex min-h-[38rem] flex-col overflow-hidden bg-[#0f1a24] text-white px-6 pt-28 pb-8 sm:px-10 lg:min-h-0 lg:pt-32">
-			<Image
-				src="/hero-phone-stethoscope.jpg"
-				alt=""
-				fill
-				priority
-				sizes="(min-width: 1024px) 50vw, 100vw"
-				className="object-cover object-center"
-			/>
-			{/* A dark veil so the cards read, and a soft plum light. */}
+		<div className="relative flex min-h-[38rem] flex-col overflow-hidden bg-[#2a2160] text-white px-6 pt-28 pb-8 sm:px-10 lg:min-h-0 lg:pt-32">
+			<HeroGradientLazy />
+			{/* A light veil so the cards read, and a soft violet light. */}
 			<div
 				aria-hidden
-				className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/35 via-black/10 to-black/45"
+				className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/30"
 			/>
 			<div
 				aria-hidden

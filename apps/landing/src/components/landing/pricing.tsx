@@ -117,11 +117,10 @@ export function Pricing() {
 								</p>
 
 								<div className="bg-card text-foreground mt-6 flex-1 rounded-xl p-5 sm:p-6">
-									<p className="text-muted-foreground text-sm">Inclus :</p>
 									<ul className="mt-4 grid gap-3 text-[15px]">
 										{plan.highlights.map((h) =>
-											h.endsWith(":") ? (
-												<li key={h} className="text-sm font-semibold">
+											h.endsWith("plus") ? (
+												<li key={h} className="text-sm font-semibold bg-warning rounded-full py-0.5 px-3 text-ink w-35 text-center">
 													{h}
 												</li>
 											) : (

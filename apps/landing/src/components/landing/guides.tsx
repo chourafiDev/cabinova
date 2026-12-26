@@ -42,7 +42,7 @@ export function Guides() {
 		<section id="guides" aria-labelledby="guides-title" className="py-14 sm:py-16">
 			<div className="mx-auto max-w-7xl px-6 sm:px-10">
 				<span className="bg-card inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-medium">
-					<IconDocumentSolid className="text-primary size-3.5" /> Guides
+					<IconDocumentSolid className="text-warning size-3.5" /> Guides
 				</span>
 				<div className="mt-5 grid gap-6 lg:grid-cols-2 lg:items-end lg:gap-16">
 					<h2 id="guides-title" className="max-w-xl text-4xl leading-[1.08] font-semibold tracking-tight text-balance sm:text-5xl">
